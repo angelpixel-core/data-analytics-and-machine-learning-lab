@@ -18,13 +18,13 @@ Construir un motor de conciliación automatizado para parear transacciones multi
 
 ## 📦 Entregables del Data Product
 
-- [ ] **Generador de Datos Sintéticos:** Scripts deterministas para simular Core Ledger y extractos bancarios de Wise/PayPal con ruido e inconsistencias controladas.
-- [ ] **SQL Reconciliation Engine:** Modelos analíticos (CTEs y Window Functions) implementados sobre DuckDB y PostgreSQL.
-- [ ] **Excel Audit Model:** Modelo interactivo con `XLOOKUP`, `SUMIFS`, Tablas Dinámicas y reglas de formato condicional de auditoría.
-- [ ] **Deliverables & Content Engine:**
-  - `deliverables/article.md`: Post técnico de arquitectura de conciliación financiera.
-  - `deliverables/showcase/`: Capturas y diagramas de flujo de fondos.
-  - `deliverables/social-drafts/`: Lecciones aprendidas y comparativas técnicas para LinkedIn.
+- [x] **Generador de Datos Sintéticos:** Generador determinista reproducible con Minor Currency Units (céntimos enteros) y tabla de auditoría Ground Truth (`shared/generators/reconciliation_generator.py`).
+- [x] **SQL Reconciliation Engine:** Modelos analíticos (CTEs y Window Functions) implementados sobre DuckDB con 100% de coincidencia exacta vs Ground Truth (`sql/reconcile_movements.sql`, `src/run_sql_reconciliation.py`).
+- [x] **Excel Audit Model:** Modelo interactivo con `COUNTA`, `COUNTIF`, `SUMIF`, `IF` anidado, tarjetas KPI y reglas de formato condicional de auditoría (`deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`).
+- [x] **Deliverables & Content Engine:**
+  - [x] `deliverables/article.md`: Post técnico pilar de arquitectura de conciliación financiera (CMS-ready).
+  - [x] `deliverables/showcase/`: Libro interactivo de auditoría en Excel.
+  - [ ] `deliverables/social-drafts/`: Lecciones aprendidas, comparativas técnicas y snippets para LinkedIn / X.
 
 ---
 
