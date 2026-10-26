@@ -8,12 +8,24 @@
 │   │   ├── data
 │   │   │   ├── processed
 │   │   │   └── raw
+│   │   │       ├── core_ledger.csv
+│   │   │       ├── core_ledger.parquet
+│   │   │       ├── paypal_statement.csv
+│   │   │       ├── paypal_statement.parquet
+│   │   │       ├── reconciliation_ground_truth.csv
+│   │   │       ├── reconciliation_ground_truth.parquet
+│   │   │       ├── wise_statement.csv
+│   │   │       └── wise_statement.parquet
 │   │   ├── deliverables
 │   │   │   ├── showcase
 │   │   │   └── social-drafts
 │   │   ├── notebooks
 │   │   ├── sql
-│   │   └── src
+│   │   ├── src
+│   │   └── tests
+│   │       ├── __pycache__
+│   │       │   └── test_reconciliation_smoke.cpython-314-pytest-9.1.1.pyc
+│   │       └── test_reconciliation_smoke.py
 │   ├── proj-02-trading-anomaly
 │   │   └── README.md
 │   ├── proj-03-credit-scoring
@@ -21,11 +33,46 @@
 │   └── proj-04-messaging-bi
 │       └── README.md
 ├── pyproject.toml
-└── shared
-    ├── __init__.py
-    ├── db
-    │   └── __init__.py
-    ├── generators
-    │   └── __init__.py
-    └── utils
-        └── __init__.py
+├── shared
+│   ├── __init__.py
+│   ├── __pycache__
+│   │   └── __init__.cpython-314.pyc
+│   ├── db
+│   │   ├── __init__.py
+│   │   └── __pycache__
+│   │       └── __init__.cpython-314.pyc
+│   ├── docker
+│   │   └── init-scripts
+│   ├── generators
+│   │   ├── __init__.py
+│   │   ├── __pycache__
+│   │   │   ├── __init__.cpython-314.pyc
+│   │   │   └── reconciliation_generator.cpython-314.pyc
+│   │   ├── models
+│   │   │   ├── __init__.py
+│   │   │   ├── __pycache__
+│   │   │   │   ├── __init__.cpython-314.pyc
+│   │   │   │   ├── ground_truth.cpython-314.pyc
+│   │   │   │   └── ledger.cpython-314.pyc
+│   │   │   ├── ground_truth.py
+│   │   │   ├── ledger.py
+│   │   │   └── statements
+│   │   │       ├── __init__.py
+│   │   │       ├── __pycache__
+│   │   │       │   ├── __init__.cpython-314.pyc
+│   │   │       │   ├── paypal.cpython-314.pyc
+│   │   │       │   └── wise.cpython-314.pyc
+│   │   │       ├── paypal.py
+│   │   │       └── wise.py
+│   │   └── reconciliation_generator.py
+│   ├── tests
+│   │   ├── __pycache__
+│   │   │   ├── test_reconciliation_generator.cpython-314-pytest-9.1.1.pyc
+│   │   │   └── test_shared_smoke.cpython-314-pytest-9.1.1.pyc
+│   │   ├── test_reconciliation_generator.py
+│   │   └── test_shared_smoke.py
+│   └── utils
+│       ├── __init__.py
+│       └── __pycache__
+│           └── __init__.cpython-314.pyc
+└── uv.lock
