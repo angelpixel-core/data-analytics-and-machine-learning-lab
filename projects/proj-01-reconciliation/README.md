@@ -23,8 +23,8 @@ Construir un motor de conciliación automatizado para parear transacciones multi
 - [x] **Excel Audit Model:** Modelo interactivo con `COUNTA`, `COUNTIF`, `SUMIF`, `IF` anidado, tarjetas KPI y reglas de formato condicional de auditoría (`deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`).
 - [x] **Deliverables & Content Engine:**
   - [x] `deliverables/article.md`: Post técnico pilar de arquitectura de conciliación financiera (CMS-ready).
-  - [x] `deliverables/showcase/`: Libro interactivo de auditoría en Excel.
-  - [ ] `deliverables/social-drafts/`: Lecciones aprendidas, comparativas técnicas y snippets para LinkedIn / X.
+  - [x] `deliverables/showcase/`: Libro interactivo de auditoría en Excel y resumen técnico para CMS.
+  - [x] `deliverables/social-drafts/`: Lecciones aprendidas, carruseles, video scripts y prompts visuales (LinkedIn, X, TikTok).
 
 ---
 
