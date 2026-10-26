@@ -24,6 +24,9 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
     *   Modelo de branching (`main`, `development`, `feat/proj-<id>-<slug>`).
     *   Disparadores de CI en GitHub Actions.
     *   Diseño del generador de datos y pipeline DuckDB para el Proyecto 01 (Conciliación Financiera).
+*   [**`002 - Modelo de Auditoría y Automatización en Excel`**](roadmap/002-excel-audit-model-plan.md):
+    *   Automatización del modelo financiero interactivo en Excel (`openpyxl` + `polars`).
+    *   Fórmulas dinámicas (`COUNTA`, `COUNTIF`, `SUMIF`, `IF` anidado), tarjetas KPI y formato condicional.
 
 ---
 

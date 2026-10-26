@@ -18,13 +18,14 @@
 │   │   │       └── wise_statement.parquet
 │   │   ├── deliverables
 │   │   │   ├── showcase
+│   │   │   │   └── Fintech_Reconciliation_Audit_Model.xlsx
 │   │   │   └── social-drafts
 │   │   ├── notebooks
 │   │   ├── sql
 │   │   ├── src
+│   │   │   └── generate_excel_audit.py
 │   │   └── tests
-│   │       ├── __pycache__
-│   │       │   └── test_reconciliation_smoke.cpython-314-pytest-9.1.1.pyc
+│   │       ├── test_excel_audit.py
 │   │       └── test_reconciliation_smoke.py
 │   ├── proj-02-trading-anomaly
 │   │   └── README.md
@@ -35,44 +36,24 @@
 ├── pyproject.toml
 ├── shared
 │   ├── __init__.py
-│   ├── __pycache__
-│   │   └── __init__.cpython-314.pyc
 │   ├── db
-│   │   ├── __init__.py
-│   │   └── __pycache__
-│   │       └── __init__.cpython-314.pyc
+│   │   └── __init__.py
 │   ├── docker
 │   │   └── init-scripts
 │   ├── generators
 │   │   ├── __init__.py
-│   │   ├── __pycache__
-│   │   │   ├── __init__.cpython-314.pyc
-│   │   │   └── reconciliation_generator.cpython-314.pyc
 │   │   ├── models
 │   │   │   ├── __init__.py
-│   │   │   ├── __pycache__
-│   │   │   │   ├── __init__.cpython-314.pyc
-│   │   │   │   ├── ground_truth.cpython-314.pyc
-│   │   │   │   └── ledger.cpython-314.pyc
 │   │   │   ├── ground_truth.py
 │   │   │   ├── ledger.py
 │   │   │   └── statements
 │   │   │       ├── __init__.py
-│   │   │       ├── __pycache__
-│   │   │       │   ├── __init__.cpython-314.pyc
-│   │   │       │   ├── paypal.cpython-314.pyc
-│   │   │       │   └── wise.cpython-314.pyc
 │   │   │       ├── paypal.py
 │   │   │       └── wise.py
 │   │   └── reconciliation_generator.py
 │   ├── tests
-│   │   ├── __pycache__
-│   │   │   ├── test_reconciliation_generator.cpython-314-pytest-9.1.1.pyc
-│   │   │   └── test_shared_smoke.cpython-314-pytest-9.1.1.pyc
 │   │   ├── test_reconciliation_generator.py
 │   │   └── test_shared_smoke.py
 │   └── utils
-│       ├── __init__.py
-│       └── __pycache__
-│           └── __init__.cpython-314.pyc
+│       └── __init__.py
 └── uv.lock
