@@ -1,0 +1,35 @@
+# Índice de Documentación Técnica 📚
+
+Bienvenido al centro de documentación del **Data Analytics & Machine Learning Lab**. Aquí se consolidan las especificaciones arquitectónicas, hojas de ruta de implementación y recursos técnicos de referencia del repositorio.
+
+---
+
+## 🏛️ Arquitectura y Especificaciones
+
+*   [**Especificación Técnica del Laboratorio**](architecture/lab-specification.md):
+    *   Visión y filosofía *Engineering-First*.
+    *   Pipeline del *Content Engine* (código, CMS, artículos madre, micro-contenido y monetización).
+    *   Matriz de proyectos por dominio (*Fintech*, *Crypto*, *Crowdfunding*, *EdTech*).
+    *   Estándares de calidad de software, reproducibilidad y privacidad de datos.
+    *   Convenciones de carpetas del Monorepo.
+
+---
+
+## 🗺️ Roadmap y Planes de Ejecución
+
+Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
+
+*   [**`001 - Git Workflow, Convención de Ramas, CI y Kickoff del Proyecto 01`**](roadmap/001-git-workflow-and-proj01-plan.md):
+    *   Estrategia de commits atómicos iniciales.
+    *   Modelo de branching (`main`, `development`, `feat/proj-<id>-<slug>`).
+    *   Disparadores de CI en GitHub Actions.
+    *   Diseño del generador de datos y pipeline DuckDB para el Proyecto 01 (Conciliación Financiera).
+
+---
+
+## 📝 Cheatsheets y Guías de Referencia
+
+*   **SQL Analítico:** Patrones avanzados de CTEs y Window Functions *(Próximamente)*
+*   **Polars vs Pandas:** Guía de optimización y manipulación vectorizada *(Próximamente)*
+*   **Excel para Analistas:** Modelos de auditoría financiera con fórmulas modernas *(Próximamente)*
+*   **Power BI & DAX:** Modificadores de contexto y modelado dimensional *(Próximamente)*

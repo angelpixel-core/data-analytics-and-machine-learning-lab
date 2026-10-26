@@ -1,0 +1,31 @@
+/data-analytics-and-machine-learning-lab
+├── README.md
+├── TREE.txt
+├── compose.yml
+├── projects
+│   ├── proj-01-reconciliation
+│   │   ├── README.md
+│   │   ├── data
+│   │   │   ├── processed
+│   │   │   └── raw
+│   │   ├── deliverables
+│   │   │   ├── showcase
+│   │   │   └── social-drafts
+│   │   ├── notebooks
+│   │   ├── sql
+│   │   └── src
+│   ├── proj-02-trading-anomaly
+│   │   └── README.md
+│   ├── proj-03-credit-scoring
+│   │   └── README.md
+│   └── proj-04-messaging-bi
+│       └── README.md
+├── pyproject.toml
+└── shared
+    ├── __init__.py
+    ├── db
+    │   └── __init__.py
+    ├── generators
+    │   └── __init__.py
+    └── utils
+        └── __init__.py

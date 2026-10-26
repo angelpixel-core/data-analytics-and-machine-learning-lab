@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: data_lab_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-datalab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-datalab_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-warehouse}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./shared/docker/init-scripts:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  postgres_data:
+    driver: local

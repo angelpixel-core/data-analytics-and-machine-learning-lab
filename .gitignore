@@ -1,0 +1,58 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Package builds & distribution
+dist/
+build/
+*.egg-info/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data & Database artifacts (Raw datasets must never be committed)
+datasets/raw/
+**/data/raw/*
+!**/data/raw/.gitkeep
+*.duckdb
+*.duckdb.wal
+*.db
+*.sqlite
+*.sqlite3
+
+# Large intermediate parquet / csv caches
+*.parquet.cache
+cache/
+.cache/
+
+# dbt artifacts
+**/target/
+**/dbt_packages/
+**/logs/
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Test & coverage
+.pytest_cache/
+.coverage
+htmlcov/
