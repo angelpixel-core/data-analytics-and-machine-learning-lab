@@ -41,7 +41,7 @@ def test_ground_truth_contains_expected_anomalies():
     _, _, _, df_gt = gen.generate(n_transactions=300)
 
     anomaly_types = set(df_gt["anomaly_type"].unique().to_list())
-    expected = {"MATCH", "SETTLEMENT_LAG", "FEE_DRIFT", "FX_SLIPPAGE"}
+    expected = {"EXACT_MATCH", "SETTLEMENT_LAG", "FEE_DRIFT", "FX_SLIPPAGE"}
 
     assert expected.issubset(anomaly_types)
     assert len(df_gt) == 300

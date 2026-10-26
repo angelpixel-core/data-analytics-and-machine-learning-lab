@@ -56,16 +56,16 @@ class ReconciliationDataGenerator:
 
             # Clasificación de anomalía controlada
             anomaly_type = self.random.choices(
-                ["MATCH", "SETTLEMENT_LAG", "FEE_DRIFT", "FX_SLIPPAGE", "ORPHAN"],
+                ["EXACT_MATCH", "SETTLEMENT_LAG", "FEE_DRIFT", "FX_SLIPPAGE", "ORPHAN"],
                 weights=[0.70, 0.10, 0.08, 0.07, 0.05],
                 k=1,
             )[0]
 
-            is_orphan_statement = anomaly_type == "ORPHAN" and self.random.random() < 0.5
-            is_orphan_ledger = anomaly_type == "ORPHAN" and not is_orphan_statement
+            is_orphan_provider = anomaly_type == "ORPHAN" and self.random.random() < 0.5
+            is_orphan_ledger = anomaly_type == "ORPHAN" and not is_orphan_provider
 
-            # 1. Registro en Core Ledger (excepto si es huérfana de extracto)
-            if not is_orphan_statement:
+            # 1. Registro en Core Ledger (excepto si es huérfana de proveedor)
+            if not is_orphan_provider:
                 signed_amount = gross_cents if direction == "INFLOW" else -gross_cents
                 ledger_entries.append(
                     LedgerEntry(
@@ -115,18 +115,27 @@ class ReconciliationDataGenerator:
                 # Comisiones estándar PayPal: 3.4% + $0.35 (35 céntimos)
                 expected_fee_cents = int(round(gross_cents * 0.034 + 35))
                 actual_fee_cents = expected_fee_cents
+                settled_gross_cents = gross_cents
 
-                if anomaly_type == "FEE_DRIFT":
-                    drift_factor = self.random.uniform(1.25, 1.80)
-                    actual_fee_cents = int(round(expected_fee_cents * drift_factor))
+                if anomaly_type == "FX_SLIPPAGE":
+                    slippage_factor = self.random.choice([0.96, 1.04])
+                    settled_gross_cents = int(round(gross_cents * slippage_factor))
+                    if abs(settled_gross_cents - gross_cents) <= 100:
+                        settled_gross_cents = gross_cents + 150
+
+                elif anomaly_type == "FEE_DRIFT":
+                    # Forzar fee por encima del 5% para disparar la condición de auditoría
+                    actual_fee_cents = int(round(gross_cents * 0.075 + 50))
                     fee_diff_cents = actual_fee_cents - expected_fee_cents
 
                 net_cents = (
-                    gross_cents - actual_fee_cents
+                    settled_gross_cents - actual_fee_cents
                     if direction == "INFLOW"
-                    else -gross_cents - actual_fee_cents
+                    else -settled_gross_cents - actual_fee_cents
                 )
-                signed_gross = gross_cents if direction == "INFLOW" else -gross_cents
+                signed_gross = (
+                    settled_gross_cents if direction == "INFLOW" else -settled_gross_cents
+                )
 
                 paypal_rows.append(
                     PayPalStatementRow(
@@ -146,30 +155,34 @@ class ReconciliationDataGenerator:
                 # Transferencias cross-border
                 base_rate = fx_rates.get(currency, 1.0)
                 effective_rate = base_rate
+                settled_gross_cents = gross_cents
 
                 if anomaly_type == "FX_SLIPPAGE":
-                    slippage_factor = self.random.uniform(0.95, 1.05)
+                    slippage_factor = self.random.choice([0.95, 1.05])
                     effective_rate = round(base_rate * slippage_factor, 6)
                     fx_slippage_bps = int(round(abs(slippage_factor - 1.0) * 10000))
+                    settled_gross_cents = int(round(gross_cents * slippage_factor))
+                    if abs(settled_gross_cents - gross_cents) <= 100:
+                        settled_gross_cents = gross_cents + 150
 
                 # Fee estándar Wise: 0.7% + $1.20 (120 céntimos)
                 expected_fee_cents = int(round(gross_cents * 0.007 + 120))
                 actual_fee_cents = expected_fee_cents
 
                 if anomaly_type == "FEE_DRIFT":
-                    fee_drift = self.random.randint(500, 1500)  # $5 a $15 extra
-                    actual_fee_cents += fee_drift
-                    fee_diff_cents = fee_drift
+                    # Forzar comisiones por encima del umbral de auditoría (5%)
+                    actual_fee_cents = int(round(gross_cents * 0.065 + 100))
+                    fee_diff_cents = actual_fee_cents - expected_fee_cents
 
                 target_currency = "USD" if currency != "USD" else "EUR"
-                target_cents = int(round(gross_cents * effective_rate - actual_fee_cents))
+                target_cents = int(round(settled_gross_cents * effective_rate - actual_fee_cents))
 
                 wise_rows.append(
                     WiseStatementRow(
                         transfer_id=f"WISE-{900000 + i}",
                         merchant_reference=tx_ref,
                         created_on=provider_time,
-                        source_amount_cents=gross_cents,
+                        source_amount_cents=settled_gross_cents,
                         source_currency=currency,
                         target_amount_cents=target_cents,
                         target_currency=target_currency,
@@ -180,13 +193,13 @@ class ReconciliationDataGenerator:
                 )
 
             # Registro en Ground Truth
-            actual_anomaly = "ORPHAN_STATEMENT" if is_orphan_statement else anomaly_type
+            actual_anomaly = "ORPHAN_PROVIDER" if is_orphan_provider else anomaly_type
             ground_truths.append(
                 ReconciliationGroundTruth(
                     transaction_reference=tx_ref,
                     provider=provider,
                     anomaly_type=actual_anomaly,
-                    ledger_amount_cents=None if is_orphan_statement else gross_cents,
+                    ledger_amount_cents=None if is_orphan_provider else gross_cents,
                     provider_gross_cents=gross_cents,
                     expected_fee_cents=expected_fee_cents,
                     actual_fee_cents=actual_fee_cents,
@@ -196,10 +209,57 @@ class ReconciliationDataGenerator:
                 )
             )
 
-        df_ledger = pl.DataFrame([vars(e) for e in ledger_entries])
-        df_paypal = pl.DataFrame([vars(p) for p in paypal_rows])
-        df_wise = pl.DataFrame([vars(w) for w in wise_rows])
-        df_ground_truth = pl.DataFrame([vars(g) for g in ground_truths])
+        schema_ledger = {
+            "entry_id": pl.String,
+            "account_id": pl.String,
+            "transaction_reference": pl.String,
+            "provider": pl.String,
+            "amount_cents": pl.Int64,
+            "currency": pl.String,
+            "direction": pl.String,
+            "created_at": pl.Datetime,
+            "status": pl.String,
+        }
+        schema_paypal = {
+            "transaction_id": pl.String,
+            "reference_id": pl.String,
+            "date": pl.Datetime,
+            "type": pl.String,
+            "gross_amount_cents": pl.Int64,
+            "fee_amount_cents": pl.Int64,
+            "net_amount_cents": pl.Int64,
+            "currency": pl.String,
+            "status": pl.String,
+        }
+        schema_wise = {
+            "transfer_id": pl.String,
+            "merchant_reference": pl.String,
+            "created_on": pl.Datetime,
+            "source_amount_cents": pl.Int64,
+            "source_currency": pl.String,
+            "target_amount_cents": pl.Int64,
+            "target_currency": pl.String,
+            "exchange_rate": pl.Float64,
+            "fee_cents": pl.Int64,
+            "status": pl.String,
+        }
+        schema_gt = {
+            "transaction_reference": pl.String,
+            "provider": pl.String,
+            "anomaly_type": pl.String,
+            "ledger_amount_cents": pl.Int64,
+            "provider_gross_cents": pl.Int64,
+            "expected_fee_cents": pl.Int64,
+            "actual_fee_cents": pl.Int64,
+            "fee_diff_cents": pl.Int64,
+            "lag_minutes": pl.Int64,
+            "fx_slippage_bps": pl.Int64,
+        }
+
+        df_ledger = pl.DataFrame([vars(e) for e in ledger_entries], schema=schema_ledger)
+        df_paypal = pl.DataFrame([vars(p) for p in paypal_rows], schema=schema_paypal)
+        df_wise = pl.DataFrame([vars(w) for w in wise_rows], schema=schema_wise)
+        df_ground_truth = pl.DataFrame([vars(g) for g in ground_truths], schema=schema_gt)
 
         return df_ledger, df_paypal, df_wise, df_ground_truth
 

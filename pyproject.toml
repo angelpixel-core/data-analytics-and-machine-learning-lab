@@ -43,6 +43,6 @@ select = ["E", "F", "I", "W", "UP", "B"]
 ignore = ["B008"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = [".", "projects/proj-01-reconciliation/src"]
 testpaths = ["shared/tests", "projects"]
 python_files = "test_*.py"

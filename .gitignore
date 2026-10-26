@@ -24,10 +24,12 @@ build/
 *.pem
 *.key
 
-# Data & Database artifacts (Raw datasets must never be committed)
+# Data & Database artifacts (Raw and processed datasets must never be committed)
 datasets/raw/
 **/data/raw/*
 !**/data/raw/.gitkeep
+**/data/processed/*
+!**/data/processed/.gitkeep
 *.duckdb
 *.duckdb.wal
 *.db

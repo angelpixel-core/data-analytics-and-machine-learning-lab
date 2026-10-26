@@ -7,8 +7,8 @@ from dataclasses import dataclass
 class ReconciliationGroundTruth:
     transaction_reference: str
     provider: str  # 'PAYPAL' | 'WISE'
-    # Anomaly types: 'MATCH', 'SETTLEMENT_LAG', 'FEE_DRIFT',
-    # 'FX_SLIPPAGE', 'ORPHAN_LEDGER', 'ORPHAN_STATEMENT'
+    # Anomaly types: 'EXACT_MATCH', 'SETTLEMENT_LAG', 'FEE_DRIFT',
+    # 'FX_SLIPPAGE', 'ORPHAN_LEDGER', 'ORPHAN_PROVIDER'
     anomaly_type: str
     ledger_amount_cents: int | None
     provider_gross_cents: int | None

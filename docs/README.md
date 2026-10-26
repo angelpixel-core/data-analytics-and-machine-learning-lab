@@ -27,6 +27,9 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
 *   [**`002 - Modelo de Auditoría y Automatización en Excel`**](roadmap/002-excel-audit-model-plan.md):
     *   Automatización del modelo financiero interactivo en Excel (`openpyxl` + `polars`).
     *   Fórmulas dinámicas (`COUNTA`, `COUNTIF`, `SUMIF`, `IF` anidado), tarjetas KPI y formato condicional.
+*   [**`003 - Motor de Conciliación en SQL Analítico con DuckDB`**](roadmap/003-duckdb-sql-reconciliation-engine.md):
+    *   Procesamiento OLAP in-memory con DuckDB sobre Parquet.
+    *   CTEs modulares, normalización multi-proveedor, full outer join y window functions analíticas (`SUM() OVER`, `DENSE_RANK() OVER`).
 
 ---
 
