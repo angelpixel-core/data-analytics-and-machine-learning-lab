@@ -126,17 +126,21 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en 10 pasos secuencia
 * **Objetivo Técnico:** Realizar consultas interactivas ad-hoc sobre el archivo Parquet procesado para analizar la distribución agregada de varianzas monetarias.
 * **Comando:**
   ```bash
-  uv run duckdb -c "
-  SELECT 
-      audit_status, 
-      COUNT(*) AS record_count, 
+  uv run python -c "
+  import duckdb
+  duckdb.sql('''
+  SELECT
+      audit_status,
+      COUNT(*) AS record_count,
       ROUND(SUM(gross_variance_cents) / 100.0, 2) AS total_variance_usd
   FROM read_parquet('projects/proj-01-reconciliation/data/processed/reconciled_movements.parquet')
   GROUP BY audit_status
-  ORDER BY record_count DESC;
+  ORDER BY record_count DESC
+  ''').show()
   "
   ```
-* **Bajo el capó:** DuckDB aprovecha su motor de ejecución vectorizado para escanear únicamente las columnas `audit_status` y `gross_variance_cents` del archivo Parquet en disco, agregando métricas en menos de 10 milisegundos y mostrando la salida tabular en consola.
+  > ℹ️ El paquete Python `duckdb` no incluye el ejecutable CLI; por eso se invoca el módulo desde Python. Alternativa: `brew install duckdb` y usar `duckdb -c "..."`.
+* **Bajo el capó:** DuckDB aprovecha su motor de ejecución vectorizado para escanear únicamente las columnas `audit_status` y `gross_variance_cents` del archivo Parquet en disco, agregando métricas en milisegundos y mostrando la salida tabular en consola.
 * **Placeholder de Evidencia:**
   > 📸 **Evidencia Paso 6:** [Insertar captura de pantalla de la terminal con la tabla ASCII de DuckDB mostrando el desglose por `audit_status` y varianza total]
 

@@ -64,16 +64,21 @@ uv run python projects/proj-01-reconciliation/src/run_sql_reconciliation.py
 Puedes explorar las discrepancias directamente sobre el archivo Parquet generado:
 ```bash
 # Distribución de transacciones y varianza neta acumulada por estado:
-uv run duckdb -c "
-SELECT 
-    audit_status, 
-    COUNT(*) AS total_transacciones, 
+uv run python -c "
+import duckdb
+duckdb.sql('''
+SELECT
+    audit_status,
+    COUNT(*) AS total_transacciones,
     ROUND(SUM(gross_variance_cents)/100.0, 2) AS varianza_usd
 FROM read_parquet('projects/proj-01-reconciliation/data/processed/reconciled_movements.parquet')
 GROUP BY audit_status
-ORDER BY total_transacciones DESC;
+ORDER BY total_transacciones DESC
+''').show()
 "
 ```
+
+> ℹ️ El paquete Python `duckdb` no incluye el ejecutable CLI, por eso se usa el módulo vía `uv run python -c`. Si prefieres el shell interactivo, instala el CLI aparte (`brew install duckdb`).
 
 ### 4. Generación y Apertura del Modelo de Excel Interactivo
 ```bash
