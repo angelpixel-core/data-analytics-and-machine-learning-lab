@@ -37,7 +37,9 @@ def test_build_audit_workbook(tmp_path: Path):
     assert "Fintech Multi-Source Reconciliation & Audit Model" in str(ws_summary["A1"].value)
     assert ws_summary["B4"].value == "Total Core Ledger Records"
     assert ws_summary["B5"].value is not None
-    assert "='Ledger Reconciliation'!" in str(ws_summary["B5"].value)
+    assert str(ws_summary["B5"].value).startswith("=COUNTA('Ledger Reconciliation'!")
+    assert ws_summary["D4"].value == "Discrepancy / Orphan Count"
+    assert ws_summary["D5"].value == "=B5-C5"
     assert ws_summary["C15"].value == "=SUM(C10:C14)"
 
     ws_recon = wb["Ledger Reconciliation"]

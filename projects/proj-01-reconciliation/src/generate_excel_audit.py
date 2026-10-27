@@ -119,7 +119,12 @@ def build_audit_workbook(
 
     # Tarjetas KPI (Fila 4-5, Columnas B a F)
     kpis = [
-        ("B", "Total Core Ledger Records", "='Ledger Reconciliation'!A4", fmt_integer),
+        (
+            "B",
+            "Total Core Ledger Records",
+            f"=COUNTA('Ledger Reconciliation'!A4:A{sample_size + 3})",
+            fmt_integer,
+        ),
         (
             "C",
             "Matched Records",
