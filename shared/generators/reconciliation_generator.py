@@ -5,12 +5,18 @@ discrepancias controladas para auditoría y conciliación.
 """
 
 import random
+import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import polars as pl
+# Garantizar que la raíz del repositorio esté en sys.path para ejecuciones directas
+_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from shared.generators.models import (
+import polars as pl  # noqa: E402
+
+from shared.generators.models import (  # noqa: E402
     LedgerEntry,
     PayPalStatementRow,
     ReconciliationGroundTruth,
