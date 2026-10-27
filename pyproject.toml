@@ -32,6 +32,8 @@ dev = [
     "marimo>=0.9.0",
     "matplotlib>=3.9.2",
     "seaborn>=0.13.2",
+    "pytest-bdd>=9.0.0",
+    "mutmut>=3.8.0",
 ]
 
 [tool.ruff]
@@ -46,3 +48,16 @@ ignore = ["B008"]
 pythonpath = [".", "projects/proj-01-reconciliation/src"]
 testpaths = ["shared/tests", "projects"]
 python_files = "test_*.py"
+markers = [
+    "unit: Isolated unit tests for generators, models, and pure functions",
+    "integration: Integration tests with DuckDB, Parquet, and OpenPyXL",
+    "bdd: Behavior-Driven Development specifications and ubiquitous language",
+    "reconciliation: Tests specific to financial reconciliation domain",
+    "e2e: End-to-end full reconciliation pipeline tests",
+]
+
+[tool.mutmut]
+paths_to_mutate = "projects/proj-01-reconciliation/src/"
+runner = "pytest -m 'unit or integration or bdd'"
+tests_dir = "projects/proj-01-reconciliation/tests/"
+

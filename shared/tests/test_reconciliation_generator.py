@@ -1,10 +1,12 @@
 """Pruebas unitarias para el generador sintético de conciliación financiera."""
 
 import polars as pl
+import pytest
 
 from shared.generators.reconciliation_generator import ReconciliationDataGenerator
 
 
+@pytest.mark.unit
 def test_generator_determinism():
     gen1 = ReconciliationDataGenerator(seed=42)
     gen2 = ReconciliationDataGenerator(seed=42)
@@ -18,6 +20,7 @@ def test_generator_determinism():
     assert df_gt1.equals(df_gt2)
 
 
+@pytest.mark.unit
 def test_minor_currency_units_are_integers():
     gen = ReconciliationDataGenerator(seed=123)
     df_ledger, df_pp, df_wise, df_gt = gen.generate(n_transactions=100)
@@ -36,6 +39,7 @@ def test_minor_currency_units_are_integers():
     assert df_wise["fee_cents"].dtype == pl.Int64
 
 
+@pytest.mark.unit
 def test_ground_truth_contains_expected_anomalies():
     gen = ReconciliationDataGenerator(seed=42)
     _, _, _, df_gt = gen.generate(n_transactions=300)

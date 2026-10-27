@@ -39,7 +39,8 @@ reconciliation/docs/
 | **Runner del Motor SQL** | [`../src/run_sql_reconciliation.py`](../src/run_sql_reconciliation.py) | Script de ejecución in-memory con validación 100% vs Ground Truth. |
 | **Generador del Modelo Excel** | [`../src/generate_excel_audit.py`](../src/generate_excel_audit.py) | Generador programático del archivo `.xlsx` con `openpyxl` y Polars. |
 | **Modelo Excel Descargable** | [`../deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](../deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx) | Entregable para showcase del portafolio. |
-| **Suite de Pruebas Unitarias** | [`../tests/`](../tests/) | Pruebas automatizadas de estructura, SQL y consistencia del Excel. |
+| **Especificación BDD (Gherkin)** | [`../tests/features/anomaly_detection_rules.feature`](../tests/features/anomaly_detection_rules.feature) | Documentación viva de reglas de detección de anomalías y lenguaje ubicuo. |
+| **Suite de Pruebas Piramidal** | [`../tests/`](../tests/) | Pruebas organizadas por capas (`unit`, `integration`, `bdd`) con reportero visual Rich. |
 | **Artículo Técnico Madre** | [`../deliverables/article.md`](../deliverables/article.md) | Publicación técnica en profundidad (~9 min) para CMS y blog. |
 
 ---

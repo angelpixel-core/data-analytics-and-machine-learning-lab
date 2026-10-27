@@ -1,6 +1,9 @@
 """Smoke test for shared modules."""
 
+import pytest
 
+
+@pytest.mark.unit
 def test_shared_package_import():
     import shared
     import shared.db

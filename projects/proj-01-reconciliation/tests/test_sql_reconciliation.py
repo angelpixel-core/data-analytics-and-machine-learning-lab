@@ -1,11 +1,13 @@
-"""Pruebas unitarias para el motor analítico de conciliación en SQL con DuckDB."""
+"""Pruebas de integración para el motor analítico de conciliación en SQL con DuckDB."""
 
 from pathlib import Path
 
 import polars as pl
+import pytest
 from run_sql_reconciliation import run_reconciliation
 
 
+@pytest.mark.integration
 def test_reconciliation_output_schema():
     project_root = Path("projects/proj-01-reconciliation")
     df = run_reconciliation(project_root)
@@ -38,6 +40,7 @@ def test_reconciliation_output_schema():
     assert "EXACT_MATCH" in df["audit_status"].unique().to_list()
 
 
+@pytest.mark.integration
 def test_ground_truth_accuracy():
     project_root = Path("projects/proj-01-reconciliation")
     df = run_reconciliation(project_root)

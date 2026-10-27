@@ -1,8 +1,9 @@
-"""Pruebas unitarias para el generador del modelo de auditoría en Excel."""
+"""Pruebas de integración para el generador del modelo de auditoría en Excel."""
 
 import importlib.util
 from pathlib import Path
 
+import pytest
 from openpyxl import load_workbook
 
 
@@ -16,6 +17,7 @@ def _load_audit_module():
     return mod
 
 
+@pytest.mark.integration
 def test_build_audit_workbook(tmp_path: Path):
     mod = _load_audit_module()
     raw_dir = Path("projects/proj-01-reconciliation/data/raw")

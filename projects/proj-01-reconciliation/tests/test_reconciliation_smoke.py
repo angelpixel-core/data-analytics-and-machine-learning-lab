@@ -1,6 +1,9 @@
 """Smoke test for Project 01 Reconciliation."""
 
+import pytest
 
+
+@pytest.mark.unit
 def test_reconciliation_structure():
     from pathlib import Path
 

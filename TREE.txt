@@ -61,6 +61,10 @@
 │   │   │   ├── generate_excel_audit.py
 │   │   │   └── run_sql_reconciliation.py
 │   │   └── tests
+│   │       ├── conftest.py
+│   │       ├── features
+│   │       │   └── anomaly_detection_rules.feature
+│   │       ├── test_bdd_anomalies.py
 │   │       ├── test_excel_audit.py
 │   │       ├── test_reconciliation_smoke.py
 │   │       └── test_sql_reconciliation.py

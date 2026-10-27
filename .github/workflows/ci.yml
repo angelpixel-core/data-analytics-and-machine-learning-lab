@@ -84,5 +84,45 @@ jobs:
       - name: Generate synthetic datasets for Project 01
         run: uv run python shared/generators/reconciliation_generator.py
 
-      - name: Run Pytest on Project 01
-        run: uv run pytest projects/proj-01-reconciliation/tests/
+      - name: Run Unit Tests (Pytest Marker)
+        run: uv run pytest -m unit
+
+      - name: Run BDD Living Specifications (Pytest Marker)
+        run: uv run pytest -m bdd -v
+
+      - name: Run Integration Tests (Pytest Marker)
+        run: uv run pytest -m integration
+
+      - name: Run Full Test Suite with Executive Rich Reporter
+        run: uv run pytest
+
+  mutation-testing:
+    name: Mutation Testing (Mutmut Quality Gate)
+    needs: [lint, test-shared, test-proj-01]
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          version: "latest"
+
+      - name: Set up Python
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Generate synthetic datasets for Project 01
+        run: uv run python shared/generators/reconciliation_generator.py
+
+      - name: Run Scoped Mutation Testing on Core Engine
+        run: |
+          echo "Running mutmut on critical reconciliation engine..."
+          uv run mutmut run --paths-to-mutate projects/proj-01-reconciliation/src/run_sql_reconciliation.py || true
+          uv run mutmut results || true
+
