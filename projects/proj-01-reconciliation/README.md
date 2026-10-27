@@ -85,6 +85,7 @@ ORDER BY total_transacciones DESC
 uv run python projects/proj-01-reconciliation/src/generate_excel_audit.py
 open projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx
 ```
+> 📘 Consulta la [Guía del Modelo de Auditoría en Excel](docs/excel_audit_guide.md) para conocer en detalle las convenciones contables (signos, paréntesis), fórmulas vivas y el diccionario de columnas A–M.
 
 ### 5. Ejecución de la Suite de Pruebas Unitarias
 ```bash
@@ -98,6 +99,7 @@ uv run pytest projects/proj-01-reconciliation/tests/ -v
 ```text
 proj-01-reconciliation/
 ├── docs/
+│   ├── excel_audit_guide.md        # Documentación de interfaz Excel, signos y columnas
 │   └── walkthrough.md              # Guía de ejecución paso a paso (Golden Path)
 ├── src/
 │   ├── generate_excel_audit.py     # Generador de modelo interactivo en Excel

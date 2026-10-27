@@ -134,7 +134,7 @@ def build_audit_workbook(
         ("D", "Discrepancy / Orphan Count", "=B5-C5", fmt_integer),
         (
             "E",
-            "Total Ledger Gross Volume",
+            "Net Ledger Cash Movement",
             f"=SUM('Ledger Reconciliation'!E4:E{sample_size + 3})",
             fmt_currency,
         ),
@@ -278,6 +278,18 @@ def build_audit_workbook(
     for col_letter, width in col_widths_summary.items():
         ws_summary.column_dimensions[col_letter].width = width
 
+    # Regla de formato condicional para valores monetarios negativos (fondo pastel suave #FCE8E6)
+    # Se mantienen los valores positivos limpios/neutros para evitar sobrecarga visual.
+    rule_neg_val = CellIsRule(
+        operator="lessThan",
+        formula=["0"],
+        stopIfTrue=False,
+        fill=PatternFill(start_color="FCE8E6", end_color="FCE8E6", fill_type="solid"),
+        font=Font(color="C00000", bold=False),
+    )
+    ws_summary.conditional_formatting.add("E5:F5", rule_neg_val)
+    ws_summary.conditional_formatting.add("E10:F15", rule_neg_val)
+
     # ==========================================
     # PESTAÑA 2: Ledger Reconciliation
     # ==========================================
@@ -337,7 +349,13 @@ def build_audit_workbook(
             ws_recon[f"G{i}"] = prov_info["tx_id"]
 
             cell_h = ws_recon[f"H{i}"]
-            cell_h.value = int(prov_info["gross_cents"]) / 100.0
+            # Para PayPal, gross_cents ya viene con el signo contable (+ inflow, - outflow).
+            # Para Wise, source_amount_cents es positivo; se asigna signo negativo si es OUTFLOW.
+            if provider == "WISE":
+                sign = -1.0 if amount_cents < 0 else 1.0
+                cell_h.value = sign * (int(prov_info["gross_cents"]) / 100.0)
+            else:
+                cell_h.value = int(prov_info["gross_cents"]) / 100.0
             cell_h.number_format = fmt_currency
 
             cell_i = ws_recon[f"I{i}"]
@@ -435,6 +453,14 @@ def build_audit_workbook(
     ws_recon.conditional_formatting.add(range_status, rule_amber_fee)
     ws_recon.conditional_formatting.add(range_status, rule_amber_fx)
     ws_recon.conditional_formatting.add(range_status, rule_blue_lag)
+
+    # Formato condicional para valores monetarios negativos (egresos / deducciones / déficits)
+    # Fondo rosa suave (#FCE8E6) con tipografía carmesí (#C00000)
+    for col_letter in ("E", "H", "I", "J", "K"):
+        ws_recon.conditional_formatting.add(
+            f"{col_letter}4:{col_letter}{last_recon_row}",
+            rule_neg_val,
+        )
 
     # Congelar paneles en Fila 4
     ws_recon.freeze_panes = "A4"

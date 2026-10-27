@@ -40,7 +40,9 @@ def test_build_audit_workbook(tmp_path: Path):
     assert str(ws_summary["B5"].value).startswith("=COUNTA('Ledger Reconciliation'!")
     assert ws_summary["D4"].value == "Discrepancy / Orphan Count"
     assert ws_summary["D5"].value == "=B5-C5"
+    assert ws_summary["E4"].value == "Net Ledger Cash Movement"
     assert ws_summary["C15"].value == "=SUM(C10:C14)"
+    assert len(ws_summary.conditional_formatting) > 0
 
     ws_recon = wb["Ledger Reconciliation"]
     assert ws_recon["A3"].value == "Ledger Entry ID"
@@ -53,5 +55,5 @@ def test_build_audit_workbook(tmp_path: Path):
     assert str(ws_recon["L4"].value).startswith("=IF(")
     assert str(ws_recon["M4"].value).startswith("=IF(")
 
-    # Verificar formato condicional
-    assert len(ws_recon.conditional_formatting) > 0
+    # Verificar formato condicional en ambas hojas
+    assert len(ws_recon.conditional_formatting) >= 6

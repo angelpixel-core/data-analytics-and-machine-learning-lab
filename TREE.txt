@@ -49,6 +49,7 @@
 │   │   │           └── visual
 │   │   │               └── prompt.md
 │   │   ├── docs
+│   │   │   ├── excel_audit_guide.md
 │   │   │   └── walkthrough.md
 │   │   ├── notebooks
 │   │   ├── sql

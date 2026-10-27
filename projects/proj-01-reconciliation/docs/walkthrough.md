@@ -172,12 +172,14 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en 10 pasos secuencia
   ```bash
   open projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx
   ```
-* **Bajo el capó:** El motor de cálculo de Microsoft Excel / LibreOffice evalúa dinámicamente las fórmulas:
+* **Bajo el capó:** El motor de cálculo de Microsoft Excel / Apple Numbers / LibreOffice evalúa dinámicamente las fórmulas:
   - Celda **B5** (`Total Core Ledger Records`): `=COUNTA('Ledger Reconciliation'!A4:A103)` $\rightarrow$ evalúa a `100`.
-  - Celda **C5** (`Matched Records`): `=COUNTIF('Ledger Reconciliation'!L4:L103, "EXACT_MATCH")` $\rightarrow$ evalúa a `73`.
-  - Celda **D5** (`Discrepancy / Orphan Count`): `=B5-C5` $\rightarrow$ evalúa a `27` ($100 - 73$).
-  - Tarjetas **E5** y **F5**: Muestran el volumen bruto total auditado y la varianza neta en formato moneda contable.
+  - Celda **C5** (`Matched Records`): `=COUNTIF('Ledger Reconciliation'!L4:L103, "EXACT_MATCH")` $\rightarrow$ evalúa a transacciones cuadradas.
+  - Celda **D5** (`Discrepancy / Orphan Count`): `=B5-C5` $\rightarrow$ evalúa a discrepancias pendientes de resolución.
+  - Celda **E5** (`Net Ledger Cash Movement`): `=SUM('Ledger Reconciliation'!E4:E103)` $\rightarrow$ calcula el flujo neto de efectivo. Los valores negativos (egresos de fondos) se resaltan con fondo rosa pastel suave (`#FCE8E6`) y tipografía carmesí (`#C00000`).
+  - Celda **F5** (`Net Reconciliation Variance`): `=SUM('Ledger Reconciliation'!K4:K103)` $\rightarrow$ varianza total acumulada entre el Ledger y las pasarelas.
   - Pestaña `Ledger Reconciliation`: Al modificar manualmente cualquier valor de proveedor o comisión, las celdas de varianza y estado reaccionan de inmediato con su correspondiente color de auditoría.
+  > 📘 Para una explicación detallada de cada columna (A–M), convenciones contables y playbooks de acción, consulta la [Guía del Modelo de Auditoría en Excel](excel_audit_guide.md).
 * **Placeholder de Evidencia:**
   > 📸 **Evidencia Paso 8:** [Insertar captura de pantalla de Microsoft Excel mostrando la pestaña Executive Summary con las 5 tarjetas KPI nítidas y la tabla de auditoría semafórica]
 
