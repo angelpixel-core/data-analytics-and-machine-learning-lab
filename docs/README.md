@@ -33,6 +33,15 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
 
 ---
 
+## 🚀 Guías de Ejecución (Walkthroughs / Golden Paths)
+
+Recorridos secuenciales paso a paso para ejecutar, probar y auditar los data products del laboratorio:
+
+*   [**`Proyecto 01: Conciliación Financiera (Golden Path en 10 Pasos)`**](../projects/proj-01-reconciliation/docs/walkthrough.md):
+    *   Guía de inicio a fin desde `uv sync`, generación sintética con Minor Units, ejecución del motor DuckDB, consultas ad-hoc CLI, inspección del modelo Excel y validación con `pytest`.
+
+---
+
 ## 📝 Cheatsheets y Guías de Referencia
 
 *   **SQL Analítico:** Patrones avanzados de CTEs y Window Functions *(Próximamente)*

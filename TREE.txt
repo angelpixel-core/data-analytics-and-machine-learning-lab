@@ -34,13 +34,22 @@
 │   │   │   └── social-drafts
 │   │   │       ├── 01-linkedin
 │   │   │       │   ├── post.md
-│   │   │       │   └── visual-prompt.md
+│   │   │       │   └── visual
+│   │   │       │       ├── image.gif
+│   │   │       │       ├── image.jpg
+│   │   │       │       └── prompt.md
 │   │   │       ├── 02-x-carousel
 │   │   │       │   ├── thread-and-slides.md
-│   │   │       │   └── visual-prompt.md
+│   │   │       │   └── visual
+│   │   │       │       ├── image.gif
+│   │   │       │       ├── image.jpg
+│   │   │       │       └── prompt.md
 │   │   │       └── 03-short-video
 │   │   │           ├── script.md
-│   │   │           └── visual-prompt.md
+│   │   │           └── visual
+│   │   │               └── prompt.md
+│   │   ├── docs
+│   │   │   └── walkthrough.md
 │   │   ├── notebooks
 │   │   ├── sql
 │   │   │   └── reconcile_movements.sql

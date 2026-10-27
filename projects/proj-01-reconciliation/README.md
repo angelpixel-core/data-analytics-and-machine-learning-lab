@@ -2,7 +2,10 @@
 
 **Dominio:** Fintech & Cross-border Payments  
 **Contexto de Referencia:** Nubi (*PayPal, Wise, adquirentes locales*)  
-**Stack Principal:** DuckDB, PostgreSQL, Python (Polars/Pandas), Excel Avanzado
+**Stack Principal:** DuckDB, PostgreSQL, Python (Polars/Pandas), Excel Avanzado  
+
+> 🚀 **¿Quieres clonar, ejecutar y auditar este proyecto paso a paso?**  
+> Consulta la [**Guía Completa de Ejecución (Walkthrough / Golden Path en 10 Pasos)**](docs/walkthrough.md) para un recorrido reproducible de punta a punta con placeholders para evidencias visuales.
 
 ---
 
@@ -16,6 +19,18 @@ Construir un motor de conciliación automatizado para parear transacciones multi
 
 ---
 
+## 🧠 Prerrequisitos Técnicos y de Dominio
+
+Para comprender e interactuar a fondo con este proyecto, se recomienda familiaridad con:
+
+* **Python 3.11+ & Gestor `uv`:** Uso de entornos virtuales aislados, lockfiles reproducibles y tipado estático con Data Classes.
+* **SQL Analítico (OLAP):** Comprensión profunda de Common Table Expressions (CTEs), uniones externas bi-direccionales (`FULL OUTER JOIN`) y *Window Functions* (`SUM() OVER (PARTITION BY ... ORDER BY ...)`, `DENSE_RANK()`).
+* **Ingeniería de Datos en FinTech:** Modelado en *Minor Currency Units* (importes en céntimos enteros `amount_cents: BIGINT` para erradicar errores de redondeo de coma flotante IEEE 754).
+* **DuckDB:** Ejecución de consultas analíticas vectorizadas in-process directamente sobre archivos Parquet particionados sin sobrecarga de base de datos cliente-servidor.
+* **Auditoría Financiera en Excel:** Fórmulas dinámicas (`COUNTA`, `COUNTIF`, `SUMIF`, `IF` multicondicional anidado) y reglas de formato condicional semafórico.
+
+---
+
 ## 📦 Entregables del Data Product
 
 - [x] **Generador de Datos Sintéticos:** Generador determinista reproducible con Minor Currency Units (céntimos enteros) y tabla de auditoría Ground Truth (`shared/generators/reconciliation_generator.py`).
@@ -23,8 +38,53 @@ Construir un motor de conciliación automatizado para parear transacciones multi
 - [x] **Excel Audit Model:** Modelo interactivo con `COUNTA`, `COUNTIF`, `SUMIF`, `IF` anidado, tarjetas KPI y reglas de formato condicional de auditoría (`deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`).
 - [x] **Deliverables & Content Engine:**
   - [x] `deliverables/article.md`: Post técnico pilar de arquitectura de conciliación financiera (CMS-ready).
-  - [x] `deliverables/showcase/`: Libro interactivo de auditoría en Excel y resumen técnico para CMS.
+  - [x] `deliverables/showcase/`: Libro interactivo de auditoría en Excel y resumen técnico para CMS (`portfolio-showcase.md`).
   - [x] `deliverables/social-drafts/`: Lecciones aprendidas, carruseles, video scripts y prompts visuales (LinkedIn, X, TikTok).
+- [x] **Documentación Técnica & Walkthrough:**
+  - [x] `docs/walkthrough.md`: Guía de ejecución en 10 pasos con comandos y capturas de evidencia.
+
+---
+
+## 💻 Cómo Probar y Explorar Interactivamente el Proyecto
+
+El proyecto está diseñado bajo el principio *Engineering-First*, permitiendo interactuar con los datos en diferentes niveles:
+
+### 1. Re-generación de Datasets Sintéticos (1,500 transacciones)
+```bash
+uv run python shared/generators/reconciliation_generator.py
+```
+
+### 2. Ejecución del Pipeline Analítico DuckDB y Validación vs Ground Truth
+```bash
+uv run python projects/proj-01-reconciliation/src/run_sql_reconciliation.py
+# Salida esperada: Validación contra Ground Truth: 1500/1500 (100.00% coincidencia)
+```
+
+### 3. Consultas Ad-Hoc Interactivas desde Terminal (DuckDB CLI)
+Puedes explorar las discrepancias directamente sobre el archivo Parquet generado:
+```bash
+# Distribución de transacciones y varianza neta acumulada por estado:
+uv run duckdb -c "
+SELECT 
+    audit_status, 
+    COUNT(*) AS total_transacciones, 
+    ROUND(SUM(gross_variance_cents)/100.0, 2) AS varianza_usd
+FROM read_parquet('projects/proj-01-reconciliation/data/processed/reconciled_movements.parquet')
+GROUP BY audit_status
+ORDER BY total_transacciones DESC;
+"
+```
+
+### 4. Generación y Apertura del Modelo de Excel Interactivo
+```bash
+uv run python projects/proj-01-reconciliation/src/generate_excel_audit.py
+open projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx
+```
+
+### 5. Ejecución de la Suite de Pruebas Unitarias
+```bash
+uv run pytest projects/proj-01-reconciliation/tests/ -v
+```
 
 ---
 
@@ -32,6 +92,8 @@ Construir un motor de conciliación automatizado para parear transacciones multi
 
 ```text
 proj-01-reconciliation/
+├── docs/
+│   └── walkthrough.md              # Guía de ejecución paso a paso (Golden Path)
 ├── src/
 │   ├── generate_excel_audit.py     # Generador de modelo interactivo en Excel
 │   └── run_sql_reconciliation.py   # Runner DuckDB con validación vs Ground Truth
@@ -41,7 +103,7 @@ proj-01-reconciliation/
 │   ├── test_excel_audit.py         # Validación de fórmulas vivas y celdas KPI
 │   ├── test_reconciliation_smoke.py# Smoke test de estructura
 │   └── test_sql_reconciliation.py  # Test de precisión (100% vs Ground Truth)
-├── notebooks/                       # Exploración y prototipado ad-hoc
+├── notebooks/                       # Exploración y prototipado ad-hoc (.gitkeep)
 ├── data/
 │   ├── raw/                        # Extractos sintéticos CSV/Parquet y Ground Truth
 │   └── processed/                  # Dataset conciliado (reconciled_movements.parquet)
@@ -51,7 +113,7 @@ proj-01-reconciliation/
     │   ├── Fintech_Reconciliation_Audit_Model.xlsx # Modelo descargable
     │   └── portfolio-showcase.md   # Ficha técnica y métricas para CMS
     └── social-drafts/              # Micro-contenido listo para publicar
-        ├── 01-linkedin/            # Post + Visual Prompt
-        ├── 02-x-carousel/          # Hilo de X + Slides + Visual Prompt
-        └── 03-short-video/         # Script de video 50s + Visual Prompt
+        ├── 01-linkedin/            # Post + Visual Assets (GIF/JPG/prompt.md)
+        ├── 02-x-carousel/          # Hilo de X + Slides + Visual Assets (GIF/JPG/prompt.md)
+        └── 03-short-video/         # Script de video 50s + Visual Assets (prompt.md)
 ```

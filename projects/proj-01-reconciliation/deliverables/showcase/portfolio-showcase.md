@@ -73,6 +73,7 @@ flowchart TD
 ## 📂 Enlaces a Entregables y Código
 
 - 📖 **Artículo Técnico Completo:** [`deliverables/article.md`](../article.md)  
+- 🚀 **Walkthrough / Golden Path (10 Pasos):** [`docs/walkthrough.md`](../../docs/walkthrough.md)  
 - 📗 **Modelo de Auditoría en Excel:** [`deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](./Fintech_Reconciliation_Audit_Model.xlsx)  
 - ⚡ **Consultas SQL Analíticas:** [`sql/reconcile_movements.sql`](../../sql/reconcile_movements.sql)  
 - 🧪 **Generador Sintético Determinista:** [`shared/generators/reconciliation_generator.py`](../../../../shared/generators/reconciliation_generator.py)  
