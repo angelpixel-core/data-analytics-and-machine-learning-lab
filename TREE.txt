@@ -12,7 +12,10 @@
 │       ├── 002-excel-audit-model-plan.md
 │       ├── 003-duckdb-sql-reconciliation-engine.md
 │       ├── 004-excel-audit-model-guide-and-fixes.md
-│       └── 005-test-pyramid-bdd-and-mutation-strategy.md
+│       ├── 005-test-pyramid-bdd-and-mutation-strategy.md
+│       ├── 006-interactive-root-cause-analysis-dashboard.md
+│       └── 007-finops-threshold-monitoring-and-alerting.md
+
 ├── projects
 │   ├── proj-01-reconciliation
 │   │   ├── README.md
@@ -53,7 +56,9 @@
 │   │   ├── docs
 │   │   │   ├── README.md
 │   │   │   ├── 001-walkthrough.md
-│   │   │   └── 002-excel-audit-guide.md
+│   │   │   ├── 002-excel-audit-guide.md
+│   │   │   └── 003-cfo-business-questions-and-insights.md
+
 │   │   ├── notebooks
 │   │   ├── sql
 │   │   │   └── reconcile_movements.sql

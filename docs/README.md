@@ -39,6 +39,14 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
     *   Especificación de anomalías en lenguaje ubicuo BDD con `pytest-bdd`.
     *   Reportero visual human-friendly en terminal con `rich`.
     *   Estrategia de Mutation Testing en 2 niveles (acotada en `development` vs exhaustiva en `main`).
+*   [**`006 - Dashboard Interactivo de Análisis de Causa Raíz (RCA) en Marimo y DuckDB`**](roadmap/006-interactive-root-cause-analysis-dashboard.md):
+    *   Notebook/dashboard interactivo reactivo con Marimo y DuckDB sobre Parquet.
+    *   Módulos de desagregación profunda de fugas (FX Slippage, Fee Drift, Orphan Webhooks y Settlement Lag).
+    *   Controles reactivos y exportación de evidencias para auditoría.
+*   [**`007 - Sistema de Monitoreo FinOps y Alertas Automáticas de Umbrales`**](roadmap/007-finops-threshold-monitoring-and-alerting.md):
+    *   Observabilidad financiera con SLAs y guardrails automatizados en DuckDB/Polars.
+    *   Despachador multi-canal (Rich terminal banners y payloads de Slack Block Kit / Teams).
+    *   Integración de controles en CI/CD.
 
 ---
 
@@ -50,6 +58,8 @@ Recorridos secuenciales paso a paso para ejecutar, probar y auditar los data pro
     *   Guía de inicio a fin desde `uv sync`, generación sintética con Minor Units, ejecución del motor DuckDB, consultas ad-hoc CLI, inspección del modelo Excel y validación con `pytest`.
 *   [**`Proyecto 01: Guía del Modelo de Auditoría Financiera en Excel`**](../projects/proj-01-reconciliation/docs/002-excel-audit-guide.md):
     *   Manual de interfaz, convención contable internacional (GAAP/IFRS), fórmulas dinámicas y matriz de resolución de anomalías.
+*   [**`Proyecto 01: Preguntas de Negocio e Insights para el CFO`**](../projects/proj-01-reconciliation/docs/003-cfo-business-questions-and-insights.md):
+    *   Respuestas directas a las 5 preguntas estratégicas del CFO: tasa STP del 61%, $96.8K de varianza neta, 95.9% de fuga en FX Slippage y playbook con SLAs.
 *   [**`Proyecto 01: Centro de Documentación`**](../projects/proj-01-reconciliation/docs/README.md):
     *   Índice estructurado y orden de lectura recomendado para el Proyecto 01.
 

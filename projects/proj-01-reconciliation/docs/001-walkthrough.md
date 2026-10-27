@@ -233,3 +233,11 @@ Al completar los 10 pasos, has validado la cadena de valor completa de un **Data
 3. Exposición de métricas tanto para analistas de negocio (Excel interactivo) como para pipelines de datos (Parquet).
 4. Pruebas automatizadas continuas con 100% de coincidencia matemática.
 5. Empaquetado de contenido técnico para divulgación y posicionamiento profesional.
+
+---
+
+## 📚 Siguientes Pasos de Lectura
+
+* **Paso 2:** [002 - Guía del Modelo de Auditoría Financiera en Excel](002-excel-audit-guide.md): Diccionario de celdas, fórmulas dinámicas y matriz de anomalías.
+* **Paso 3:** [003 - Preguntas de Negocio e Insights para el CFO](003-cfo-business-questions-and-insights.md): Interpretación estratégica para el CFO, análisis de causa raíz de fugas de capital y playbook con SLAs.
+

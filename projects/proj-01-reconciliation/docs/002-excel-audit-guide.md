@@ -155,3 +155,12 @@ El archivo y sus fórmulas se validan en el pipeline de CI (`.github/workflows/c
 ```bash
 uv run pytest projects/proj-01-reconciliation/tests/test_excel_audit.py -v
 ```
+
+---
+
+## 6. Siguiente Paso Recomendado
+
+Para una interpretación analítica exhaustiva de los resultados obtenidos en este modelo y su traducción directa a decisiones estratégicas de alta dirección, consulta el siguiente documento:
+
+👉 **[003 - Preguntas de Negocio e Insights para el CFO](003-cfo-business-questions-and-insights.md):** Tasa de STP (61%), fuga en FX Slippage ($92.8K), impacto de webhooks caídos y playbook operativo con SLAs.
+
