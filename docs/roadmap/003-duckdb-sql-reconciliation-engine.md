@@ -31,7 +31,7 @@ El objetivo de este plan es diseñar, normalizar y validar el **Motor de Concili
 
 ## 3. Entregables y Pruebas
 
-- Script SQL analítico: [`projects/proj-01-reconciliation/sql/reconcile_movements.sql`](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/sql/reconcile_movements.sql)
-- Runner automatizado: [`projects/proj-01-reconciliation/src/run_sql_reconciliation.py`](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/src/run_sql_reconciliation.py)
+- Script SQL analítico: [`projects/proj-01-reconciliation/sql/reconcile_movements.sql`](../../projects/proj-01-reconciliation/sql/reconcile_movements.sql)
+- Runner automatizado: [`projects/proj-01-reconciliation/src/run_sql_reconciliation.py`](../../projects/proj-01-reconciliation/src/run_sql_reconciliation.py)
 - Dataset procesado: `projects/proj-01-reconciliation/data/processed/reconciled_movements.parquet`
-- Suite de pruebas unitarias: [`projects/proj-01-reconciliation/tests/test_sql_reconciliation.py`](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/tests/test_sql_reconciliation.py)
+- Suite de pruebas unitarias: [`projects/proj-01-reconciliation/tests/test_sql_reconciliation.py`](../../projects/proj-01-reconciliation/tests/test_sql_reconciliation.py)

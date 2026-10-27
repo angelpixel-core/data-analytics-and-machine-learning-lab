@@ -44,6 +44,6 @@ El objetivo de este plan es materializar y automatizar el modelo de auditoría e
 
 ## 3. Entregables y Pruebas
 
-- Script de generación: [`projects/proj-01-reconciliation/src/generate_excel_audit.py`](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/src/generate_excel_audit.py)
+- Script de generación: [`projects/proj-01-reconciliation/src/generate_excel_audit.py`](../../projects/proj-01-reconciliation/src/generate_excel_audit.py)
 - Archivo generado: `projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`
 - Suite de pruebas unitarias: `projects/proj-01-reconciliation/tests/test_excel_audit.py`

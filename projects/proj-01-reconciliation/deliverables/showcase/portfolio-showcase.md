@@ -72,14 +72,14 @@ flowchart TD
 
 ## 📂 Enlaces a Entregables y Código
 
-- 📖 **Artículo Técnico Completo:** [`deliverables/article.md`](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/deliverables/article.md)  
-- 📗 **Modelo de Auditoría en Excel:** [`deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx)  
-- ⚡ **Consultas SQL Analíticas:** [`sql/reconcile_movements.sql`](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/sql/reconcile_movements.sql)  
-- 🧪 **Generador Sintético Determinista:** [`shared/generators/reconciliation_generator.py`](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/shared/generators/reconciliation_generator.py)  
+- 📖 **Artículo Técnico Completo:** [`deliverables/article.md`](../article.md)  
+- 📗 **Modelo de Auditoría en Excel:** [`deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](./Fintech_Reconciliation_Audit_Model.xlsx)  
+- ⚡ **Consultas SQL Analíticas:** [`sql/reconcile_movements.sql`](../../sql/reconcile_movements.sql)  
+- 🧪 **Generador Sintético Determinista:** [`shared/generators/reconciliation_generator.py`](../../../../shared/generators/reconciliation_generator.py)  
 - 📱 **Social Drafts & Content Engine:**
-  - [LinkedIn Post & Visual Asset](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/deliverables/social-drafts/01-linkedin/)
-  - [X / Instagram Thread, Carousel & Visual Asset](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/deliverables/social-drafts/02-x-carousel/)
-  - [TikTok / Reels Video Script & Visual Asset](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/deliverables/social-drafts/03-short-video/)
+  - [LinkedIn Post & Visual Asset](../social-drafts/01-linkedin/)
+  - [X / Instagram Thread, Carousel & Visual Asset](../social-drafts/02-x-carousel/)
+  - [TikTok / Reels Video Script & Visual Asset](../social-drafts/03-short-video/)
 
 ---
 

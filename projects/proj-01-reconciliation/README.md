@@ -33,18 +33,25 @@ Construir un motor de conciliación automatizado para parear transacciones multi
 ```text
 proj-01-reconciliation/
 ├── src/
-│   ├── generator.py         # Generador de transacciones y extractos sintéticos
-│   └── reconciler.py        # Pipeline de conciliación automatizado
+│   ├── generate_excel_audit.py     # Generador de modelo interactivo en Excel
+│   └── run_sql_reconciliation.py   # Runner DuckDB con validación vs Ground Truth
 ├── sql/
-│   ├── 01_schema.sql        # Esquema relacional para ledger y statements
-│   └── 02_reconciliation.sql # Consultas CTEs y Window Functions
-├── notebooks/
-│   └── 01_audit_exploration.ipynb
+│   └── reconcile_movements.sql      # Pipeline analítico OLAP (CTEs + Window Functions)
+├── tests/
+│   ├── test_excel_audit.py         # Validación de fórmulas vivas y celdas KPI
+│   ├── test_reconciliation_smoke.py# Smoke test de estructura
+│   └── test_sql_reconciliation.py  # Test de precisión (100% vs Ground Truth)
+├── notebooks/                       # Exploración y prototipado ad-hoc
 ├── data/
-│   ├── raw/                 # Extractos sintéticos CSV (Wise, PayPal, Ledger)
-│   └── processed/           # Resultados de conciliación y discrepancias
+│   ├── raw/                        # Extractos sintéticos CSV/Parquet y Ground Truth
+│   └── processed/                  # Dataset conciliado (reconciled_movements.parquet)
 └── deliverables/
-    ├── article.md           # Artículo técnico pilar
-    ├── showcase/            # Mockups y diagramas para CMS
-    └── social-drafts/       # Micro-contenido para redes
+    ├── article.md                  # Artículo técnico pilar (~9 min) para CMS
+    ├── showcase/
+    │   ├── Fintech_Reconciliation_Audit_Model.xlsx # Modelo descargable
+    │   └── portfolio-showcase.md   # Ficha técnica y métricas para CMS
+    └── social-drafts/              # Micro-contenido listo para publicar
+        ├── 01-linkedin/            # Post + Visual Prompt
+        ├── 02-x-carousel/          # Hilo de X + Slides + Visual Prompt
+        └── 03-short-video/         # Script de video 50s + Visual Prompt
 ```

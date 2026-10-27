@@ -2,11 +2,21 @@
 ├── README.md
 ├── TREE.txt
 ├── compose.yml
+├── docs
+│   ├── README.md
+│   ├── architecture
+│   │   └── lab-specification.md
+│   ├── cheatsheets
+│   └── roadmap
+│       ├── 001-git-workflow-and-proj01-plan.md
+│       ├── 002-excel-audit-model-plan.md
+│       └── 003-duckdb-sql-reconciliation-engine.md
 ├── projects
 │   ├── proj-01-reconciliation
 │   │   ├── README.md
 │   │   ├── data
 │   │   │   ├── processed
+│   │   │   │   └── reconciled_movements.parquet
 │   │   │   └── raw
 │   │   │       ├── core_ledger.csv
 │   │   │       ├── core_ledger.parquet
@@ -17,16 +27,30 @@
 │   │   │       ├── wise_statement.csv
 │   │   │       └── wise_statement.parquet
 │   │   ├── deliverables
+│   │   │   ├── article.md
 │   │   │   ├── showcase
-│   │   │   │   └── Fintech_Reconciliation_Audit_Model.xlsx
+│   │   │   │   ├── Fintech_Reconciliation_Audit_Model.xlsx
+│   │   │   │   └── portfolio-showcase.md
 │   │   │   └── social-drafts
+│   │   │       ├── 01-linkedin
+│   │   │       │   ├── post.md
+│   │   │       │   └── visual-prompt.md
+│   │   │       ├── 02-x-carousel
+│   │   │       │   ├── thread-and-slides.md
+│   │   │       │   └── visual-prompt.md
+│   │   │       └── 03-short-video
+│   │   │           ├── script.md
+│   │   │           └── visual-prompt.md
 │   │   ├── notebooks
 │   │   ├── sql
+│   │   │   └── reconcile_movements.sql
 │   │   ├── src
-│   │   │   └── generate_excel_audit.py
+│   │   │   ├── generate_excel_audit.py
+│   │   │   └── run_sql_reconciliation.py
 │   │   └── tests
 │   │       ├── test_excel_audit.py
-│   │       └── test_reconciliation_smoke.py
+│   │       ├── test_reconciliation_smoke.py
+│   │       └── test_sql_reconciliation.py
 │   ├── proj-02-trading-anomaly
 │   │   └── README.md
 │   ├── proj-03-credit-scoring

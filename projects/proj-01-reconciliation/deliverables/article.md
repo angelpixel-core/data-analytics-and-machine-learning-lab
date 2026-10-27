@@ -66,7 +66,7 @@ flowchart TD
 
 ## 3. Del Excel Operativo al Motor OLAP Columnar
 
-En las operaciones diarias de back-office contable, el primer punto de contacto suele ser una hoja de cálculo. Diseñamos un modelo automatizado en Excel ([`deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx)) empleando fórmulas vivas de cruce (`COUNTA`, `COUNTIF`, `SUMIF`), tarjetas KPI ejecutivas y una fórmula anidada multicondicional para dar visibilidad inmediata al equipo de operaciones:
+En las operaciones diarias de back-office contable, el primer punto de contacto suele ser una hoja de cálculo. Diseñamos un modelo automatizado en Excel ([`deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](showcase/Fintech_Reconciliation_Audit_Model.xlsx)) empleando fórmulas vivas de cruce (`COUNTA`, `COUNTIF`, `SUMIF`), tarjetas KPI ejecutivas y una fórmula anidada multicondicional para dar visibilidad inmediata al equipo de operaciones:
 
 ```excel
 =IF(G4="NOT_FOUND", "ORPHAN_LEDGER",
@@ -85,7 +85,7 @@ Aquí es donde entra el paradigma **OLAP (Online Analytical Processing)** utiliz
 
 ## 4. Arquitectura de Consultas con CTEs y Window Functions
 
-El motor SQL ([`projects/proj-01-reconciliation/sql/reconcile_movements.sql`](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/sql/reconcile_movements.sql)) estructura el pipeline de transformación en etapas modulares:
+El motor SQL ([`projects/proj-01-reconciliation/sql/reconcile_movements.sql`](../sql/reconcile_movements.sql)) estructura el pipeline de transformación en etapas modulares:
 
 ### Decisión de Ingeniería: Céntimos Enteros (*Minor Currency Units*)
 
@@ -198,7 +198,7 @@ windowed_metrics AS (
 
 Una de las ventajas clave del enfoque *Engineering-First* aplicado a datos es el **testing automatizado de validación cruzada**.
 
-Al contrastar las clasificaciones automáticas generadas por DuckDB contra la tabla de verdad fundamental ([`reconciliation_ground_truth.parquet`](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/data/raw)), el script [`run_sql_reconciliation.py`](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/src/run_sql_reconciliation.py) evalúa métricas de concordancia sobre 1,500 transacciones:
+Al contrastar las clasificaciones automáticas generadas por DuckDB contra la tabla de verdad fundamental ([`reconciliation_ground_truth.parquet`](../data/raw/reconciliation_ground_truth.parquet)), el script [`run_sql_reconciliation.py`](../src/run_sql_reconciliation.py) evalúa métricas de concordancia sobre 1,500 transacciones:
 
 ```bash
 $ uv run python projects/proj-01-reconciliation/src/run_sql_reconciliation.py
@@ -220,4 +220,4 @@ Validación contra Ground Truth: 1500/1500 (100.00% coincidencia)
 ---
 
 *El código fuente reproducible, los generadores sintéticos y el modelo de auditoría en Excel están disponibles en el repositorio:*  
-[**`projects/proj-01-reconciliation/`**](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/)
+[**`projects/proj-01-reconciliation/`**](../)
