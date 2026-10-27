@@ -31,15 +31,16 @@ Este roadmap formaliza el diseño e implementación de una aplicación analític
 ## 3. Checklist de Implementación Paso a Paso
 
 ### 3.1 Infraestructura y Preparación del Entorno
-- [ ] **Verificar dependencias reactivas:** Confirmar presencia de `marimo>=0.9.0`, `duckdb>=1.1.0`, `altair` o `plotly` en `pyproject.toml`.
-- [ ] **Crear directorio de notebooks:** `projects/proj-01-reconciliation/notebooks/` (si no existe con archivos activos).
-- [ ] **Configurar punto de entrada:** Script ejecutor `uv run marimo edit projects/proj-01-reconciliation/notebooks/reconciliation_rca.py`.
+- [x] **Verificar dependencias reactivas:** Confirmar presencia de `marimo>=0.9.0`, `duckdb>=1.1.0`, `altair` en `pyproject.toml`.
+- [x] **Crear directorio de notebooks:** `projects/proj-01-reconciliation/notebooks/`.
+- [x] **Configurar punto de entrada:** Script ejecutor `uv run marimo edit projects/proj-01-reconciliation/notebooks/reconciliation_rca.py`.
 
 ### 3.2 Componentes de Interfaz y Filtros Reactivos
-- [ ] **Filtro de Proveedor de Pago:** Dropdown reactivo multi-selección (`ALL`, `PAYPAL`, `WISE`).
-- [ ] **Filtro de Divisas:** Dropdown reactivo (`ALL`, `USD`, `EUR`, `GBP`).
-- [ ] **Slider de Tolerancia de Varianza:** Control deslizante de $0.00 a $50.00 USD para modelar escenarios "What-if".
-- [ ] **Filtro de Rango Temporal:** Selector de fechas de creación y liquidación.
+- [x] **Filtro de Proveedor de Pago:** Dropdown reactivo (`ALL`, `PAYPAL`, `WISE`).
+- [x] **Filtro de Divisas:** Dropdown reactivo (`ALL`, `USD`, `EUR`, `GBP`).
+- [x] **Filtro de Estado de Auditoría:** Dropdown reactivo (`ALL`, `EXACT_MATCH`, `FX_SLIPPAGE`, etc.).
+- [x] **Slider de Tolerancia de Varianza:** Control deslizante de $0.00 a $5,000 USD para modelar escenarios "What-if".
+
 
 ### 3.3 Módulos Analíticos de Causa Raíz
 - [ ] **Módulo 1: Desglose de Fuga por Deslizamiento Cambiario (`FX_SLIPPAGE`)**

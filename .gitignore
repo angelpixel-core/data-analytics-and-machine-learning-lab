@@ -14,8 +14,9 @@ dist/
 build/
 *.egg-info/
 
-# Jupyter Notebook checkpoints
+# Jupyter and Marimo Notebook checkpoints
 .ipynb_checkpoints/
+__marimo__/
 
 # Environment and secrets
 .env

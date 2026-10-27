@@ -34,6 +34,7 @@ dev = [
     "seaborn>=0.13.2",
     "pytest-bdd>=9.0.0",
     "mutmut>=3.8.0",
+    "altair>=6.3.0",
 ]
 
 [tool.ruff]
