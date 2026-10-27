@@ -34,6 +34,11 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
     *   Resolución del desbalance de signos en transferencias de Wise.
     *   Formato condicional semafórico para valores monetarios negativos (egresos de fondos).
     *   Publicación de la guía exhaustiva de auditoría e interfaz en Excel.
+*   [**`005 - Pirámide de Testing, BDD con Gherkin y Estrategia de Mutation Testing`**](roadmap/005-test-pyramid-bdd-and-mutation-strategy.md):
+    *   Arquitectura de testing por capas con markers (`unit`, `integration`, `bdd`).
+    *   Especificación de anomalías en lenguaje ubicuo BDD con `pytest-bdd`.
+    *   Reportero visual human-friendly en terminal con `rich`.
+    *   Estrategia de Mutation Testing en 2 niveles (acotada en `development` vs exhaustiva en `main`).
 
 ---
 

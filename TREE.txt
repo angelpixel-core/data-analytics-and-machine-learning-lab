@@ -11,7 +11,8 @@
 │       ├── 001-git-workflow-and-proj01-plan.md
 │       ├── 002-excel-audit-model-plan.md
 │       ├── 003-duckdb-sql-reconciliation-engine.md
-│       └── 004-excel-audit-model-guide-and-fixes.md
+│       ├── 004-excel-audit-model-guide-and-fixes.md
+│       └── 005-test-pyramid-bdd-and-mutation-strategy.md
 ├── projects
 │   ├── proj-01-reconciliation
 │   │   ├── README.md
