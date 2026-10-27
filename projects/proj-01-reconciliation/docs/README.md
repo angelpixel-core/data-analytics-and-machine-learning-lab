@@ -1,0 +1,50 @@
+# Documentación Técnica: Proyecto 01 - Conciliación Financiera Multi-Fuente 📚
+
+Este directorio consolida las guías técnicas, manuales de auditoría y recorridos de ejecución paso a paso para el **Proyecto 01: Conciliación Financiera Multi-Fuente y Detección de Discrepancias**.
+
+---
+
+## 🗺️ Orden de Lectura Recomendado
+
+Para una comprensión técnica y operativa progresiva del proyecto, se sugiere seguir el siguiente orden:
+
+```text
+reconciliation/docs/
+├── README.md               # [Tú estás aquí] Índice central de documentación
+├── 001-walkthrough.md      # Paso 1: Recorrido integral de punta a punta (Golden Path)
+└── 002-excel-audit-guide.md# Paso 2: Manual de interfaz contable y modelo en Excel
+```
+
+### 1. [001 - Guía de Ejecución de Punta a Punta (Walkthrough / Golden Path)](001-walkthrough.md)
+* **Audiencia:** Ingenieros de datos, analistas de software y evaluadores técnicos.
+* **Propósito:** Proporcionar un camino dorado de 10 pasos secuenciales y reproducibles para clonar el repositorio, instalar dependencias con `uv`, generar datasets sintéticos deterministas con Minor Currency Units, ejecutar el motor analítico DuckDB, realizar consultas ad-hoc desde terminal, auditar el libro interactivo de Excel y validar la suite de pruebas unitarias con `pytest`.
+* **Elementos Clave:** Comandos reproducibles, explicaciones de bajo nivel ("Bajo el capó") y placeholders estandarizados para capturas de pantalla de evidencia.
+
+### 2. [002 - Guía del Modelo de Auditoría Financiera en Excel](002-excel-audit-guide.md)
+* **Audiencia:** Directores financieros (CFO), auditores internos, analistas de conciliación y tesorería.
+* **Propósito:** Documentar la arquitectura contable, convenciones de signos, fórmulas dinámicas y matriz de resolución de anomalías del libro interactivo [`Fintech_Reconciliation_Audit_Model.xlsx`](../deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx).
+* **Elementos Clave:**
+  * **Convención Contable (GAAP/IFRS):** Formato `$#,##0.00;($#,##0.00);"-"`, significado de los paréntesis en valores negativos y flujo neto de caja (`Net Ledger Cash Movement`).
+  * **Diccionario de Pestaña Executive Summary:** Tarjetas KPI (B4:F5) y tabla de auditoría con fórmulas vivas (`COUNTA`, `COUNTIF`, `SUMIF`).
+  * **Diccionario de Pestaña Ledger Reconciliation:** Detalle exhaustivo de columnas de la **A** a la **M** (`Provider Net`, `Variance`, clasificación multicondicional de estado y acción requerida).
+  * **Playbook Operativo de Anomalías:** Acciones ante `EXACT_MATCH`, `ORPHAN_LEDGER`, `FX_SLIPPAGE`, `FEE_DRIFT` y `SETTLEMENT_LAG`.
+
+---
+
+## 🔗 Relación con los Componentes del Proyecto
+
+| Recurso | Ruta en el Repositorio | Descripción Técnica |
+| :--- | :--- | :--- |
+| **Pipeline SQL Analítico** | [`../sql/reconcile_movements.sql`](../sql/reconcile_movements.sql) | Motor de conciliación OLAP en DuckDB con CTEs y Window Functions. |
+| **Runner del Motor SQL** | [`../src/run_sql_reconciliation.py`](../src/run_sql_reconciliation.py) | Script de ejecución in-memory con validación 100% vs Ground Truth. |
+| **Generador del Modelo Excel** | [`../src/generate_excel_audit.py`](../src/generate_excel_audit.py) | Generador programático del archivo `.xlsx` con `openpyxl` y Polars. |
+| **Modelo Excel Descargable** | [`../deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](../deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx) | Entregable para showcase del portafolio. |
+| **Suite de Pruebas Unitarias** | [`../tests/`](../tests/) | Pruebas automatizadas de estructura, SQL y consistencia del Excel. |
+| **Artículo Técnico Madre** | [`../deliverables/article.md`](../deliverables/article.md) | Publicación técnica en profundidad (~9 min) para CMS y blog. |
+
+---
+
+## 📐 Convención de Nomenclatura del Directorio
+
+* Todos los documentos técnicos de este directorio (a excepción del archivo central `README.md`) utilizan un **prefijo numérico de 3 dígitos** (`001-`, `002-`, etc.) que define su secuencia lógica de lectura y su nombre físico está formateado en **minúsculas y guiones** (kebab-case).
+* Todos los enlaces entre documentos utilizan **rutas relativas estrictas** para garantizar la portabilidad del repositorio sin dependencias del sistema operativo o entornos locales.

@@ -30,6 +30,10 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
 *   [**`003 - Motor de Conciliación en SQL Analítico con DuckDB`**](roadmap/003-duckdb-sql-reconciliation-engine.md):
     *   Procesamiento OLAP in-memory con DuckDB sobre Parquet.
     *   CTEs modulares, normalización multi-proveedor, full outer join y window functions analíticas (`SUM() OVER`, `DENSE_RANK() OVER`).
+*   [**`004 - Corrección de Signos, Formato Condicional y Guía Documental en Excel`**](roadmap/004-excel-audit-model-guide-and-fixes.md):
+    *   Resolución del desbalance de signos en transferencias de Wise.
+    *   Formato condicional semafórico para valores monetarios negativos (egresos de fondos).
+    *   Publicación de la guía exhaustiva de auditoría e interfaz en Excel.
 
 ---
 
@@ -37,8 +41,12 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
 
 Recorridos secuenciales paso a paso para ejecutar, probar y auditar los data products del laboratorio:
 
-*   [**`Proyecto 01: Conciliación Financiera (Golden Path en 10 Pasos)`**](../projects/proj-01-reconciliation/docs/walkthrough.md):
+*   [**`Proyecto 01: Conciliación Financiera (Golden Path en 10 Pasos)`**](../projects/proj-01-reconciliation/docs/001-walkthrough.md):
     *   Guía de inicio a fin desde `uv sync`, generación sintética con Minor Units, ejecución del motor DuckDB, consultas ad-hoc CLI, inspección del modelo Excel y validación con `pytest`.
+*   [**`Proyecto 01: Guía del Modelo de Auditoría Financiera en Excel`**](../projects/proj-01-reconciliation/docs/002-excel-audit-guide.md):
+    *   Manual de interfaz, convención contable internacional (GAAP/IFRS), fórmulas dinámicas y matriz de resolución de anomalías.
+*   [**`Proyecto 01: Centro de Documentación`**](../projects/proj-01-reconciliation/docs/README.md):
+    *   Índice estructurado y orden de lectura recomendado para el Proyecto 01.
 
 ---
 

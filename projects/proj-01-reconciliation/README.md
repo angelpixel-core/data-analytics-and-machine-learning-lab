@@ -5,7 +5,7 @@
 **Stack Principal:** DuckDB, PostgreSQL, Python (Polars/Pandas), Excel Avanzado  
 
 > 🚀 **¿Quieres clonar, ejecutar y auditar este proyecto paso a paso?**  
-> Consulta la [**Guía Completa de Ejecución (Walkthrough / Golden Path en 10 Pasos)**](docs/walkthrough.md) para un recorrido reproducible de punta a punta con placeholders para evidencias visuales.
+> Consulta la [**Guía Completa de Ejecución (Walkthrough / Golden Path en 10 Pasos)**](docs/001-walkthrough.md) para un recorrido reproducible de punta a punta con placeholders para evidencias visuales.
 
 ---
 
@@ -40,8 +40,10 @@ Para comprender e interactuar a fondo con este proyecto, se recomienda familiari
   - [x] `deliverables/article.md`: Post técnico pilar de arquitectura de conciliación financiera (CMS-ready).
   - [x] `deliverables/showcase/`: Libro interactivo de auditoría en Excel y resumen técnico para CMS (`portfolio-showcase.md`).
   - [x] `deliverables/social-drafts/`: Lecciones aprendidas, carruseles, video scripts y prompts visuales (LinkedIn, X, TikTok).
-- [x] **Documentación Técnica & Walkthrough:**
-  - [x] `docs/walkthrough.md`: Guía de ejecución en 10 pasos con comandos y capturas de evidencia.
+- [x] **Documentación Técnica & Auditoría:**
+  - [x] `docs/README.md`: Índice centralizado y orden de lectura de la documentación.
+  - [x] `docs/001-walkthrough.md`: Guía de ejecución en 10 pasos con comandos y capturas de evidencia.
+  - [x] `docs/002-excel-audit-guide.md`: Manual de interfaz de auditoría, signos contables y diccionario de columnas A–M.
 
 ---
 
@@ -85,7 +87,7 @@ ORDER BY total_transacciones DESC
 uv run python projects/proj-01-reconciliation/src/generate_excel_audit.py
 open projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx
 ```
-> 📘 Consulta la [Guía del Modelo de Auditoría en Excel](docs/excel_audit_guide.md) para conocer en detalle las convenciones contables (signos, paréntesis), fórmulas vivas y el diccionario de columnas A–M.
+> 📘 Consulta la [Guía del Modelo de Auditoría en Excel](docs/002-excel-audit-guide.md) para conocer en detalle las convenciones contables (signos, paréntesis), fórmulas vivas y el diccionario de columnas A–M.
 
 ### 5. Ejecución de la Suite de Pruebas Unitarias
 ```bash
@@ -99,8 +101,9 @@ uv run pytest projects/proj-01-reconciliation/tests/ -v
 ```text
 proj-01-reconciliation/
 ├── docs/
-│   ├── excel_audit_guide.md        # Documentación de interfaz Excel, signos y columnas
-│   └── walkthrough.md              # Guía de ejecución paso a paso (Golden Path)
+│   ├── README.md                   # Índice central y orden de lectura de documentación
+│   ├── 001-walkthrough.md          # Guía de ejecución paso a paso (Golden Path en 10 Pasos)
+│   └── 002-excel-audit-guide.md    # Manual de interfaz contable, signos y columnas Excel
 ├── src/
 │   ├── generate_excel_audit.py     # Generador de modelo interactivo en Excel
 │   └── run_sql_reconciliation.py   # Runner DuckDB con validación vs Ground Truth

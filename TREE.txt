@@ -10,7 +10,8 @@
 │   └── roadmap
 │       ├── 001-git-workflow-and-proj01-plan.md
 │       ├── 002-excel-audit-model-plan.md
-│       └── 003-duckdb-sql-reconciliation-engine.md
+│       ├── 003-duckdb-sql-reconciliation-engine.md
+│       └── 004-excel-audit-model-guide-and-fixes.md
 ├── projects
 │   ├── proj-01-reconciliation
 │   │   ├── README.md
@@ -49,8 +50,9 @@
 │   │   │           └── visual
 │   │   │               └── prompt.md
 │   │   ├── docs
-│   │   │   ├── excel_audit_guide.md
-│   │   │   └── walkthrough.md
+│   │   │   ├── README.md
+│   │   │   ├── 001-walkthrough.md
+│   │   │   └── 002-excel-audit-guide.md
 │   │   ├── notebooks
 │   │   ├── sql
 │   │   │   └── reconcile_movements.sql

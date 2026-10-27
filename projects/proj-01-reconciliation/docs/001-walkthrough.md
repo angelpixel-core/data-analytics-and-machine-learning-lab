@@ -179,7 +179,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en 10 pasos secuencia
   - Celda **E5** (`Net Ledger Cash Movement`): `=SUM('Ledger Reconciliation'!E4:E103)` $\rightarrow$ calcula el flujo neto de efectivo. Los valores negativos (egresos de fondos) se resaltan con fondo rosa pastel suave (`#FCE8E6`) y tipografía carmesí (`#C00000`).
   - Celda **F5** (`Net Reconciliation Variance`): `=SUM('Ledger Reconciliation'!K4:K103)` $\rightarrow$ varianza total acumulada entre el Ledger y las pasarelas.
   - Pestaña `Ledger Reconciliation`: Al modificar manualmente cualquier valor de proveedor o comisión, las celdas de varianza y estado reaccionan de inmediato con su correspondiente color de auditoría.
-  > 📘 Para una explicación detallada de cada columna (A–M), convenciones contables y playbooks de acción, consulta la [Guía del Modelo de Auditoría en Excel](excel_audit_guide.md).
+  > 📘 Para una explicación detallada de cada columna (A–M), convenciones contables y playbooks de acción, consulta la [Guía del Modelo de Auditoría en Excel](002-excel-audit-guide.md).
 * **Placeholder de Evidencia:**
   > 📸 **Evidencia Paso 8:** [Insertar captura de pantalla de Microsoft Excel mostrando la pestaña Executive Summary con las 5 tarjetas KPI nítidas y la tabla de auditoría semafórica]
 
