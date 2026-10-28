@@ -21,8 +21,10 @@ def run_reconciliation(base_dir: Path) -> pl.DataFrame:
     conn = duckdb.connect(database=":memory:")
     reconciled_df = conn.query(query).pl()
 
-    # Persistir dataset procesado
+    # Persistir dataset procesado (limpiando artefactos previos del directorio processed)
     processed_parquet_path.parent.mkdir(parents=True, exist_ok=True)
+    for old_file in processed_parquet_path.parent.glob("*.parquet"):
+        old_file.unlink()
     reconciled_df.write_parquet(processed_parquet_path)
     print(f"Dataset conciliado exportado exitosamente: {processed_parquet_path}")
 

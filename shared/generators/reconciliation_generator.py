@@ -274,10 +274,16 @@ def export_reconciliation_datasets(
     output_dir: str = "projects/proj-01-reconciliation/data/raw",
     seed: int = 42,
     n_transactions: int = 1500,
+    clean_previous: bool = True,
 ) -> dict[str, str]:
     """Genera y almacena los datasets crudos en formato CSV y Parquet."""
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
+
+    if clean_previous:
+        for old_file in out_path.glob("*"):
+            if old_file.is_file() and old_file.suffix in {".csv", ".parquet"}:
+                old_file.unlink()
 
     generator = ReconciliationDataGenerator(seed=seed)
     df_ledger, df_paypal, df_wise, df_ground_truth = generator.generate(
