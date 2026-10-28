@@ -47,6 +47,9 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
     *   Observabilidad financiera con SLAs y guardrails automatizados en DuckDB/Polars.
     *   Despachador multi-canal (Rich terminal banners y payloads de Slack Block Kit / Teams).
     *   Integración de controles en CI/CD.
+*   [**`008 - Refactorización Clean/Hexagonal Architecture, CLI Unificada (Typer + bin/) y Makefile Agnóstico`**](roadmap/008-clean-hexagonal-architecture-cli-and-dx-makefile.md):
+    *   Separación en 4 anillos concéntricos (`domain`, `application`, `infrastructure`, `interfaces/cli`) dentro de `src/reconciliation/`.
+    *   Inyección de dependencias, ejecutables en `bin/` y contrato DX agnóstico `make stack/{stage}` con discriminación explícita de aliases de retrocompatibilidad (`BACKWARD-COMPATIBILITY-ALIAS`).
 
 ---
 
@@ -63,7 +66,9 @@ Recorridos secuenciales paso a paso para ejecutar, probar y auditar los data pro
 *   [**`Proyecto 01: Guía de Uso del Dashboard RCA Interactivo (Marimo)`**](../projects/proj-01-reconciliation/docs/004-rca-dashboard-usage-guide.md):
     *   Manual de ejecución interactiva y exportación estática (`rca_dashboard.html`) de los 4 módulos analíticos en Altair.
 *   [**`Proyecto 01: Guía de Monitoreo FinOps, Guardrails y Respuesta a Incidentes`**](../projects/proj-01-reconciliation/docs/005-finops-incident-response-and-guardrails.md):
-    *   Matriz de los 4 SLA Gates, payloads para Slack Block Kit / Teams Adaptive Cards y protocolo de escalamiento operativo.
+    *   Matriz de los 4 SLA Gates, payloads para Slack Block Kit / Teams Adaptive Cards / WhatsApp y protocolo de escalamiento operativo.
+*   [**`Proyecto 01: Guía de Arquitectura Clean/Hexagonal, CLI (Typer + bin/) y Makefile Agnóstico`**](../projects/proj-01-reconciliation/docs/006-hexagonal-architecture-cli-and-dx-guide.md):
+    *   Especificación de las 4 capas hexagonales (`domain`, `application`, `infrastructure`, `interfaces`), componentes candidatos a `shared/` y contrato `make stack/{stage}` vs aliases de retrocompatibilidad.
 *   [**`Proyecto 01: Centro de Documentación`**](../projects/proj-01-reconciliation/docs/README.md):
     *   Índice estructurado y orden de lectura recomendado para el Proyecto 01.
 

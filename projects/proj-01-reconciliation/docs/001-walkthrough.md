@@ -4,7 +4,11 @@
 **Stack Principal:** DuckDB, SQL (OLAP Window Functions), Python 3.11+, Polars, Parquet, Marimo, Altair, Pytest-BDD, Excel Avanzado  
 **Audiencia:** Senior Backend Engineers, Analytics Engineers, Data Analysts & Auditors  
 
-Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenciales e idempotentes** para clonar, configurar, limpiar ciclos previos, ejecutar, auditar visualmente y verificar de punta a punta el motor de conciliación, su modelo contable en Excel, el dashboard interactivo de Análisis de Causa Raíz (RCA), la pirámide de pruebas automatizadas y el sistema de monitoreo FinOps y alertas de umbrales (`finops_guardrails.py`). Cada paso incluye su especificación técnica bajo el capó, las capturas reales del resultado y una **lectura traducida a lenguaje humano y de negocio** debajo de cada imagen.
+Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenciales e idempotentes** para clonar, configurar, limpiar ciclos previos, ejecutar, auditar visualmente y verificar de punta a punta el motor de conciliación bajo **Clean / Hexagonal Architecture (`src/reconciliation/`)**, su capa CLI (`Typer` + `bin/`), el contrato de automatización DX con `Makefile` (`make stack/{stage}`), su modelo contable en Excel, el dashboard interactivo de Análisis de Causa Raíz (RCA), la pirámide de pruebas automatizadas y el sistema de monitoreo FinOps y alertas de umbrales. Cada paso incluye su especificación técnica bajo el capó, las capturas reales del resultado y una **lectura traducida a lenguaje humano y de negocio** debajo de cada imagen.
+
+> ⚡ **Atajo Developer Experience (`Makefile` Agnóstico vs. Aliases de Retrocompatibilidad):**  
+> Puedes ejecutar **todos los pasos automatizables de una sola vez** corriendo `make stack/golden-path` en la raíz del repositorio, o invocar cada etapa mediante su comando canónico agnóstico (`make stack/setup`, `make stack/clean`, `make stack/ingest`, `make stack/transform`, `make stack/export`, `make stack/serve`, `make stack/monitor`, `make stack/check`).  
+> ⚠️ Los comandos `make stack/sync`, `make stack/generate`, `make stack/reconcile`, `make stack/excel`, `make stack/rca`, `make stack/guardrails` y `make stack/test` existen únicamente como **aliases de retrocompatibilidad (`BACKWARD-COMPATIBILITY-ALIAS / DEPRECATION-CANDIDATE`)** discriminados para futura remoción. Consulta la [Guía de Arquitectura Clean/Hexagonal, CLI y Makefile](006-hexagonal-architecture-cli-and-dx-guide.md) para el detalle completo.
 
 ---
 
@@ -36,11 +40,10 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
   git clone <url-del-repositorio>
   cd data-analytics-and-machine-learning-lab
 
-  # 2. Sincronizar dependencias fijadas con uv
-  uv sync
-
-  # 3. Activar Git Hooks versionados (autofix en pre-commit y CI gate en pre-push)
-  git config core.hooksPath .githooks
+  # 2. Sincronizar dependencias y activar .githooks con el target canónico agnóstico:
+  make stack/setup
+  # (Equivalente manual: uv sync --all-groups && git config core.hooksPath .githooks)
+  # (Alias legacy [BACKWARD-COMPATIBILITY-ALIAS]: make stack/sync)
   ```
 * **Bajo el capó:** `uv` lee el archivo `uv.lock` y `pyproject.toml`, crea el directorio `.venv/` aislado e instala las versiones exactas de las librerías analíticas (`duckdb`, `polars`, `openpyxl`, `marimo`, `altair`, `pytest`, `pytest-bdd`, `rich` y `ruff`) sin requerir compiladores locales ni interferir con la versión global de Python. A su vez, `git config core.hooksPath .githooks` enlaza los hooks del repositorio (`.githooks/pre-commit` y `.githooks/pre-push`) para auto-corregir con Ruff cualquier archivo antes de cada commit y ejecutar el linter, formatter y `pytest` antes de cada push.
 * **Evidencia Visual:**
@@ -76,12 +79,12 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 * **Objetivo Técnico:** Limpiar cualquier artefacto residual de corridas previas y producir 1,500 transacciones deterministas del libro contable interno (*Core Ledger*) y sus extractos correspondientes de *PayPal* y *Wise*, inyectando 6 anomalías de conciliación controladas.
 * **Comandos:**
   ```bash
-  # 1. (Opcional) Limpieza manual explícita de artefactos generados en ciclos anteriores
-  rm -f projects/proj-01-reconciliation/data/raw/*.{csv,parquet} \
-        projects/proj-01-reconciliation/data/processed/*.parquet
+  # 1. Limpieza idempotente de artefactos previos mediante Makefile agnóstico
+  make stack/clean
 
-  # 2. Generar datasets sintéticos (incluye auto-limpieza integrada de data/raw/)
-  uv run python shared/generators/reconciliation_generator.py
+  # 2. Generar datasets sintéticos (Target canónico agnóstico | Alias legacy: make stack/generate)
+  make stack/ingest SEED=42 TXS=1500
+  # (O vía entrypoint CLI en bin/: uv run python projects/proj-01-reconciliation/bin/ingest)
 
   # 3. Verificar los 8 archivos generados en data/raw/
   ls -lh projects/proj-01-reconciliation/data/raw/
@@ -120,10 +123,14 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 ### Paso 5: Ejecución del Motor Analítico DuckDB (CTEs & Window Functions)
 
-* **Objetivo Técnico:** Ejecutar el pipeline de conciliación analítica en memoria procesando los archivos Parquet directamente y contrastar los resultados clasificados contra la verdad fundamental (*Ground Truth*).
+* **Objetivo Técnico:** Ejecutar el caso de uso `RunReconciliationCommand` procesando los archivos Parquet en memoria con `DuckDBAdapter` y contrastar los resultados clasificados contra la verdad fundamental (*Ground Truth*).
 * **Comando:**
   ```bash
-  uv run python projects/proj-01-reconciliation/src/run_sql_reconciliation.py
+  # Target canónico agnóstico (Alias legacy [BACKWARD-COMPATIBILITY-ALIAS]: make stack/reconcile)
+  make stack/transform
+
+  # O invocando directamente el entrypoint CLI de bin/:
+  uv run python projects/proj-01-reconciliation/bin/transform
   ```
 * **Bajo el capó:**
   1. DuckDB inicializa un contexto OLAP en memoria (`:memory:`) sin necesidad de levantar un servidor externo.
@@ -188,10 +195,14 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 ### Paso 7: Generación Automatizada del Modelo de Auditoría en Excel
 
-* **Objetivo Técnico:** Construir programáticamente el libro `.xlsx` interactivo para equipos de finanzas y operaciones, inyectando fórmulas vivas, tarjetas KPI y formato condicional semafórico.
+* **Objetivo Técnico:** Ejecutar el caso de uso `ExportExcelAuditCommand` (`OpenPyXLAuditExporterAdapter`) para construir programáticamente el libro `.xlsx` interactivo con fórmulas vivas, tarjetas KPI y formato condicional semafórico.
 * **Comando:**
   ```bash
-  uv run python projects/proj-01-reconciliation/src/generate_excel_audit.py
+  # Sub-target canónico agnóstico (Alias legacy [BACKWARD-COMPATIBILITY-ALIAS]: make stack/excel)
+  make stack/export/excel SAMPLE_SIZE=100
+
+  # O invocando directamente el entrypoint CLI de bin/:
+  uv run python projects/proj-01-reconciliation/bin/export --format excel --sample-size 100
   ```
 * **Bajo el capó:**
   1. Carga una muestra representativa de 100 transacciones con Polars.
@@ -233,11 +244,12 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 * **Objetivo Técnico:** Levantar la aplicación analítica interactiva de **Análisis de Causa Raíz (RCA)** en `http://localhost:2718/` construida con **Marimo**, **DuckDB** y **Altair** para trabajar bloque a bloque o filtrar dinámicamente por proveedor, divisa, estado de auditoría y umbral de varianza ("What-If").
 * **Comandos:**
   ```bash
-  # Modo edición interactiva bloque a bloque en http://localhost:2718
-  uv run marimo edit projects/proj-01-reconciliation/notebooks/reconciliation_rca.py
+  # Target canónico agnóstico (Alias legacy [BACKWARD-COMPATIBILITY-ALIAS]: make stack/rca)
+  make stack/serve PORT=2718
 
-  # Alternativa: Modo dashboard de solo lectura (ideal para demos ejecutivas)
-  uv run marimo run projects/proj-01-reconciliation/notebooks/reconciliation_rca.py
+  # O invocando directamente el entrypoint CLI de bin/ o Marimo:
+  uv run python projects/proj-01-reconciliation/bin/serve --port 2718
+  uv run marimo edit projects/proj-01-reconciliation/notebooks/reconciliation_rca.py
   ```
 * **Bajo el capó:**
   1. Marimo construye un grafo acíclico dirigido (DAG) de **8 bloques funcionales (20 celdas reactivas)** en Python puro (`notebooks/reconciliation_rca.py`).
@@ -258,11 +270,9 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 * **Objetivo Técnico:** Exportar el notebook de Marimo como un artefacto web estático autocontenido (`deliverables/showcase/rca_dashboard.html`) para el portafolio y auditar sus 4 módulos gráficos de causa raíz.
 * **Comandos:**
   ```bash
-  # 1. Exportar el notebook a HTML estático sobrescribiendo cualquier versión previa (-f)
-  uv run python -m marimo export html \
-    projects/proj-01-reconciliation/notebooks/reconciliation_rca.py \
-    -o projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html \
-    --no-include-code -f
+  # 1. Exportar el notebook a HTML estático mediante sub-target agnóstico:
+  make stack/export/html
+  # (O vía entrypoint CLI de bin/: uv run python projects/proj-01-reconciliation/bin/export --format html)
 
   # 2. Abrir el reporte interactivo en el navegador predeterminado
   open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
@@ -352,15 +362,16 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 ---
 
-### Paso 14: Monitoreo Proactivo FinOps, SLA Guardrails y Despacho de Alertas (`finops_guardrails.py`)
+### Paso 14: Monitoreo Proactivo FinOps, SLA Guardrails y Despacho de Alertas (`bin/monitor`)
 
-* **Objetivo Técnico:** Ejecutar el motor de monitoreo continuo de umbrales financieros (`src/finops_guardrails.py`) sobre el dataset conciliado para evaluar los **4 SLA Gates** (`config/finops_thresholds.json`), renderizar el tablero de incidente en terminal con `Rich` y generar el payload multi-canal para **Slack Block Kit** y **Microsoft Teams Adaptive Cards**.
+* **Objetivo Técnico:** Ejecutar el caso de uso `EvaluateFinOpsGuardrailsCommand` (`bin/monitor`) sobre el dataset conciliado para evaluar los **4 SLA Gates** (`config/finops_thresholds.json`), renderizar el tablero de incidente en terminal con `RichConsoleAdapter` y generar el payload multi-canal con `MultiChannelWebhookAdapter` para **Slack Block Kit**, **Microsoft Teams Adaptive Cards** y **WhatsApp Cloud API**.
 * **Comandos:**
   ```bash
-  # 1. Ejecutar el motor de monitoreo FinOps y despachador de alertas
-  uv run python projects/proj-01-reconciliation/src/finops_guardrails.py
+  # 1. Ejecutar el motor de monitoreo FinOps (Alias legacy [BACKWARD-COMPATIBILITY-ALIAS]: make stack/guardrails)
+  make stack/monitor STRICT=false
+  # (O vía entrypoint CLI en bin/: uv run python projects/proj-01-reconciliation/bin/monitor)
 
-  # 2. Inspeccionar el payload JSON exportado para webhooks de Slack y Teams
+  # 2. Inspeccionar el payload JSON exportado para webhooks de Slack, Teams y WhatsApp
   head -n 38 projects/proj-01-reconciliation/data/processed/latest_alert_payload.json
   ```
 * **Bajo el capó:**
@@ -413,3 +424,4 @@ Al completar los **14 pasos**, has validado la cadena de valor completa de un **
 * **Paso 3:** [003 - Preguntas de Negocio e Insights para el CFO](003-cfo-business-questions-and-insights.md): Interpretación estratégica para el CFO, análisis de causa raíz de fugas de capital y playbook con SLAs.
 * **Paso 4:** [004 - Guía de Uso y Anatomía Bloque a Bloque del Dashboard RCA Interactivo](004-rca-dashboard-usage-guide.md): Especificación técnica, capturas de los 8 bloques en `http://localhost:2718/` y lectura operativa de negocio.
 * **Paso 5:** [005 - Guía de Monitoreo FinOps, Guardrails y Respuesta a Incidentes](005-finops-incident-response-and-guardrails.md): Matriz de los 4 SLA Gates, payloads de alerta y protocolo de escalamiento operativo.
+* **Paso 6:** [006 - Guía de Arquitectura Clean/Hexagonal, CLI (`Typer` + `bin/`) y `Makefile` Agnóstico (`make stack/...`)](006-hexagonal-architecture-cli-and-dx-guide.md): Especificación de las 4 capas hexagonales, componentes candidatos a `shared/` y contrato DX agnóstico vs aliases de retrocompatibilidad.

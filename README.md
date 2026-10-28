@@ -105,28 +105,28 @@ source .venv/bin/activate
 docker compose up -d
 ```
 
-### ⚡ Ejecución Rápida del Proyecto 01 (Conciliación Financiera)
+### ⚡ Ejecución Rápida del Proyecto 01 (`make stack/...` — Contrato DX Agnóstico)
 
-Para ejecutar de punta a punta el pipeline analítico y verificar el 100% de coincidencia contra Ground Truth:
+El repositorio incluye un `Makefile` raíz con un mapa mental agnóstico de la tecnología (`make stack/{stage}`) que delega la implementación en cada proyecto (`PROJECT=proj-01-reconciliation` por defecto):
 
 ```bash
-# 1. Generar los datos sintéticos (1,500 transacciones)
-uv run python shared/generators/reconciliation_generator.py
+# Ejecutar el Golden Path completo de punta a punta (clean -> ingest -> transform -> export -> monitor -> check)
+make stack/golden-path
 
-# 2. Ejecutar el motor analítico DuckDB
-uv run python projects/proj-01-reconciliation/src/run_sql_reconciliation.py
-
-# 3. Generar el modelo de auditoría en Excel
-uv run python projects/proj-01-reconciliation/src/generate_excel_audit.py
-
-# 4. Ejecutar el motor de monitoreo FinOps y despacho de alertas (SLA Guardrails)
-uv run python projects/proj-01-reconciliation/src/finops_guardrails.py
-
-# 5. Validar la pirámide completa de 18 pruebas (Unit + Integration + BDD)
-uv run pytest
+# O ejecutar cada etapa canónica de manera individual:
+make stack/setup              # Sincroniza uv sync y activa .githooks
+make stack/clean              # Limpia artefactos previos (sub-targets: /raw, /processed, /deliverables)
+make stack/ingest             # Genera los datos sintéticos (1,500 transacciones, SEED=42)
+make stack/transform          # Ejecuta el motor analítico DuckDB + validación Ground Truth (sub: /summary)
+make stack/export             # Exporta el modelo Excel (.xlsx) y el reporte RCA (.html) (sub: /excel, /html)
+make stack/serve              # Levanta el servidor interactivo Marimo RCA en http://localhost:2718
+make stack/monitor            # Ejecuta FinOps SLA Guardrails + payloads Slack/Teams/WhatsApp
+make stack/check              # Ejecuta Ruff Linter, Ruff Formatter y la pirámide de 18 pruebas Pytest
 ```
 
-> 📖 Para una guía interactiva paso a paso de 14 etapas con explicaciones bajo el capó y 22 capturas reales de evidencia, consulta el [**Walkthrough / Golden Path del Proyecto 01**](projects/proj-01-reconciliation/docs/001-walkthrough.md).
+> ⚠️ **Nota sobre Aliases de Retrocompatibilidad (`BACKWARD-COMPATIBILITY-ALIAS`):** Los comandos `make stack/sync`, `make stack/generate`, `make stack/reconcile`, `make stack/excel`, `make stack/rca`, `make stack/guardrails` y `make stack/test` se mantienen activos pero están explícitamente etiquetados como **aliases de retrocompatibilidad candidatos a futura remoción** en favor de los verbos canónicos agnósticos anteriores.
+>
+> 📖 Para una guía interactiva paso a paso de 14 etapas con explicaciones bajo el capó y 22 capturas reales de evidencia, consulta el [**Walkthrough / Golden Path del Proyecto 01**](projects/proj-01-reconciliation/docs/001-walkthrough.md) y la [**Guía de Arquitectura Clean/Hexagonal, CLI y Makefile**](projects/proj-01-reconciliation/docs/006-hexagonal-architecture-cli-and-dx-guide.md).
 
 ---
 

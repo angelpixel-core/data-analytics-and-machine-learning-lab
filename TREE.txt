@@ -2,6 +2,7 @@
 ├── .githooks
 │   ├── pre-commit
 │   └── pre-push
+├── Makefile
 ├── README.md
 ├── TREE.txt
 ├── compose.yml
@@ -17,11 +18,20 @@
 │       ├── 004-excel-audit-model-guide-and-fixes.md
 │       ├── 005-test-pyramid-bdd-and-mutation-strategy.md
 │       ├── 006-interactive-root-cause-analysis-dashboard.md
-│       └── 007-finops-threshold-monitoring-and-alerting.md
+│       ├── 007-finops-threshold-monitoring-and-alerting.md
+│       └── 008-clean-hexagonal-architecture-cli-and-dx-makefile.md
 
 ├── projects
 │   ├── proj-01-reconciliation
+│   │   ├── Makefile
 │   │   ├── README.md
+│   │   ├── bin
+│   │   │   ├── export
+│   │   │   ├── ingest
+│   │   │   ├── monitor
+│   │   │   ├── reconcile-cli
+│   │   │   ├── serve
+│   │   │   └── transform
 │   │   ├── config
 │   │   │   └── finops_thresholds.json
 │   │   ├── data
@@ -67,6 +77,7 @@
 │   │   │   ├── 003-cfo-business-questions-and-insights.md
 │   │   │   ├── 004-rca-dashboard-usage-guide.md
 │   │   │   ├── 005-finops-incident-response-and-guardrails.md
+│   │   │   ├── 006-hexagonal-architecture-cli-and-dx-guide.md
 │   │   │   └── assets
 │   │   │       ├── rca-blocks
 │   │   │       │   ├── block-01-init-and-header.png
@@ -106,9 +117,53 @@
 │   │   ├── sql
 │   │   │   └── reconcile_movements.sql
 │   │   ├── src
-│   │   │   ├── finops_guardrails.py
-│   │   │   ├── generate_excel_audit.py
-│   │   │   └── run_sql_reconciliation.py
+│   │   │   └── reconciliation
+│   │   │       ├── __init__.py
+│   │   │       ├── application
+│   │   │       │   ├── __init__.py
+│   │   │       │   ├── commands
+│   │   │       │   │   ├── __init__.py
+│   │   │       │   │   ├── evaluate_finops_guardrails.py
+│   │   │       │   │   ├── export_excel_audit.py
+│   │   │       │   │   ├── generate_synthetic_data.py
+│   │   │       │   │   └── run_reconciliation.py
+│   │   │       │   ├── ports
+│   │   │       │   │   ├── __init__.py
+│   │   │       │   │   ├── engines.py
+│   │   │       │   │   ├── notifications.py
+│   │   │       │   │   └── repositories.py
+│   │   │       │   └── queries
+│   │   │       │       ├── __init__.py
+│   │   │       │       ├── get_rca_analytics.py
+│   │   │       │       └── get_reconciliation_summary.py
+│   │   │       ├── domain
+│   │   │       │   ├── __init__.py
+│   │   │       │   ├── entities.py
+│   │   │       │   ├── events.py
+│   │   │       │   ├── services.py
+│   │   │       │   └── value_objects.py
+│   │   │       ├── infrastructure
+│   │   │       │   ├── __init__.py
+│   │   │       │   ├── exporters
+│   │   │       │   │   ├── __init__.py
+│   │   │       │   │   └── openpyxl_excel_adapter.py
+│   │   │       │   ├── generators
+│   │   │       │   │   ├── __init__.py
+│   │   │       │   │   └── synthetic_generator_adapter.py
+│   │   │       │   ├── notifications
+│   │   │       │   │   ├── __init__.py
+│   │   │       │   │   ├── rich_console_adapter.py
+│   │   │       │   │   └── webhook_notifier_adapter.py
+│   │   │       │   └── persistence
+│   │   │       │       ├── __init__.py
+│   │   │       │       ├── duckdb_adapter.py
+│   │   │       │       └── parquet_storage_adapter.py
+│   │   │       └── interfaces
+│   │   │           ├── __init__.py
+│   │   │           └── cli
+│   │   │               ├── __init__.py
+│   │   │               ├── app.py
+│   │   │               └── container.py
 │   │   └── tests
 │   │       ├── conftest.py
 │   │       ├── features

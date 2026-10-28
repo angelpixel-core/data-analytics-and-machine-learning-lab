@@ -15,15 +15,18 @@ reconciliation/docs/
 ├── 002-excel-audit-guide.md            # Paso 2: Manual de interfaz contable y modelo en Excel
 ├── 003-cfo-business-questions-and-insights.md # Paso 3: Preguntas de negocio e insights para el CFO
 ├── 004-rca-dashboard-usage-guide.md           # Paso 4: Guía de uso del dashboard RCA interactivo (Marimo)
-└── 005-finops-incident-response-and-guardrails.md # Paso 5: Monitoreo FinOps, Guardrails y Respuesta a Incidentes
+├── 005-finops-incident-response-and-guardrails.md # Paso 5: Monitoreo FinOps, Guardrails y Respuesta a Incidentes
+└── 006-hexagonal-architecture-cli-and-dx-guide.md # Paso 6: Arquitectura Clean/Hexagonal, CLI (Typer+bin/) y Makefile
 ```
 
 ### 1. [001 - Guía de Ejecución de Punta a Punta (Walkthrough / Golden Path en 14 Pasos)](001-walkthrough.md)
+
 * **Audiencia:** Ingenieros de datos, analistas de software y evaluadores técnicos.
 * **Propósito:** Proporcionar un camino dorado de **14 pasos secuenciales, idempotentes y reproducibles** para clonar el repositorio, instalar dependencias con `uv`, limpiar artefactos de ciclos previos, generar datasets sintéticos deterministas con Minor Currency Units, ejecutar el motor analítico DuckDB, realizar consultas ad-hoc desde terminal, auditar el libro interactivo de Excel, explorar y exportar el **Dashboard RCA en Marimo (`rca_dashboard.html`)**, validar la pirámide completa de 18 pruebas (`unit`, `integration`, `bdd`) con `pytest` y `Rich`, y ejecutar el **Motor de Monitoreo FinOps y Despacho de Alertas (`finops_guardrails.py`)**.
 * **Elementos Clave:** Comandos reproducibles, explicaciones de bajo nivel ("Bajo el capó"), anexo de limpieza (`Clean Slate`) y **22 capturas de pantalla reales** embebidas desde `docs/assets/walkthrough/`.
 
 ### 2. [002 - Guía del Modelo de Auditoría Financiera en Excel](002-excel-audit-guide.md)
+
 * **Audiencia:** Directores financieros (CFO), auditores internos, analistas de conciliación y tesorería.
 * **Propósito:** Documentar la arquitectura contable, convenciones de signos, fórmulas dinámicas y matriz de resolución de anomalías del libro interactivo [`Fintech_Reconciliation_Audit_Model.xlsx`](../deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx).
 * **Elementos Clave:**
@@ -33,18 +36,26 @@ reconciliation/docs/
   * **Playbook Operativo de Anomalías:** Acciones ante `EXACT_MATCH`, `ORPHAN_LEDGER`, `FX_SLIPPAGE`, `FEE_DRIFT` y `SETTLEMENT_LAG`.
 
 ### 3. [003 - Preguntas de Negocio e Insights para el CFO](003-cfo-business-questions-and-insights.md)
+
 * **Audiencia:** Chief Financial Officer (CFO), Head of Payments, FinOps y Líderes de Negocio.
 * **Propósito:** Traducir los resultados cuantitativos del modelo de auditoría en respuestas directas a las 5 preguntas estratégicas de la alta dirección: eficiencia operativa (tasa STP del 61%), capital en riesgo ($96.8K de varianza neta), análisis de causa raíz (95.9% de fuga en FX Slippage), cumplimiento de contratos de pasarelas (Fee Drift) y resiliencia de webhooks (Orphan Ledger).
 * **Elementos Clave:** Desglose analítico de la muestra real de 100 operaciones, diagnóstico de impacto de negocio y matriz de decisiones con SLAs por departamento.
 
 ### 4. [004 - Guía de Uso y Arquitectura Bloque a Bloque del Dashboard RCA Interactivo (`http://localhost:2718/`)](004-rca-dashboard-usage-guide.md)
+
 * **Audiencia:** Analistas de auditoría, FinOps, tesorería y evaluadores técnicos.
 * **Propósito:** Documentar bloque a bloque la aplicación reactiva `notebooks/reconciliation_rca.py` expuesta en `http://localhost:2718/` y exportada a `deliverables/showcase/rca_dashboard.html`, combinando para cada uno de sus **8 bloques funcionales**: (1) **Especificación Técnica** del grafo reactivo DAG (Marimo + DuckDB + Polars + Altair), (2) **Captura Visual Real** (`docs/assets/rca-blocks/block-01..08`), y (3) **Lectura Canónica y Operativa de Negocio** traducida a lenguaje humano/financiero.
 * **Elementos Clave:** Desglose de los 8 bloques interactivos, comandos `uv run marimo`, playbooks de investigación "What-If" y exportación de sub-tablas de evidencia a CSV.
 
 ### 5. [005 - Guía de Monitoreo FinOps, Guardrails y Respuesta a Incidentes](005-finops-incident-response-and-guardrails.md)
+
 * **Audiencia:** Ingenieros de Confiabilidad Financiera (FinOps), Tesorería, Plataforma y DevOps.
-* **Propósito:** Documentar los 4 SLA Gates automatizados (`finops_thresholds.json`), el motor `finops_guardrails.py`, el despachador de alertas multi-canal (Rich Console, Slack Block Kit y Teams Adaptive Cards) y el protocolo de escalamiento por severidad (`INFO`, `WARNING`, `CRITICAL`).
+* **Propósito:** Documentar los 4 SLA Gates automatizados (`finops_thresholds.json`), el caso de uso `EvaluateFinOpsGuardrailsCommand`, el despachador de alertas multi-canal (Rich Console, Slack Block Kit, Teams Adaptive Cards y WhatsApp Cloud API) y el protocolo de escalamiento por severidad (`INFO`, `WARNING`, `CRITICAL`).
+
+### 6. [006 - Guía de Arquitectura Clean/Hexagonal, CLI (`Typer` + `bin/`) y `Makefile` Agnóstico (`make stack/...`)](006-hexagonal-architecture-cli-and-dx-guide.md)
+
+* **Audiencia:** Arquitectos de Software, Staff Engineers, Desarrolladores y Evaluadores Técnicos.
+* **Propósito:** Especificar las 4 capas de la arquitectura hexagonal (`domain`, `application`, `infrastructure`, `interfaces/cli`) dentro de `src/reconciliation/`, los componentes marcados con `# INFO: [SHARED-CANDIDATE]` para futura extracción a `shared/`, los ejecutables de `bin/` y el contrato DX `make stack/{stage}` discriminando explícitamente los **aliases de retrocompatibilidad (`BACKWARD-COMPATIBILITY-ALIAS`)**.
 
 ---
 
@@ -52,17 +63,21 @@ reconciliation/docs/
 
 | Recurso | Ruta en el Repositorio | Descripción Técnica |
 | :--- | :--- | :--- |
+| **Paquete Clean/Hexagonal** | [`../src/reconciliation/`](../src/reconciliation/) | Capas `domain/`, `application/`, `infrastructure/` e `interfaces/cli/`. |
+| **Entrypoints CLI (`bin/`)** | [`../bin/`](../bin/) | Ejecutables `reconcile-cli`, `ingest`, `transform`, `export`, `serve` y `monitor`. |
+| **Makefile de Proyecto** | [`../Makefile`](../Makefile) | Implementación encapsulada del contrato agnóstico `make stack/{stage}`. |
 | **Pipeline SQL Analítico** | [`../sql/reconcile_movements.sql`](../sql/reconcile_movements.sql) | Motor de conciliación OLAP en DuckDB con CTEs y Window Functions. |
-| **Runner del Motor SQL** | [`../src/run_sql_reconciliation.py`](../src/run_sql_reconciliation.py) | Script de ejecución in-memory con validación 100% vs Ground Truth. |
-| **Generador del Modelo Excel** | [`../src/generate_excel_audit.py`](../src/generate_excel_audit.py) | Generador programático del archivo `.xlsx` con `openpyxl` y Polars. |
+| **Adaptador DuckDB OLAP** | [`../src/reconciliation/infrastructure/persistence/duckdb_adapter.py`](../src/reconciliation/infrastructure/persistence/duckdb_adapter.py) | Ejecución in-memory de SQL, métricas SLA y consultas RCA sobre Parquet. |
+| **Adaptador Excel (OpenPyXL)** | [`../src/reconciliation/infrastructure/exporters/openpyxl_excel_adapter.py`](../src/reconciliation/infrastructure/exporters/openpyxl_excel_adapter.py) | Generador programático del archivo `.xlsx` con fórmulas dinámicas y Polars. |
 | **Modelo Excel Descargable** | [`../deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](../deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx) | Entregable para showcase del portafolio. |
 | **Preguntas de Negocio (CFO)** | [`003-cfo-business-questions-and-insights.md`](003-cfo-business-questions-and-insights.md) | Análisis de impacto de negocio, causa raíz y playbook con SLAs para el CFO. |
 | **Especificación BDD (Gherkin)** | [`../tests/features/anomaly_detection_rules.feature`](../tests/features/anomaly_detection_rules.feature) | Documentación viva de reglas de detección de anomalías y lenguaje ubicuo. |
 | **Dashboard RCA (Marimo)** | [`../notebooks/reconciliation_rca.py`](../notebooks/reconciliation_rca.py) | Notebook reactivo con DuckDB y Altair para análisis de causa raíz. |
 | **Reporte RCA Estático** | [`../deliverables/showcase/rca_dashboard.html`](../deliverables/showcase/rca_dashboard.html) | Exportación HTML del dashboard para showcase. |
-| **Motor FinOps Guardrails** | [`../src/finops_guardrails.py`](../src/finops_guardrails.py) | Evaluador de umbrales SLA y despachador de alertas (Rich + Slack/Teams JSON). |
+| **Adaptador Webhooks FinOps** | [`../src/reconciliation/infrastructure/notifications/webhook_notifier_adapter.py`](../src/reconciliation/infrastructure/notifications/webhook_notifier_adapter.py) | Despachador multi-canal (Slack Block Kit, Teams Adaptive Cards y WhatsApp). |
 | **Umbrales FinOps (SLAs)** | [`../config/finops_thresholds.json`](../config/finops_thresholds.json) | Configuración declarativa de umbrales de STP, varianza, huérfanos y fees. |
 | **Guía de Incidentes FinOps** | [`005-finops-incident-response-and-guardrails.md`](005-finops-incident-response-and-guardrails.md) | Runbook operativo y protocolo de respuesta ante violaciones de SLA. |
+| **Guía de Arquitectura y DX** | [`006-hexagonal-architecture-cli-and-dx-guide.md`](006-hexagonal-architecture-cli-and-dx-guide.md) | Especificación de capas hexagonales, `bin/` y `Makefile` agnóstico. |
 | **Suite de Pruebas Piramidal** | [`../tests/`](../tests/) | Pruebas organizadas por capas (`unit`, `integration`, `bdd`) con reportero visual Rich. |
 | **Artículo Técnico Madre** | [`../deliverables/article.md`](../deliverables/article.md) | Publicación técnica en profundidad (~9 min) para CMS y blog. |
 

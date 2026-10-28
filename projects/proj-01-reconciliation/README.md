@@ -33,11 +33,12 @@ Para comprender e interactuar a fondo con este proyecto, se recomienda familiari
 
 ## 📦 Entregables del Data Product
 
-- [x] **Generador de Datos Sintéticos Idempotente:** Generador determinista reproducible con Minor Currency Units (céntimos enteros), auto-limpieza de ciclos previos y tabla de auditoría Ground Truth (`shared/generators/reconciliation_generator.py`).
-- [x] **SQL Reconciliation Engine:** Modelos analíticos (CTEs y Window Functions) implementados sobre DuckDB con 100% de coincidencia exacta vs Ground Truth (`sql/reconcile_movements.sql`, `src/run_sql_reconciliation.py`).
-- [x] **Excel Audit Model:** Modelo interactivo con `COUNTA`, `COUNTIF`, `SUMIF`, `IF` anidado, tarjetas KPI y reglas de formato condicional de auditoría (`deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`).
+- [x] **Arquitectura Clean / Hexagonal (`src/reconciliation/`) + CLI Unificada (`Typer` + `bin/`) + `Makefile` DX Agnóstico:** Separación estricta en 4 capas (`domain`, `application`, `infrastructure`, `interfaces/cli`), inyección de dependencias (`ReconciliationContainer`), entrypoints ejecutables en `bin/` y contrato `make stack/{stage}`.
+- [x] **Generador de Datos Sintéticos Idempotente:** Generador determinista reproducible con Minor Currency Units (céntimos enteros), auto-limpieza de ciclos previos y tabla de auditoría Ground Truth (`GenerateSyntheticDataCommand` / `SyntheticDataGeneratorAdapter` / `shared/generators/reconciliation_generator.py`).
+- [x] **SQL Reconciliation Engine:** Modelos analíticos (CTEs y Window Functions) implementados sobre DuckDB con 100% de coincidencia exacta vs Ground Truth (`sql/reconcile_movements.sql`, `RunReconciliationCommand`, `DuckDBAdapter`).
+- [x] **Excel Audit Model:** Modelo interactivo con `COUNTA`, `COUNTIF`, `SUMIF`, `IF` anidado, tarjetas KPI y reglas de formato condicional de auditoría (`ExportExcelAuditCommand`, `OpenPyXLAuditExporterAdapter`, `deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`).
 - [x] **Interactive RCA Dashboard (Marimo + DuckDB + Altair):** Aplicación reactiva para Análisis de Causa Raíz con filtros "What-If", 6 tarjetas KPI, 4 módulos gráficos y exportación estática autocontenida (`notebooks/reconciliation_rca.py`, `deliverables/showcase/rca_dashboard.html`).
-- [x] **FinOps Threshold Monitoring & Alerting Guardrails:** Motor de evaluación de SLAs financieros (`src/finops_guardrails.py`, `config/finops_thresholds.json`) con reporte semafórico `Rich` y despacho de payloads JSON para **Slack Block Kit** y **Microsoft Teams Adaptive Cards** (`data/processed/latest_alert_payload.json`).
+- [x] **FinOps Threshold Monitoring & Alerting Guardrails:** Motor de evaluación de SLAs financieros (`EvaluateFinOpsGuardrailsCommand`, `config/finops_thresholds.json`) con reporte semafórico `RichConsoleAdapter` y despacho de payloads JSON vía `MultiChannelWebhookAdapter` para **Slack Block Kit**, **Microsoft Teams Adaptive Cards** y **WhatsApp Cloud API** (`data/processed/latest_alert_payload.json`).
 - [x] **Pirámide de Testing Automatizado & Especificación Viva BDD:** 18 pruebas automatizadas (`unit`, `integration`, `bdd`) con escenarios Gherkin en español y reportero visual Rich (`tests/features/anomaly_detection_rules.feature`, `tests/test_bdd_anomalies.py`, `tests/test_finops_guardrails.py`, `tests/conftest.py`).
 - [x] **Deliverables & Content Engine:**
   - [x] `deliverables/article.md`: Post técnico pilar de arquitectura de conciliación financiera (CMS-ready).
@@ -48,38 +49,53 @@ Para comprender e interactuar a fondo con este proyecto, se recomienda familiari
   - [x] `docs/001-walkthrough.md`: Guía de ejecución paso a paso (Golden Path en 14 Pasos) con comandos y 22 capturas de evidencia reales.
   - [x] `docs/002-excel-audit-guide.md`: Manual de interfaz de auditoría, signos contables y diccionario de columnas A–M.
   - [x] `docs/003-cfo-business-questions-and-insights.md`: Preguntas estratégicas del CFO, cuantificación de capital en riesgo y matriz de SLAs.
-  - [x] `docs/004-rca-dashboard-usage-guide.md`: Guía operativa del dashboard interactivo de Análisis de Causa Raíz en Marimo.
+  - [x] `docs/004-rca-dashboard-usage-guide.md`: Guía operativa bloque a bloque del dashboard interactivo de Análisis de Causa Raíz en Marimo.
   - [x] `docs/005-finops-incident-response-and-guardrails.md`: Protocolo de escalamiento y monitoreo continuo de umbrales FinOps.
+  - [x] `docs/006-hexagonal-architecture-cli-and-dx-guide.md`: Especificación de las 4 capas Clean/Hexagonal, CLI (`Typer` + `bin/`) y `Makefile` agnóstico.
 
 ---
 
 ## 💻 Cómo Probar y Explorar Interactivamente el Proyecto
 
-El proyecto está diseñado bajo el principio *Engineering-First*, permitiendo interactuar con los datos en diferentes niveles. Todos los scripts generadores sobrescriben limpiamente los artefactos de corridas anteriores:
+El proyecto ofrece un contrato **Developer Experience (DX)** agnóstico de la tecnología mediante `make stack/{stage}` (que invoca internamente los ejecutables de `projects/proj-01-reconciliation/bin/`), permitiendo además correr todo el Golden Path con un solo comando (`make stack/golden-path`):
 
-### 0. (Opcional) Limpieza de Artefactos de Ciclos Previos
+> ⚠️ **Nota sobre Aliases de Retrocompatibilidad (`BACKWARD-COMPATIBILITY-ALIAS`):** Los targets `make stack/sync`, `make stack/generate`, `make stack/reconcile`, `make stack/excel`, `make stack/rca`, `make stack/guardrails` y `make stack/test` se mantienen disponibles únicamente por **compatibilidad hacia atrás** y están explícitamente etiquetados en el `Makefile` para futura depreciación/remoción. Se recomienda usar siempre los **targets canónicos agnósticos** mostrados a continuación.
+
+### 0. (Opcional) Sincronización de Entorno y Limpieza de Artefactos de Ciclos Previos
 ```bash
-rm -f projects/proj-01-reconciliation/data/raw/*.{csv,parquet} \
-      projects/proj-01-reconciliation/data/processed/*.parquet \
-      projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx \
-      projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
+# Sincronizar dependencias uv y activar .githooks (Alias legacy: make stack/sync)
+make stack/setup
+
+# Limpiar todos los artefactos generados (sub-targets disponibles: stack/clean/raw, stack/clean/processed, stack/clean/deliverables)
+make stack/clean
 ```
 
 ### 1. Re-generación de Datasets Sintéticos (1,500 transacciones)
 ```bash
-uv run python shared/generators/reconciliation_generator.py
+# Comando canónico agnóstico (Alias legacy: make stack/generate)
+make stack/ingest SEED=42 TXS=1500
+
+# O invocando directamente el entrypoint CLI de bin/:
+uv run python projects/proj-01-reconciliation/bin/ingest --seed 42 --transactions 1500
 ```
 
 ### 2. Ejecución del Pipeline Analítico DuckDB y Validación vs Ground Truth
 ```bash
-uv run python projects/proj-01-reconciliation/src/run_sql_reconciliation.py
+# Comando canónico agnóstico (Alias legacy: make stack/reconcile)
+make stack/transform
 # Salida esperada: Validación contra Ground Truth: 1500/1500 (100.00% coincidencia)
+
+# O invocando directamente el entrypoint CLI de bin/:
+uv run python projects/proj-01-reconciliation/bin/transform
 ```
 
-### 3. Consultas Ad-Hoc Interactivas desde Terminal (DuckDB CLI)
-Puedes explorar las discrepancias directamente sobre el archivo Parquet generado:
+### 3. Consultas Ad-Hoc Interactivas desde Terminal (CLI / DuckDB)
+Puedes consultar el resumen analítico por estado directamente desde el sub-target o el comando `summary` de la CLI:
 ```bash
-# Distribución de transacciones y varianza neta acumulada por estado:
+# Sub-target agnóstico de resumen ejecutivo:
+make stack/transform/summary
+
+# O consulta SQL ad-hoc directa sobre el archivo Parquet:
 uv run python -c "
 import duckdb
 duckdb.sql('''
@@ -94,25 +110,23 @@ ORDER BY total_transacciones DESC
 "
 ```
 
-> ℹ️ El paquete Python `duckdb` no incluye el ejecutable CLI, por eso se usa el módulo vía `uv run python -c`. Si prefieres el shell interactivo, instala el CLI aparte (`brew install duckdb`).
+> ℹ️ El paquete Python `duckdb` no incluye el ejecutable CLI, por eso se usa el módulo vía `uv run python -c` o `make stack/transform/summary`. Si prefieres el shell interactivo, instala el CLI aparte (`brew install duckdb`).
 
-### 4. Generación y Apertura del Modelo de Excel Interactivo
+### 4. Generación y Apertura del Modelo de Auditoría en Excel Interactivo
 ```bash
-uv run python projects/proj-01-reconciliation/src/generate_excel_audit.py
+# Exportar únicamente el modelo Excel (Alias legacy: make stack/excel)
+make stack/export/excel SAMPLE_SIZE=100
 open projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx
 ```
 > 📘 Consulta la [Guía del Modelo de Auditoría en Excel](docs/002-excel-audit-guide.md) y [Preguntas de Negocio del CFO](docs/003-cfo-business-questions-and-insights.md) para conocer en detalle las convenciones contables, fórmulas vivas y diccionario de columnas A–M.
 
 ### 5. Dashboard Interactivo de Análisis de Causa Raíz (Marimo) y Exportación HTML
 ```bash
-# Ejecutar el dashboard interactivo en vivo (http://localhost:2718)
-uv run marimo edit projects/proj-01-reconciliation/notebooks/reconciliation_rca.py
+# Ejecutar el dashboard interactivo en vivo en http://localhost:2718 (Alias legacy: make stack/rca)
+make stack/serve PORT=2718
 
-# Exportar como reporte HTML estático autocontenido (-f sobrescribe el archivo previo)
-uv run python -m marimo export html \
-  projects/proj-01-reconciliation/notebooks/reconciliation_rca.py \
-  -o projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html \
-  --no-include-code -f
+# Exportar como reporte HTML estático autocontenido (o usar 'make stack/export' para Excel + HTML)
+make stack/export/html
 
 open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
 ```
@@ -133,26 +147,37 @@ open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
 
 ### 6. Monitoreo FinOps de Umbrales y Despacho de Alertas (SLA Guardrails)
 ```bash
-# Evalúa los 4 SLA Gates y exporta el payload Slack/Teams a data/processed/latest_alert_payload.json
-uv run python projects/proj-01-reconciliation/src/finops_guardrails.py
+# Evalúa los 4 SLA Gates y exporta el payload Slack/Teams/WhatsApp (Alias legacy: make stack/guardrails)
+make stack/monitor STRICT=false
 ```
 > 📘 Consulta la [Guía de Monitoreo FinOps y Respuesta a Incidentes](docs/005-finops-incident-response-and-guardrails.md) para el runbook de escalamiento por severidad (`INFO`, `WARNING`, `CRITICAL`).
 
-### 7. Ejecución de la Pirámide de Pruebas (Unit + Integration + BDD)
+### 7. Ejecución del Quality Gate y Pirámide de Pruebas (Unit + Integration + BDD)
 ```bash
 # Ejecutar únicamente los escenarios ejecutables BDD (Gherkin)
-uv run pytest -m bdd -v
+make stack/check/bdd
 
-# Ejecutar la suite completa de 18 tests con reporte visual Rich
-uv run pytest -v
+# Ejecutar la suite completa de 18 tests con reporte visual Rich (Alias legacy: make stack/test)
+make stack/check/test
+
+# Ejecutar el Quality Gate completo (Ruff Linter + Ruff Formatter + Pytest)
+make stack/check
 ```
 
 ---
 
-## 📂 Estructura del Proyecto
+## 📂 Estructura del Proyecto (Clean / Hexagonal Architecture)
 
 ```text
 proj-01-reconciliation/
+├── Makefile                                       # Implementación encapsulada de targets make stack/...
+├── bin/                                           # Entrypoints ejecutables de línea de comandos
+│   ├── reconcile-cli                              # CLI unificada Typer (ingest, reconcile, summary, export-*, serve-rca, guardrails)
+│   ├── ingest                                     # Wrapper ejecutable para ingesta sintética
+│   ├── transform                                  # Wrapper ejecutable para conciliación SQL DuckDB
+│   ├── export                                     # Wrapper ejecutable para exportación Excel y HTML
+│   ├── serve                                      # Wrapper ejecutable para servidor interactivo Marimo (:2718)
+│   └── monitor                                    # Wrapper ejecutable para evaluación FinOps SLA Guardrails
 ├── config/
 │   └── finops_thresholds.json                     # Umbrales contractuales de los 4 SLA Gates FinOps
 ├── docs/
@@ -162,13 +187,16 @@ proj-01-reconciliation/
 │   ├── 003-cfo-business-questions-and-insights.md # Preguntas estratégicas e insights para el CFO
 │   ├── 004-rca-dashboard-usage-guide.md           # Guía bloque a bloque del dashboard RCA (http://localhost:2718)
 │   ├── 005-finops-incident-response-and-guardrails.md # Runbook de monitoreo FinOps y alertas SLA
+│   ├── 006-hexagonal-architecture-cli-and-dx-guide.md # Especificación Clean/Hexagonal, CLI y Makefile
 │   └── assets/
 │       ├── rca-blocks/                            # 8 capturas bloque a bloque del editor Marimo (localhost:2718)
 │       └── walkthrough/                           # 22 capturas reales de evidencia (step-01 a step-14)
 ├── src/
-│   ├── finops_guardrails.py                       # Motor de evaluación FinOps y despachador Slack/Teams
-│   ├── generate_excel_audit.py                    # Generador de modelo interactivo en Excel
-│   └── run_sql_reconciliation.py                  # Runner DuckDB con validación vs Ground Truth
+│   └── reconciliation/                            # Paquete Clean / Hexagonal Architecture
+│       ├── domain/                                # Anillo 1: Value Objects (Money), Entidades, Eventos y Servicios puros
+│       ├── application/                           # Anillo 2: Commands, Queries y Ports (Interfaces/Protocols)
+│       ├── infrastructure/                        # Anillo 3: Adaptadores (DuckDB, Parquet, OpenPyXL, Webhooks, Rich)
+│       └── interfaces/cli/                        # Anillo 4: CLI Typer (app.py) e Inyección de Dependencias (container.py)
 ├── sql/
 │   └── reconcile_movements.sql                    # Pipeline analítico OLAP (CTEs + Window Functions)
 ├── notebooks/
@@ -177,11 +205,11 @@ proj-01-reconciliation/
 │   ├── conftest.py                                # Fixtures compartidos y reportero visual Rich
 │   ├── features/
 │   │   └── anomaly_detection_rules.feature        # Especificación ejecutable Gherkin en español
-│   ├── test_bdd_anomalies.py                      # Step definitions BDD contra motor SQL DuckDB
+│   ├── test_bdd_anomalies.py                      # Step definitions BDD contra servicios de dominio
 │   ├── test_excel_audit.py                        # Validación de fórmulas vivas y celdas KPI
 │   ├── test_finops_guardrails.py                  # Pruebas unitarias e integración de SLA Guardrails
-│   ├── test_reconciliation_smoke.py               # Smoke test de estructura
-│   └── test_sql_reconciliation.py                 # Test de precisión (100% vs Ground Truth)
+│   ├── test_reconciliation_smoke.py               # Validación de estructura hexagonal y Value Objects
+│   └── test_sql_reconciliation.py                 # Test de precisión (100% vs Ground Truth) y Queries
 ├── data/
 │   ├── raw/                                       # Extractos sintéticos CSV/Parquet y Ground Truth
 │   └── processed/                                 # Dataset conciliado (reconciled_movements.parquet)
