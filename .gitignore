@@ -61,3 +61,6 @@ cache/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# TODO: add name to this section
+.vault

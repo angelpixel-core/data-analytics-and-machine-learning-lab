@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Entrypoint CLI para exportación de artefactos de auditoría Excel y HTML (`stack/export`)."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+_PROJ_ROOT = Path(__file__).resolve().parent.parent
+_REPO_ROOT = _PROJ_ROOT.parent.parent
+_SRC_DIR = _PROJ_ROOT / "src"
+
+for _p in (str(_SRC_DIR), str(_REPO_ROOT)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from reconciliation.interfaces.cli.app import cmd_export_excel, cmd_export_html  # noqa: E402
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Exporta entregables ejecutivos del Proyecto 01 (Excel y/o HTML)."
+    )
+    parser.add_argument(
+        "--format",
+        choices=["all", "excel", "html"],
+        default="all",
+        help="Artefacto a exportar: all (default), excel (.xlsx) o html (rca_dashboard.html).",
+    )
+    parser.add_argument(
+        "--base-dir",
+        type=Path,
+        default=Path("projects/proj-01-reconciliation"),
+        help="Directorio raíz del Proyecto 01.",
+    )
+    parser.add_argument(
+        "--sample-size",
+        type=int,
+        default=100,
+        help="Tamaño de muestra para el modelo interactivo en Excel.",
+    )
+    args = parser.parse_args()
+
+    if args.format in ("all", "excel"):
+        cmd_export_excel(
+            base_dir=args.base_dir,
+            output_file=None,
+            sample_size=args.sample_size,
+        )
+    if args.format in ("all", "html"):
+        cmd_export_html(
+            base_dir=args.base_dir,
+            output_file=None,
+        )
+
+
+if __name__ == "__main__":
+    main()
+

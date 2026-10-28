@@ -82,22 +82,22 @@ jobs:
         run: uv sync
 
       - name: Generate synthetic datasets for Project 01
-        run: uv run python shared/generators/reconciliation_generator.py
+        run: make stack/ingest
 
       - name: Run Unit Tests (Pytest Marker)
-        run: uv run pytest -m unit
+        run: make stack/check/unit
 
       - name: Run BDD Living Specifications (Pytest Marker)
-        run: uv run pytest -m bdd -v
+        run: make stack/check/bdd
 
       - name: Run Integration Tests (Pytest Marker)
-        run: uv run pytest -m integration
+        run: make stack/check/integration
 
       - name: Run Full Test Suite with Executive Rich Reporter
-        run: uv run pytest
+        run: make stack/check/test
 
       - name: Run FinOps Threshold Monitoring & Guardrails Gate
-        run: uv run python projects/proj-01-reconciliation/src/finops_guardrails.py
+        run: make stack/monitor
 
   mutation-testing:
     name: Mutation Testing (Mutmut Quality Gate)
@@ -121,11 +121,11 @@ jobs:
         run: uv sync
 
       - name: Generate synthetic datasets for Project 01
-        run: uv run python shared/generators/reconciliation_generator.py
+        run: make stack/ingest
 
       - name: Run Scoped Mutation Testing on Core Engine
         run: |
-          echo "Running mutmut on critical reconciliation engine..."
-          uv run mutmut run --paths-to-mutate projects/proj-01-reconciliation/src/run_sql_reconciliation.py || true
+          echo "Running mutmut on critical reconciliation domain services..."
+          uv run mutmut run --paths-to-mutate projects/proj-01-reconciliation/src/reconciliation/domain/services.py || true
           uv run mutmut results || true
 
