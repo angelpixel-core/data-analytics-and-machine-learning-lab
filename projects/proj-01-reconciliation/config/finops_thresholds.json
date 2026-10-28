@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "domain": "fintech-reconciliation-proj-01",
+  "min_stp_rate": 0.80,
+  "critical_stp_rate": 0.50,
+  "max_net_variance_usd": 10000.0,
+  "critical_net_variance_usd": 50000.0,
+  "max_orphan_count": 5,
+  "critical_orphan_count": 100,
+  "max_hourly_orphan_surge": 3,
+  "max_fee_drift_percentage": 0.05,
+  "max_fee_drift_volume_share": 0.02,
+  "critical_fee_drift_volume_share": 0.20,
+  "alert_channels": {
+    "slack_channel": "#finops-reconciliation-alerts",
+    "teams_channel": "FinOps & Treasury Guardrails",
+    "dlq_ticket_queue": "FINOPS-DLQ"
+  }
+}
+

@@ -96,6 +96,9 @@ jobs:
       - name: Run Full Test Suite with Executive Rich Reporter
         run: uv run pytest
 
+      - name: Run FinOps Threshold Monitoring & Guardrails Gate
+        run: uv run python projects/proj-01-reconciliation/src/finops_guardrails.py
+
   mutation-testing:
     name: Mutation Testing (Mutmut Quality Gate)
     needs: [lint, test-shared, test-proj-01]
