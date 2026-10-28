@@ -43,28 +43,28 @@ Este roadmap formaliza el diseño e implementación de una aplicación analític
 
 
 ### 3.3 Módulos Analíticos de Causa Raíz
-- [ ] **Módulo 1: Desglose de Fuga por Deslizamiento Cambiario (`FX_SLIPPAGE`)**
+- [x] **Módulo 1: Desglose de Fuga por Deslizamiento Cambiario (`FX_SLIPPAGE`)**
   - Gráfico de dispersión de `fx_applied_rate` vs tasa media por par de divisas.
   - Cálculo de la fuga agregada por proveedor y divisa.
-- [ ] **Módulo 2: Auditoría de Tarifas de Pasarelas (`FEE_DRIFT`)**
+- [x] **Módulo 2: Auditoría de Tarifas de Pasarelas (`FEE_DRIFT`)**
   - Histograma de comisiones relativas (`fee_percentage`).
   - Detección de transacciones que exceden el tier del 5.0% contractual.
-- [ ] **Módulo 3: Cuello de Botella Operativo (`SETTLEMENT_LAG`)**
+- [x] **Módulo 3: Cuello de Botella Operativo (`SETTLEMENT_LAG`)**
   - Histograma de horas de retraso (`lag_hours`).
   - Detección de patrones de fin de semana y feriados bancarios.
-- [ ] **Módulo 4: Diagnóstico de Pérdida de Eventos (`ORPHAN_LEDGER`)**
+- [x] **Módulo 4: Diagnóstico de Pérdida de Eventos (`ORPHAN_LEDGER`)**
   - Serie temporal de transacciones huérfanas por fecha/hora.
   - Tabla de detalle de movimientos no confirmados con IDs de referencia.
 
 ### 3.4 Exportación y Resumen Ejecutivo
-- [ ] **Tabla Dinámica Filtrable:** Tabla interactiva con paginación de registros atípicos.
-- [ ] **Exportador de Evidencias:** Botón interactivo para descargar la selección activa en formato CSV para compliance.
-- [ ] **KPI Cards Reactivas:** Tarjetas de impacto financiero que se recalculan en tiempo real al mover los filtros.
+- [x] **Tabla Dinámica Filtrable:** Tabla interactiva con paginación de registros atípicos.
+- [x] **Exportador de Evidencias:** Botón interactivo para descargar la selección activa en formato CSV para compliance.
+- [x] **KPI Cards Reactivas:** Tarjetas de impacto financiero que se recalculan en tiempo real al mover los filtros.
 
 ### 3.5 Validación, Documentación y Sincronización
-- [ ] **Verificar ejecución sin errores:** Ejecutar `uv run python -m marimo export html projects/proj-01-reconciliation/notebooks/reconciliation_rca.py` para validar reproducibilidad.
-- [ ] **Documentar guía de uso:** Agregar sección en `projects/proj-01-reconciliation/docs/` explicando cómo correr el dashboard localmente.
-- [ ] **Actualizar `TREE.txt` y `docs/README.md`**.
+- [x] **Verificar ejecución sin errores:** Ejecutar `uv run python -m marimo export html projects/proj-01-reconciliation/notebooks/reconciliation_rca.py` para validar reproducibilidad.
+- [x] **Documentar guía de uso:** Agregar sección en `projects/proj-01-reconciliation/docs/` explicando cómo correr el dashboard localmente.
+- [x] **Actualizar `TREE.txt` y `docs/README.md`**.
 
 ---
 
