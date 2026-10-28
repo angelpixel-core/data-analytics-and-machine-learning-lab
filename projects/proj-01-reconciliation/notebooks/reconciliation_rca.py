@@ -33,7 +33,7 @@ def _(Path, duckdb, mo):
     conn = duckdb.connect(database=":memory:")
 
     # Header institucional
-    header = mo.md(  # noqa: F841
+    header = mo.md(
         """
         # 🔍 Fintech Reconciliation Lab — Root Cause Analysis (RCA)
         ### *Interactive Diagnostic Dashboard & Capital Leakage Investigation*
@@ -41,11 +41,12 @@ def _(Path, duckdb, mo):
         ---
         """
     )
-    return conn, parquet_path
+    return conn, header, parquet_path
 
 
 @app.cell
-def _():
+def _(header, mo):
+    mo.output.replace(header)
     return
 
 
