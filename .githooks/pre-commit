@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# .githooks/pre-commit
+# Ejecuta autofix con Ruff Linter y Ruff Formatter sobre los archivos Python en staging
+# y los re-agrega automáticamente al commit actual.
+
+set -euo pipefail
+
+# Resolver ruta de uv
+if command -v uv >/dev/null 2>&1; then
+    UV_BIN="uv"
+elif [ -x "$HOME/.local/bin/uv" ]; then
+    UV_BIN="$HOME/.local/bin/uv"
+elif [ -x "/opt/homebrew/bin/uv" ]; then
+    UV_BIN="/opt/homebrew/bin/uv"
+else
+    echo "❌ [pre-commit] No se encontró el binario 'uv'. Instálalo o agrégalo al PATH."
+    exit 1
+fi
+
+STAGED_PY_FILES=$(git diff --cached --name-only --diff-filter=ACMR | grep '\.py$' || true)
+
+if [ -z "$STAGED_PY_FILES" ]; then
+    exit 0
+fi
+
+echo "🔍 [pre-commit] Ejecutando Ruff Linter (--fix) y Formatter sobre archivos Python en staging..."
+
+# 1. Autofix de linter e imports + formateo sobre cada archivo en staging
+# shellcheck disable=SC2086
+"$UV_BIN" run ruff check --fix $STAGED_PY_FILES || true
+# shellcheck disable=SC2086
+"$UV_BIN" run ruff format $STAGED_PY_FILES
+
+# 2. Re-agregar archivos corregidos al índice de Git
+# shellcheck disable=SC2086
+git add $STAGED_PY_FILES
+
+# 3. Verificación final estricta (por si existe algún error que Ruff no pueda auto-reparar)
+# shellcheck disable=SC2086
+"$UV_BIN" run ruff check $STAGED_PY_FILES
+# shellcheck disable=SC2086
+"$UV_BIN" run ruff format --check $STAGED_PY_FILES
+
+echo "✅ [pre-commit] Linter y Formatter superados (autofix aplicado y sincronizado en staging)."

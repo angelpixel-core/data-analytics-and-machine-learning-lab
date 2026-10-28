@@ -153,21 +153,13 @@ def _(
 def _(filtered_df, mo, pl):
     # ── Sección 3.4: KPI Cards Reactivas con Resumen Ejecutivo ──
     total_records = filtered_df.height
-    matched_count = filtered_df.filter(
-        pl.col("audit_status") == "EXACT_MATCH"
-    ).height
+    matched_count = filtered_df.filter(pl.col("audit_status") == "EXACT_MATCH").height
     anomaly_count = total_records - matched_count
-    total_net_variance = (
-        filtered_df["gross_variance"].sum() if total_records > 0 else 0.0
-    )
-    stp_rate = (
-        (matched_count / total_records * 100) if total_records > 0 else 0.0
-    )
+    total_net_variance = filtered_df["gross_variance"].sum() if total_records > 0 else 0.0
+    stp_rate = (matched_count / total_records * 100) if total_records > 0 else 0.0
 
     # KPIs financieros adicionales
-    max_single_exposure = (
-        filtered_df["gross_variance"].abs().max() if total_records > 0 else 0.0
-    )
+    max_single_exposure = filtered_df["gross_variance"].abs().max() if total_records > 0 else 0.0
     dominant_anomaly = (
         filtered_df.filter(pl.col("audit_status") != "EXACT_MATCH")
         .group_by("audit_status")
@@ -176,9 +168,7 @@ def _(filtered_df, mo, pl):
         .head(1)
     )
     top_anomaly_label = (
-        dominant_anomaly["audit_status"][0]
-        if dominant_anomaly.height > 0
-        else "N/A"
+        dominant_anomaly["audit_status"][0] if dominant_anomaly.height > 0 else "N/A"
     )
 
     kpi_cards = mo.hstack(
@@ -239,9 +229,7 @@ def _(alt, filtered_df, mo, pl):
     if fx_df.height > 0:
         fx_pandas = (
             fx_df.with_columns(
-                (
-                    pl.col("provider_gross") / pl.col("ledger_amount")
-                ).alias("implicit_fx_rate"),
+                (pl.col("provider_gross") / pl.col("ledger_amount")).alias("implicit_fx_rate"),
                 pl.col("gross_variance").abs().alias("abs_variance"),
             )
             .select(
@@ -323,12 +311,8 @@ def _(fx_module, mo):
 @app.cell
 def _(alt, filtered_df, mo, pl):
     # ── Módulo 2: Fee Drift — Histograma de Comisiones con Umbral Contractual ──
-    fee_df = filtered_df.filter(
-        pl.col("provider_gross").abs() > 0
-    ).with_columns(
-        (pl.col("provider_fee").abs() / pl.col("provider_gross").abs() * 100).alias(
-            "fee_pct"
-        )
+    fee_df = filtered_df.filter(pl.col("provider_gross").abs() > 0).with_columns(
+        (pl.col("provider_fee").abs() / pl.col("provider_gross").abs() * 100).alias("fee_pct")
     )
 
     if fee_df.height > 0:
@@ -418,9 +402,7 @@ def _(alt, filtered_df, mo, pl):
 
 @app.cell
 def _(fee_module, mo):
-    mo.output.replace(
-        mo.callout(fee_module, title="💸 Módulo 2: Auditoría de Tarifas (Fee Drift)")
-    )
+    mo.output.replace(mo.callout(fee_module, title="💸 Módulo 2: Auditoría de Tarifas (Fee Drift)"))
     return
 
 
@@ -432,10 +414,7 @@ def _(alt, filtered_df, mo, pl):
     if lag_df.height > 0:
         lag_pandas = (
             lag_df.with_columns(
-                pl.col("provider_timestamp")
-                .cast(pl.Datetime)
-                .dt.weekday()
-                .alias("weekday_num")
+                pl.col("provider_timestamp").cast(pl.Datetime).dt.weekday().alias("weekday_num")
             )
             .with_columns(
                 pl.when(pl.col("weekday_num") >= 6)
@@ -593,9 +572,7 @@ def _(alt, filtered_df, mo, pl):
 
         # Distribución por proveedor (donut auxiliar)
         donut_data = (
-            orphan_pandas.groupby(["provider", "audit_status"])
-            .size()
-            .reset_index(name="count")
+            orphan_pandas.groupby(["provider", "audit_status"]).size().reset_index(name="count")
         )
 
         donut = (
@@ -659,9 +636,7 @@ def _(mo, orphan_module):
 @app.cell
 def _(filtered_df, mo, pl):
     # ── Sección 3.4: Tabla Dinámica Filtrable con Selección ──
-    anomalies_df = filtered_df.filter(
-        pl.col("audit_status") != "EXACT_MATCH"
-    )
+    anomalies_df = filtered_df.filter(pl.col("audit_status") != "EXACT_MATCH")
     display_cols = [
         "transaction_reference",
         "provider",
@@ -673,21 +648,14 @@ def _(filtered_df, mo, pl):
         "ledger_amount",
         "provider_gross",
     ]
-    available_cols = [
-        c for c in display_cols if c in anomalies_df.columns
-    ]
-    table_data = (
-        anomalies_df.select(available_cols).head(200).to_pandas()
-    )
+    available_cols = [c for c in display_cols if c in anomalies_df.columns]
+    table_data = anomalies_df.select(available_cols).head(200).to_pandas()
 
     table_view = mo.ui.table(
         table_data,
         selection="multi",
         page_size=15,
-        label=(
-            "Tabla de Anomalías Filtradas "
-            f"({anomalies_df.height} registros, mostrando 200)"
-        ),
+        label=(f"Tabla de Anomalías Filtradas ({anomalies_df.height} registros, mostrando 200)"),
     )
     return (table_view,)
 
@@ -701,9 +669,7 @@ def _(table_view):
 @app.cell
 def _(filtered_df, mo, pl):
     # ── Sección 3.4: Exportador de Evidencias CSV para Compliance ──
-    anomalies_for_export = filtered_df.filter(
-        pl.col("audit_status") != "EXACT_MATCH"
-    )
+    anomalies_for_export = filtered_df.filter(pl.col("audit_status") != "EXACT_MATCH")
 
     if anomalies_for_export.height > 0:
         csv_bytes = anomalies_for_export.write_csv().encode("utf-8")
@@ -711,10 +677,7 @@ def _(filtered_df, mo, pl):
             data=csv_bytes,
             filename="rca_anomalies_export.csv",
             mimetype="text/csv",
-            label=(
-                f"⬇️ Descargar {anomalies_for_export.height} "
-                f"anomalías filtradas (.csv)"
-            ),
+            label=(f"⬇️ Descargar {anomalies_for_export.height} anomalías filtradas (.csv)"),
         )
         export_section = mo.vstack(
             [
@@ -727,10 +690,7 @@ def _(filtered_df, mo, pl):
         )
     else:
         export_section = mo.callout(
-            mo.md(
-                "No hay anomalías para exportar con los "
-                "filtros actuales."
-            ),
+            mo.md("No hay anomalías para exportar con los filtros actuales."),
             kind="warn",
         )
     return (export_section,)

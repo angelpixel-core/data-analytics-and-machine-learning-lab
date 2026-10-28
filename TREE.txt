@@ -1,4 +1,7 @@
 /data-analytics-and-machine-learning-lab
+├── .githooks
+│   ├── pre-commit
+│   └── pre-push
 ├── README.md
 ├── TREE.txt
 ├── compose.yml

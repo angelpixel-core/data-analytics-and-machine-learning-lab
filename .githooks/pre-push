@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# .githooks/pre-push
+# Compuerta de calidad previa al push: valida Ruff Linter, Ruff Formatter (con autofix si falla)
+# y ejecuta la pirámide de pruebas automatizadas con Pytest.
+
+set -euo pipefail
+
+# Resolver ruta de uv
+if command -v uv >/dev/null 2>&1; then
+    UV_BIN="uv"
+elif [ -x "$HOME/.local/bin/uv" ]; then
+    UV_BIN="$HOME/.local/bin/uv"
+elif [ -x "/opt/homebrew/bin/uv" ]; then
+    UV_BIN="/opt/homebrew/bin/uv"
+else
+    echo "❌ [pre-push] No se encontró el binario 'uv'. Instálalo o agrégalo al PATH."
+    exit 1
+fi
+
+echo "🚀 [pre-push] Validando Ruff Linter y Ruff Formatter antes de enviar al remoto..."
+
+LINT_OK=true
+"$UV_BIN" run ruff check . || LINT_OK=false
+"$UV_BIN" run ruff format --check . || LINT_OK=false
+
+if [ "$LINT_OK" = false ]; then
+    echo "🛠️  [pre-push] Se detectaron problemas de lint o formato. Aplicando autofix automático..."
+    "$UV_BIN" run ruff check --fix . || true
+    "$UV_BIN" run ruff format .
+    echo "⚠️  [pre-push] Los archivos han sido auto-formateados en tu árbol de trabajo."
+    echo "👉 Ejecuta 'git add -u && git commit --amend --no-edit' (o un nuevo commit) y vuelve a hacer 'git push'."
+    exit 1
+fi
+
+echo "🧪 [pre-push] Ejecutando suite de pruebas automatizadas (pytest)..."
+"$UV_BIN" run pytest
+
+echo "✅ [pre-push] Todas las validaciones (Ruff Check + Ruff Format + Pytest) pasaron en verde."

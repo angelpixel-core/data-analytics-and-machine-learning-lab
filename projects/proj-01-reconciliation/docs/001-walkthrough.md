@@ -37,8 +37,11 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **13 pasos secuenc
 
   # 2. Sincronizar dependencias fijadas con uv
   uv sync
+
+  # 3. Activar Git Hooks versionados (autofix en pre-commit y CI gate en pre-push)
+  git config core.hooksPath .githooks
   ```
-* **Bajo el capó:** `uv` lee el archivo `uv.lock` y `pyproject.toml`, crea el directorio `.venv/` aislado e instala las versiones exactas de las librerías analíticas (`duckdb`, `polars`, `openpyxl`, `marimo`, `altair`, `pytest`, `pytest-bdd`, `rich` y `ruff`) sin requerir compiladores locales ni interferir con la versión global de Python.
+* **Bajo el capó:** `uv` lee el archivo `uv.lock` y `pyproject.toml`, crea el directorio `.venv/` aislado e instala las versiones exactas de las librerías analíticas (`duckdb`, `polars`, `openpyxl`, `marimo`, `altair`, `pytest`, `pytest-bdd`, `rich` y `ruff`) sin requerir compiladores locales ni interferir con la versión global de Python. A su vez, `git config core.hooksPath .githooks` enlaza los hooks del repositorio (`.githooks/pre-commit` y `.githooks/pre-push`) para auto-corregir con Ruff cualquier archivo antes de cada commit y ejecutar el linter, formatter y `pytest` antes de cada push.
 * **Evidencia Visual:**
   ![Evidencia Paso 1 — Sincronización con uv](assets/walkthrough/step-01-uv-sync.png)
 
@@ -49,13 +52,14 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **13 pasos secuenc
 * **Objetivo Técnico:** Comprobar que el espacio de trabajo cumple con los estándares estrictos de estilo de código (PEP 8, longitud $\le 100$ caracteres) y ejecutar los tests preliminares de arquitectura.
 * **Comandos:**
   ```bash
-  # 1. Validar linter y formateador
+  # 1. Validar linter y formateador (o auto-reparar con --fix / ruff format .)
   uv run ruff check .
+  uv run ruff format --check .
 
   # 2. Ejecutar smoke test de la capa shared
   uv run pytest shared/tests/test_shared_smoke.py -v
   ```
-* **Bajo el capó:** Ruff analiza el AST completo de los módulos de Python en milisegundos comprobando imports no utilizados y convenciones de tipado estricto. Pytest comprueba que la estructura base de `shared/` (`generators`, `models`, `db`, `utils`) está inicializada correctamente.
+* **Bajo el capó:** Ruff analiza el AST completo de los módulos de Python en milisegundos comprobando imports no utilizados, convenciones de tipado estricto y formato canónico (idéntico al job `lint` en `.github/workflows/ci.yml`). Además, los hooks `.githooks/pre-commit` y `.githooks/pre-push` ejecutan automáticamente `uv run ruff check --fix` y `uv run ruff format` si detectan desvíos. Pytest comprueba que la estructura base de `shared/` (`generators`, `models`, `db`, `utils`) está inicializada correctamente.
 * **Evidencia Visual (Linter + Smoke Test):**
   ![Evidencia Paso 2A — Ruff Check](assets/walkthrough/step-02a-ruff-check.png)
   ![Evidencia Paso 2B — Smoke Test](assets/walkthrough/step-02b-smoke-test.png)
