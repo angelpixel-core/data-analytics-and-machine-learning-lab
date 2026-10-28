@@ -116,7 +116,20 @@ uv run python -m marimo export html \
 
 open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
 ```
-> 📘 Consulta la [Guía de Uso del Dashboard RCA Interactivo](docs/004-rca-dashboard-usage-guide.md) para explorar los filtros reactivos y módulos de análisis.
+
+**Evidencia Visual (`http://localhost:2718/` — Edición Reactiva de Bloques y Tarjetas KPI):**
+
+![Edición interactiva en Marimo http://localhost:2718 y tarjetas KPI del RCA Dashboard](docs/assets/rca-blocks/block-03-sql-and-kpi-cards.png)
+
+> 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** En la mitad superior observamos la celda viva de código en `http://localhost:2718/` donde el motor **DuckDB** aplica en milisegundos los filtros del usuario sobre el archivo Parquet conciliado; inmediatamente debajo se renderizan las **6 tarjetas de signos vitales de Tesorería**: de las **1,500 transacciones** auditadas, el **70.47% (`1,057` pagos)** se conciliaron automáticamente sin intervención humana (*STP Rate*), mientras que existen **443 discrepancias** que generan un descuadre neto de **$3,591.44 USD** (con una exposición máxima individual de **$3,495.55 USD** y una demora mediana de liquidación de **0.4 horas**).
+
+**Evidencia Visual (4 Módulos Diagnósticos de Causa Raíz en `rca_dashboard.html`):**
+
+![Módulos diagnósticos del RCA Dashboard: FX Slippage, Fee Drift, Settlement Lag y Huérfanos](docs/assets/walkthrough/step-10b-rca-charts-showcase.png)
+
+> 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Esta vista consolida los **4 módulos visuales de investigación forense** del reporte exportado (`rca_dashboard.html`): **(1) FX Slippage** aislando la pérdida cambiaria de **$360.21 USD** en `111` operaciones cross-border; **(2) Fee Drift** marcando con una línea roja el límite contractual del **5.0%** violado en `119` cobros por recargos ocultos de pasarela; **(3) Settlement Lag** evidenciando las `142` operaciones retenidas más de 24h por corte bancario o fin de semana; y **(4) Diagnóstico de Huérfanos** separando los **$9,424.98 USD** en cobros pendientes de liquidar (`ORPHAN_LEDGER`) frente a los **-$6,193.75 USD** cobrados sin asiento interno (`ORPHAN_PROVIDER`).
+
+> 📘 Consulta la [**Guía de Uso del Dashboard RCA Interactivo (Desglose Bloque a Bloque en `http://localhost:2718/`)**](docs/004-rca-dashboard-usage-guide.md) para revisar la especificación técnica, la captura individual y la interpretación de negocio de cada uno de los **8 bloques** que componen `notebooks/reconciliation_rca.py`.
 
 ### 6. Monitoreo FinOps de Umbrales y Despacho de Alertas (SLA Guardrails)
 ```bash
@@ -147,9 +160,10 @@ proj-01-reconciliation/
 │   ├── 001-walkthrough.md                         # Guía de ejecución paso a paso (Golden Path en 14 Pasos)
 │   ├── 002-excel-audit-guide.md                   # Manual de interfaz contable, signos y columnas Excel
 │   ├── 003-cfo-business-questions-and-insights.md # Preguntas estratégicas e insights para el CFO
-│   ├── 004-rca-dashboard-usage-guide.md           # Guía de uso del dashboard RCA interactivo (Marimo)
+│   ├── 004-rca-dashboard-usage-guide.md           # Guía bloque a bloque del dashboard RCA (http://localhost:2718)
 │   ├── 005-finops-incident-response-and-guardrails.md # Runbook de monitoreo FinOps y alertas SLA
 │   └── assets/
+│       ├── rca-blocks/                            # 8 capturas bloque a bloque del editor Marimo (localhost:2718)
 │       └── walkthrough/                           # 22 capturas reales de evidencia (step-01 a step-14)
 ├── src/
 │   ├── finops_guardrails.py                       # Motor de evaluación FinOps y despachador Slack/Teams

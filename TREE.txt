@@ -68,6 +68,15 @@
 │   │   │   ├── 004-rca-dashboard-usage-guide.md
 │   │   │   ├── 005-finops-incident-response-and-guardrails.md
 │   │   │   └── assets
+│   │   │       ├── rca-blocks
+│   │   │       │   ├── block-01-init-and-header.png
+│   │   │       │   ├── block-02-reactive-filters.png
+│   │   │       │   ├── block-03-sql-and-kpi-cards.png
+│   │   │       │   ├── block-04-fx-slippage-module.png
+│   │   │       │   ├── block-05-fee-drift-module.png
+│   │   │       │   ├── block-06-settlement-lag-module.png
+│   │   │       │   ├── block-07-orphan-diagnostics-module.png
+│   │   │       │   └── block-08-table-and-csv-export.png
 │   │   │       └── walkthrough
 │   │   │           ├── step-01-uv-sync.png
 │   │   │           ├── step-02a-ruff-check.png

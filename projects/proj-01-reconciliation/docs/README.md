@@ -37,10 +37,10 @@ reconciliation/docs/
 * **Propósito:** Traducir los resultados cuantitativos del modelo de auditoría en respuestas directas a las 5 preguntas estratégicas de la alta dirección: eficiencia operativa (tasa STP del 61%), capital en riesgo ($96.8K de varianza neta), análisis de causa raíz (95.9% de fuga en FX Slippage), cumplimiento de contratos de pasarelas (Fee Drift) y resiliencia de webhooks (Orphan Ledger).
 * **Elementos Clave:** Desglose analítico de la muestra real de 100 operaciones, diagnóstico de impacto de negocio y matriz de decisiones con SLAs por departamento.
 
-### 4. [004 - Guía de Uso del Dashboard RCA Interactivo](004-rca-dashboard-usage-guide.md)
-* **Audiencia:** Analistas de auditoría, FinOps y evaluadores técnicos.
-* **Propósito:** Explicar cómo ejecutar, filtrar y exportar el dashboard reactivo de Análisis de Causa Raíz (Marimo + DuckDB + Altair) localmente o como HTML estático.
-* **Elementos Clave:** Comandos `uv run marimo`, filtros reactivos, módulos analíticos y exportación de evidencias a CSV.
+### 4. [004 - Guía de Uso y Arquitectura Bloque a Bloque del Dashboard RCA Interactivo (`http://localhost:2718/`)](004-rca-dashboard-usage-guide.md)
+* **Audiencia:** Analistas de auditoría, FinOps, tesorería y evaluadores técnicos.
+* **Propósito:** Documentar bloque a bloque la aplicación reactiva `notebooks/reconciliation_rca.py` expuesta en `http://localhost:2718/` y exportada a `deliverables/showcase/rca_dashboard.html`, combinando para cada uno de sus **8 bloques funcionales**: (1) **Especificación Técnica** del grafo reactivo DAG (Marimo + DuckDB + Polars + Altair), (2) **Captura Visual Real** (`docs/assets/rca-blocks/block-01..08`), y (3) **Lectura Canónica y Operativa de Negocio** traducida a lenguaje humano/financiero.
+* **Elementos Clave:** Desglose de los 8 bloques interactivos, comandos `uv run marimo`, playbooks de investigación "What-If" y exportación de sub-tablas de evidencia a CSV.
 
 ### 5. [005 - Guía de Monitoreo FinOps, Guardrails y Respuesta a Incidentes](005-finops-incident-response-and-guardrails.md)
 * **Audiencia:** Ingenieros de Confiabilidad Financiera (FinOps), Tesorería, Plataforma y DevOps.
