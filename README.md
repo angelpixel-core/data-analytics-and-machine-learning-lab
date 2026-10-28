@@ -27,7 +27,7 @@ A diferencia de los enfoques puramente teóricos o basados en datasets académic
 
 | Proyecto | Dominio de Negocio | Contexto de Referencia | Stack Técnico Principal | Estado |
 | :--- | :--- | :--- | :--- | :---: |
-| [**`01. Conciliación Financiera`**](projects/proj-01-reconciliation/) ([*Walkthrough*](projects/proj-01-reconciliation/docs/001-walkthrough.md)) | Fintech / Cross-border payments | *Nubi* (PayPal / Wise) | `DuckDB`, `SQL CTEs`, `Excel Audit`, `Python` | 🟢 *Completed* |
+| [**`01. Conciliación Financiera`**](projects/proj-01-reconciliation/) ([*Walkthrough*](projects/proj-01-reconciliation/docs/001-walkthrough.md)) | Fintech / Cross-border payments | *Nubi* (PayPal / Wise) | `DuckDB`, `SQL CTEs`, `Marimo RCA`, `Excel Audit`, `FinOps Guardrails` | 🟢 *Completed* |
 | [**`02. Anomalías y Trading`**](projects/proj-02-trading-anomaly/) | Crypto Exchange / Order Books | *Bitex* | `Time-Series SQL`, `Isolation Forest`, `XGBoost` | ⚪ *Planned* |
 | [**`03. Credit Risk Scoring`**](projects/proj-03-credit-scoring/) | Crowdfunding / Alt. Investments | *SeSocio* | `Polars`, `LightGBM`, `PR-AUC`, `SHAP` | ⚪ *Planned* |
 | [**`04. Messaging & Delivery BI`**](projects/proj-04-messaging-bi/) | EdTech / High-Volume Comms | *SchoolStatus* (Twilio) | `Star Schema`, `DAX`, `Power BI / Evidence` | ⚪ *Planned* |
@@ -119,11 +119,14 @@ uv run python projects/proj-01-reconciliation/src/run_sql_reconciliation.py
 # 3. Generar el modelo de auditoría en Excel
 uv run python projects/proj-01-reconciliation/src/generate_excel_audit.py
 
-# 4. Validar la suite completa de pruebas
+# 4. Ejecutar el motor de monitoreo FinOps y despacho de alertas (SLA Guardrails)
+uv run python projects/proj-01-reconciliation/src/finops_guardrails.py
+
+# 5. Validar la pirámide completa de 18 pruebas (Unit + Integration + BDD)
 uv run pytest
 ```
 
-> 📖 Para una guía interactiva paso a paso de 10 etapas con explicaciones bajo el capó y capturas de evidencia, consulta el [**Walkthrough / Golden Path del Proyecto 01**](projects/proj-01-reconciliation/docs/001-walkthrough.md).
+> 📖 Para una guía interactiva paso a paso de 14 etapas con explicaciones bajo el capó y 22 capturas reales de evidencia, consulta el [**Walkthrough / Golden Path del Proyecto 01**](projects/proj-01-reconciliation/docs/001-walkthrough.md).
 
 ---
 

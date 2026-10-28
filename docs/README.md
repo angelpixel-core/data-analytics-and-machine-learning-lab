@@ -54,12 +54,16 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
 
 Recorridos secuenciales paso a paso para ejecutar, probar y auditar los data products del laboratorio:
 
-*   [**`Proyecto 01: Conciliación Financiera (Golden Path en 10 Pasos)`**](../projects/proj-01-reconciliation/docs/001-walkthrough.md):
-    *   Guía de inicio a fin desde `uv sync`, generación sintética con Minor Units, ejecución del motor DuckDB, consultas ad-hoc CLI, inspección del modelo Excel y validación con `pytest`.
+*   [**`Proyecto 01: Conciliación Financiera (Golden Path en 14 Pasos)`**](../projects/proj-01-reconciliation/docs/001-walkthrough.md):
+    *   Guía de inicio a fin desde `uv sync`, generación sintética con Minor Units, ejecución del motor DuckDB, consultas ad-hoc CLI, inspección del modelo Excel, Dashboard RCA interactivo en Marimo (`rca_dashboard.html`), pirámide de 18 tests con `pytest-bdd` + `Rich` y motor de monitoreo FinOps (`finops_guardrails.py`).
 *   [**`Proyecto 01: Guía del Modelo de Auditoría Financiera en Excel`**](../projects/proj-01-reconciliation/docs/002-excel-audit-guide.md):
     *   Manual de interfaz, convención contable internacional (GAAP/IFRS), fórmulas dinámicas y matriz de resolución de anomalías.
 *   [**`Proyecto 01: Preguntas de Negocio e Insights para el CFO`**](../projects/proj-01-reconciliation/docs/003-cfo-business-questions-and-insights.md):
     *   Respuestas directas a las 5 preguntas estratégicas del CFO: tasa STP del 61%, $96.8K de varianza neta, 95.9% de fuga en FX Slippage y playbook con SLAs.
+*   [**`Proyecto 01: Guía de Uso del Dashboard RCA Interactivo (Marimo)`**](../projects/proj-01-reconciliation/docs/004-rca-dashboard-usage-guide.md):
+    *   Manual de ejecución interactiva y exportación estática (`rca_dashboard.html`) de los 4 módulos analíticos en Altair.
+*   [**`Proyecto 01: Guía de Monitoreo FinOps, Guardrails y Respuesta a Incidentes`**](../projects/proj-01-reconciliation/docs/005-finops-incident-response-and-guardrails.md):
+    *   Matriz de los 4 SLA Gates, payloads para Slack Block Kit / Teams Adaptive Cards y protocolo de escalamiento operativo.
 *   [**`Proyecto 01: Centro de Documentación`**](../projects/proj-01-reconciliation/docs/README.md):
     *   Índice estructurado y orden de lectura recomendado para el Proyecto 01.
 
