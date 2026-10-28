@@ -18,24 +18,26 @@ STRICT       ?= false
 STRICT_FLAG  := $(if $(filter true 1 yes,$(STRICT)),--fail-on-warning,)
 
 .PHONY: help \
-	stack/clean stack/clean/raw stack/clean/processed stack/clean/deliverables \
-	stack/ingest \
-	stack/transform stack/transform/summary \
-	stack/export stack/export/excel stack/export/html \
-	stack/serve \
-	stack/monitor
+	stack/clean stack/clean/raw stack/clean/processed stack/clean/deliverables stack/clean/help \
+	stack/ingest stack/ingest/help \
+	stack/transform stack/transform/summary stack/transform/help \
+	stack/export stack/export/excel stack/export/html stack/export/help \
+	stack/serve stack/serve/help \
+	stack/monitor stack/monitor/help \
+	stack/all stack/all/help
 
 help:
 	@echo "Proyecto 01 (reconciliation) — Targets Encapsulados:"
-	@echo "  stack/clean                  Limpia artefactos raw, processed y deliverables"
-	@echo "  stack/ingest                 Genera datasets sintéticos deterministas (SEED=$(SEED), TXS=$(TXS))"
-	@echo "  stack/transform              Ejecuta motor analítico SQL DuckDB + validación Ground Truth"
-	@echo "  stack/transform/summary      Muestra tabla ejecutiva de conciliación por estado"
-	@echo "  stack/export                 Exporta entregables showcase (FORMAT=$(FORMAT): all|excel|html)"
-	@echo "  stack/export/excel           Exporta únicamente Fintech_Reconciliation_Audit_Model.xlsx"
-	@echo "  stack/export/html            Exporta únicamente rca_dashboard.html"
-	@echo "  stack/serve                  Inicia servidor interactivo Marimo RCA en http://localhost:$(PORT)"
-	@echo "  stack/monitor                Ejecuta evaluación FinOps SLA Guardrails + Webhooks"
+	@echo "  stack/clean              [clean]       Cleans raw, processed, and showcase deliverable artifacts"
+	@echo "  stack/ingest             [generate]    Generates (generate) and ingests deterministic synthetic datasets (SEED=$(SEED), TXS=$(TXS))"
+	@echo "  stack/transform          [reconcile]   Reconciles (reconcile) movements in DuckDB OLAP + validates Ground Truth"
+	@echo "  stack/transform/summary  [summary]     Displays executive reconciliation summary table by status"
+	@echo "  stack/export             [excel|html]  Exports (excel & html) showcase deliverables (FORMAT=$(FORMAT): all|excel|html)"
+	@echo "  stack/export/excel       [excel]       Exports Fintech_Reconciliation_Audit_Model.xlsx"
+	@echo "  stack/export/html        [html]        Exports static rca_dashboard.html"
+	@echo "  stack/serve              [rca]         Serves interactive Root Cause Analysis (rca) Marimo app on http://localhost:$(PORT)"
+	@echo "  stack/monitor            [guardrails]  Evaluates FinOps SLA guardrails + multi-channel webhooks (STRICT=$(STRICT))"
+	@echo "  stack/all                [golden-path] Runs project pipeline (clean -> ingest -> transform -> export -> monitor)"
 
 stack/clean: stack/clean/raw stack/clean/processed stack/clean/deliverables
 	@echo "🧹 [proj-01] Limpieza integral de artefactos completada."
@@ -50,12 +52,18 @@ stack/clean/deliverables:
 	rm -f "$(PROJ_DIR)/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx" \
 	      "$(PROJ_DIR)/deliverables/showcase/rca_dashboard.html"
 
+stack/clean/help:
+	@echo "🧹 [proj-01 stack/clean] Cleans (clean) raw, processed, and showcase artifacts."
+
 stack/ingest:
 	cd "$(REPO_ROOT)" && $(UV) run python "$(PROJ_DIR)/bin/ingest" \
 		--output-dir "$(PROJ_DIR)/data/raw" \
 		--seed $(SEED) \
 		--transactions $(TXS) \
 		--clean
+
+stack/ingest/help:
+	@echo "📥 [proj-01 stack/ingest] Generates (generate) synthetic PayPal, Wise, Ledger & Ground Truth datasets."
 
 stack/transform:
 	cd "$(REPO_ROOT)" && $(UV) run python "$(PROJ_DIR)/bin/transform" \
@@ -66,6 +74,9 @@ stack/transform:
 stack/transform/summary:
 	cd "$(REPO_ROOT)" && $(UV) run python "$(PROJ_DIR)/bin/reconcile-cli" summary \
 		--base-dir "$(PROJ_DIR)"
+
+stack/transform/help:
+	@echo "⚙️  [proj-01 stack/transform] Reconciles (reconcile) movements via DuckDB SQL engine and validates Ground Truth."
 
 stack/export:
 	cd "$(REPO_ROOT)" && $(UV) run python "$(PROJ_DIR)/bin/export" \
@@ -84,12 +95,26 @@ stack/export/html:
 		--base-dir "$(PROJ_DIR)" \
 		--format html
 
+stack/export/help:
+	@echo "📊 [proj-01 stack/export] Exports (excel .xlsx audit workbook & html report) showcase deliverables."
+
 stack/serve:
 	cd "$(REPO_ROOT)" && $(UV) run python "$(PROJ_DIR)/bin/serve" \
 		--base-dir "$(PROJ_DIR)" \
 		--port $(PORT)
 
+stack/serve/help:
+	@echo "🔍 [proj-01 stack/serve] Serves interactive Root Cause Analysis (rca) Marimo dashboard on port $(PORT)."
+
 stack/monitor:
 	cd "$(REPO_ROOT)" && $(UV) run python "$(PROJ_DIR)/bin/monitor" \
 		--base-dir "$(PROJ_DIR)" $(STRICT_FLAG)
 
+stack/monitor/help:
+	@echo "🛡️  [proj-01 stack/monitor] Evaluates FinOps SLA guardrails (guardrails) and dispatches webhooks."
+
+stack/all: stack/clean stack/ingest stack/transform stack/transform/summary stack/export stack/monitor
+	@echo "🏆 [proj-01 stack/all] Pipeline completo del proyecto ejecutado exitosamente."
+
+stack/all/help:
+	@echo "🏆 [proj-01 stack/all] Runs complete project lifecycle (golden-path): clean -> ingest -> transform -> export -> monitor."

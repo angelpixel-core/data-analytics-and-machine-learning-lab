@@ -20,16 +20,15 @@ STRICT       ?= false
 .DEFAULT_GOAL := help
 
 .PHONY: help \
-	stack/setup \
-	stack/clean stack/clean/raw stack/clean/processed stack/clean/deliverables \
-	stack/ingest \
-	stack/transform stack/transform/summary \
-	stack/export stack/export/excel stack/export/html \
-	stack/serve \
-	stack/monitor \
-	stack/check stack/check/lint stack/check/format stack/check/test stack/check/unit stack/check/integration stack/check/bdd \
-	stack/golden-path \
-	stack/sync stack/generate stack/reconcile stack/excel stack/rca stack/guardrails stack/test
+	stack/setup stack/setup/help \
+	stack/clean stack/clean/raw stack/clean/processed stack/clean/deliverables stack/clean/help \
+	stack/ingest stack/ingest/help \
+	stack/transform stack/transform/summary stack/transform/help \
+	stack/export stack/export/excel stack/export/html stack/export/help \
+	stack/serve stack/serve/help \
+	stack/monitor stack/monitor/help \
+	stack/check stack/check/lint stack/check/format stack/check/test stack/check/unit stack/check/integration stack/check/bdd stack/check/help \
+	stack/all stack/all/help
 
 help:
 	@echo "=============================================================================="
@@ -37,34 +36,34 @@ help:
 	@echo "=============================================================================="
 	@echo ""
 	@echo "📦  TARGETS CANÓNICOS AGNÓSTICOS (Ciclo de Vida de Datos):"
-	@echo "  make stack/setup                 Sincroniza dependencias (uv sync) y activa .githooks"
-	@echo "  make stack/clean                 Limpia artefactos generados (sub: /raw, /processed, /deliverables)"
-	@echo "  make stack/ingest                Ingesta / genera datos crudos (SEED=$(SEED), TXS=$(TXS))"
-	@echo "  make stack/transform             Ejecuta motor analítico de dominio (sub: /summary)"
-	@echo "  make stack/export                Exporta entregables showcase (FORMAT=all|excel|html, sub: /excel, /html)"
-	@echo "  make stack/serve                 Inicia aplicación interactiva en http://localhost:$(PORT)"
-	@echo "  make stack/monitor               Ejecuta guardrails FinOps / SLAs (STRICT=$(STRICT))"
-	@echo "  make stack/check                 Quality Gate integral (SCOPE=all|lint|format|test|unit|integration|bdd)"
-	@echo "  make stack/golden-path           Ejecuta de punta a punta los 14 pasos (clean->ingest->transform->export->monitor->check)"
+	@echo "  make stack/setup       [sync]        Synchronizes (sync) environment dependencies with 'uv sync' and activates .githooks"
+	@echo "  make stack/clean       [clean]       Cleans generated data and showcase artifacts (sub: /raw, /processed, /deliverables)"
+	@echo "  make stack/ingest      [generate]    Generates (generate) and ingests deterministic synthetic datasets (SEED=$(SEED), TXS=$(TXS))"
+	@echo "  make stack/transform   [reconcile]   Reconciles (reconcile) and transforms domain data in DuckDB OLAP (sub: /summary)"
+	@echo "  make stack/export      [excel|html]  Exports (excel .xlsx audit model & html report) showcase deliverables (sub: /excel, /html)"
+	@echo "  make stack/serve       [rca]         Serves interactive Root Cause Analysis (rca) Marimo dashboard on http://localhost:$(PORT)"
+	@echo "  make stack/monitor     [guardrails]  Evaluates FinOps SLA guardrails and dispatches multi-channel webhooks (STRICT=$(STRICT))"
+	@echo "  make stack/check       [test|lint]   Runs Quality Gate (lint, format) and full test pyramid (sub: /lint, /format, /test, /unit, /integration, /bdd)"
+	@echo "  make stack/all         [golden-path] Executes the complete end-to-end lifecycle (clean -> ingest -> transform -> export -> monitor -> check)"
 	@echo ""
-	@echo "⚠️  ALIASES DE RETROCOMPATIBILIDAD [BACKWARD-COMPATIBILITY-ALIAS / DEPRECATION-CANDIDATE]:"
-	@echo "  make stack/sync                  -> [ALIAS] Redirige a 'make stack/setup'"
-	@echo "  make stack/generate              -> [ALIAS] Redirige a 'make stack/ingest'"
-	@echo "  make stack/reconcile             -> [ALIAS] Redirige a 'make stack/transform'"
-	@echo "  make stack/excel                 -> [ALIAS] Redirige a 'make stack/export/excel'"
-	@echo "  make stack/rca                   -> [ALIAS] Redirige a 'make stack/serve'"
-	@echo "  make stack/guardrails            -> [ALIAS] Redirige a 'make stack/monitor'"
-	@echo "  make stack/test                  -> [ALIAS] Redirige a 'make stack/check/test'"
+	@echo "💡  AYUDA DETALLADA POR ETAPA:"
+	@echo "  Ejecuta 'make stack/<stage>/help' (ej. 'make stack/setup/help', 'make stack/ingest/help') para ver opciones y semántica."
 	@echo "=============================================================================="
 
 # ------------------------------------------------------------------------------
-# 1. TARGETS CANÓNICOS AGNÓSTICOS DEL CICLO DE VIDA
+# 1. TARGETS CANÓNICOS AGNÓSTICOS DEL CICLO DE VIDA + HELP POR TAREA
 # ------------------------------------------------------------------------------
 
 stack/setup:
 	$(UV) sync --all-groups
 	git config core.hooksPath .githooks
-	@echo "✅ [stack/setup] Entorno uv sincronizado y .githooks activados."
+	@echo "✅ [stack/setup] Entorno uv sincronizado (sync) y .githooks activados."
+
+stack/setup/help:
+	@echo "🔧 [stack/setup] — Environment Synchronization (sync) & Git Hooks"
+	@echo "  Descripción: Synchronizes (sync) project dependencies across workspace groups using 'uv sync --all-groups'"
+	@echo "               and configures Git hooks ('core.hooksPath = .githooks')."
+	@echo "  Uso:         make stack/setup"
 
 stack/clean:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/clean
@@ -78,14 +77,32 @@ stack/clean/processed:
 stack/clean/deliverables:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/clean/deliverables
 
+stack/clean/help:
+	@echo "🧹 [stack/clean] — Workspace & Artifact Sanitization (clean)"
+	@echo "  Descripción: Cleans (clean) generated raw inputs, processed Parquet/JSON tables, and showcase deliverables."
+	@echo "  Sub-targets: make stack/clean | make stack/clean/raw | make stack/clean/processed | make stack/clean/deliverables"
+
 stack/ingest:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/ingest SEED=$(SEED) TXS=$(TXS)
+
+stack/ingest/help:
+	@echo "📥 [stack/ingest] — Data Ingestion & Synthetic Generation (generate)"
+	@echo "  Descripción: Generates (generate) and ingests deterministic synthetic financial datasets (PayPal CSV, Wise CSV,"
+	@echo "               Internal Ledger Parquet, and Ground Truth Parquet) with seeded anomalies."
+	@echo "  Parámetros:  SEED=$(SEED) (semilla PRNG), TXS=$(TXS) (volumen de transacciones)"
+	@echo "  Uso:         make stack/ingest SEED=42 TXS=1500"
 
 stack/transform:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/transform
 
 stack/transform/summary:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/transform/summary
+
+stack/transform/help:
+	@echo "⚙️  [stack/transform] — Domain Analytical Engine & Reconciliation (reconcile)"
+	@echo "  Descripción: Reconciles (reconcile) multi-currency movements in DuckDB OLAP using minor currency units (cents),"
+	@echo "               classifies audit statuses, and validates 100% accuracy against Ground Truth."
+	@echo "  Sub-targets: make stack/transform | make stack/transform/summary"
 
 stack/export:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/export FORMAT=$(FORMAT) SAMPLE_SIZE=$(SAMPLE_SIZE)
@@ -96,11 +113,32 @@ stack/export/excel:
 stack/export/html:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/export/html
 
+stack/export/help:
+	@echo "📊 [stack/export] — Showcase Deliverable Exporter (excel & html)"
+	@echo "  Descripción: Exports (excel & html) institutional deliverables: the 5-tab interactive Excel audit workbook"
+	@echo "               (Fintech_Reconciliation_Audit_Model.xlsx) and static HTML Root Cause Analysis report."
+	@echo "  Parámetros:  FORMAT=$(FORMAT) (all|excel|html), SAMPLE_SIZE=$(SAMPLE_SIZE)"
+	@echo "  Sub-targets: make stack/export | make stack/export/excel | make stack/export/html"
+
 stack/serve:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/serve PORT=$(PORT)
 
+stack/serve/help:
+	@echo "🔍 [stack/serve] — Interactive Root Cause Analysis Application Server (rca)"
+	@echo "  Descripción: Serves (rca) the reactive Marimo Root Cause Analysis dashboard for interactive forensic"
+	@echo "               investigation of FX Slippage, Fee Drift, Settlement Lag, and Orphan transactions."
+	@echo "  Parámetros:  PORT=$(PORT) (http://localhost:$(PORT))"
+	@echo "  Uso:         make stack/serve PORT=2718"
+
 stack/monitor:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/monitor STRICT=$(STRICT)
+
+stack/monitor/help:
+	@echo "🛡️  [stack/monitor] — FinOps SLA Guardrails & Multi-Channel Alerting (guardrails)"
+	@echo "  Descripción: Evaluates FinOps SLA guardrails (guardrails: STP rate, Net Variance, Orphan Surge, Fee Drift),"
+	@echo "               renders Rich terminal telemetry, and dispatches Slack/Teams/WhatsApp webhook payloads."
+	@echo "  Parámetros:  STRICT=$(STRICT) (true|false — exit code 2 on WARNING when true)"
+	@echo "  Uso:         make stack/monitor STRICT=false"
 
 # ------------------------------------------------------------------------------
 # 2. QUALITY GATE & PIRÁMIDE DE TESTING (stack/check)
@@ -145,53 +183,22 @@ stack/check/integration:
 stack/check/bdd:
 	$(UV) run pytest -m bdd -v
 
+stack/check/help:
+	@echo "✅ [stack/check] — Static Analysis & Automated Test Pyramid (test, lint, format)"
+	@echo "  Descripción: Runs Ruff linter (lint), Ruff formatter verification (format), and the full pytest"
+	@echo "               automated test pyramid (test: unit, integration, and Gherkin bdd)."
+	@echo "  Parámetros:  SCOPE=$(SCOPE) (all|lint|format|test|unit|integration|bdd)"
+	@echo "  Sub-targets: make stack/check | make stack/check/lint | make stack/check/format | make stack/check/test | make stack/check/unit | make stack/check/integration | make stack/check/bdd"
+
 # ------------------------------------------------------------------------------
-# 3. GOLDEN PATH END-TO-END (14 Pasos Reproducibles)
+# 3. ORQUESTACIÓN INTEGRAL END-TO-END (stack/all)
 # ------------------------------------------------------------------------------
 
-stack/golden-path: stack/clean stack/ingest stack/transform stack/transform/summary stack/export stack/monitor stack/check
-	@echo "🏆 [stack/golden-path] Ejecución integral de punta a punta completada exitosamente."
+stack/all: stack/clean stack/ingest stack/transform stack/transform/summary stack/export stack/monitor stack/check
+	@echo "🏆 [stack/all] Ejecución integral de punta a punta completada exitosamente."
 
-# ==============================================================================
-# 4. ALIASES DE RETROCOMPATIBILIDAD (BACKWARD-COMPATIBILITY-ALIAS)
-# ==============================================================================
-# WARNING: [BACKWARD-COMPATIBILITY-ALIAS / DEPRECATION-CANDIDATE]
-# Todos los targets de esta sección existen únicamente por compatibilidad hacia
-# atrás y están discriminados explícitamente para su eventual remoción futura.
-# ==============================================================================
-
-# BACKWARD-COMPATIBILITY-ALIAS [DEPRECATION-CANDIDATE]: Usar `make stack/setup`
-stack/sync:
-	@echo "⚠️  [BACKWARD-COMPATIBILITY-ALIAS] 'stack/sync' es un alias candidato a depreciación -> redirigiendo a 'stack/setup'"
-	@$(MAKE) --no-print-directory stack/setup
-
-# BACKWARD-COMPATIBILITY-ALIAS [DEPRECATION-CANDIDATE]: Usar `make stack/ingest`
-stack/generate:
-	@echo "⚠️  [BACKWARD-COMPATIBILITY-ALIAS] 'stack/generate' es un alias candidato a depreciación -> redirigiendo a 'stack/ingest'"
-	@$(MAKE) --no-print-directory stack/ingest SEED=$(SEED) TXS=$(TXS)
-
-# BACKWARD-COMPATIBILITY-ALIAS [DEPRECATION-CANDIDATE]: Usar `make stack/transform`
-stack/reconcile:
-	@echo "⚠️  [BACKWARD-COMPATIBILITY-ALIAS] 'stack/reconcile' es un alias candidato a depreciación -> redirigiendo a 'stack/transform'"
-	@$(MAKE) --no-print-directory stack/transform
-
-# BACKWARD-COMPATIBILITY-ALIAS [DEPRECATION-CANDIDATE]: Usar `make stack/export/excel`
-stack/excel:
-	@echo "⚠️  [BACKWARD-COMPATIBILITY-ALIAS] 'stack/excel' es un alias candidato a depreciación -> redirigiendo a 'stack/export/excel'"
-	@$(MAKE) --no-print-directory stack/export/excel SAMPLE_SIZE=$(SAMPLE_SIZE)
-
-# BACKWARD-COMPATIBILITY-ALIAS [DEPRECATION-CANDIDATE]: Usar `make stack/serve`
-stack/rca:
-	@echo "⚠️  [BACKWARD-COMPATIBILITY-ALIAS] 'stack/rca' es un alias candidato a depreciación -> redirigiendo a 'stack/serve'"
-	@$(MAKE) --no-print-directory stack/serve PORT=$(PORT)
-
-# BACKWARD-COMPATIBILITY-ALIAS [DEPRECATION-CANDIDATE]: Usar `make stack/monitor`
-stack/guardrails:
-	@echo "⚠️  [BACKWARD-COMPATIBILITY-ALIAS] 'stack/guardrails' es un alias candidato a depreciación -> redirigiendo a 'stack/monitor'"
-	@$(MAKE) --no-print-directory stack/monitor STRICT=$(STRICT)
-
-# BACKWARD-COMPATIBILITY-ALIAS [DEPRECATION-CANDIDATE]: Usar `make stack/check/test`
-stack/test:
-	@echo "⚠️  [BACKWARD-COMPATIBILITY-ALIAS] 'stack/test' es un alias candidato a depreciación -> redirigiendo a 'stack/check/test'"
-	@$(MAKE) --no-print-directory stack/check/test
-
+stack/all/help:
+	@echo "🏆 [stack/all] — Full End-to-End Lifecycle Orchestration (golden-path)"
+	@echo "  Descripción: Executes all canonical lifecycle stages sequentially (golden-path):"
+	@echo "               clean -> ingest (generate) -> transform (reconcile) -> export (excel/html) -> monitor (guardrails) -> check (lint/format/test)."
+	@echo "  Uso:         make stack/all"
