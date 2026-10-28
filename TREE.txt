@@ -22,8 +22,11 @@
 ├── projects
 │   ├── proj-01-reconciliation
 │   │   ├── README.md
+│   │   ├── config
+│   │   │   └── finops_thresholds.json
 │   │   ├── data
 │   │   │   ├── processed
+│   │   │   │   ├── latest_alert_payload.json
 │   │   │   │   └── reconciled_movements.parquet
 │   │   │   └── raw
 │   │   │       ├── core_ledger.csv
@@ -63,6 +66,7 @@
 │   │   │   ├── 002-excel-audit-guide.md
 │   │   │   ├── 003-cfo-business-questions-and-insights.md
 │   │   │   ├── 004-rca-dashboard-usage-guide.md
+│   │   │   ├── 005-finops-incident-response-and-guardrails.md
 │   │   │   └── assets
 │   │   │       └── walkthrough
 │   │   │           ├── step-01-uv-sync.png
@@ -84,13 +88,16 @@
 │   │   │           ├── step-11a-gherkin-feature-spec.png
 │   │   │           ├── step-11b-bdd-pytest-run.png
 │   │   │           ├── step-12-full-test-pyramid-rich.png
-│   │   │           └── step-13-deliverables-tree.png
+│   │   │           ├── step-13-deliverables-tree.png
+│   │   │           ├── step-14a-finops-guardrails-rich.png
+│   │   │           └── step-14b-finops-webhook-payload.png
 
 │   │   ├── notebooks
 │   │   │   └── reconciliation_rca.py
 │   │   ├── sql
 │   │   │   └── reconcile_movements.sql
 │   │   ├── src
+│   │   │   ├── finops_guardrails.py
 │   │   │   ├── generate_excel_audit.py
 │   │   │   └── run_sql_reconciliation.py
 │   │   └── tests
@@ -99,6 +106,7 @@
 │   │       │   └── anomaly_detection_rules.feature
 │   │       ├── test_bdd_anomalies.py
 │   │       ├── test_excel_audit.py
+│   │       ├── test_finops_guardrails.py
 │   │       ├── test_reconciliation_smoke.py
 │   │       └── test_sql_reconciliation.py
 │   ├── proj-02-trading-anomaly

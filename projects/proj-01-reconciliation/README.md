@@ -5,7 +5,7 @@
 **Stack Principal:** DuckDB, SQL (OLAP Window Functions), Python (Polars), Marimo, Altair, Pytest-BDD, Excel Avanzado  
 
 > 🚀 **¿Quieres clonar, ejecutar y auditar este proyecto paso a paso?**  
-> Consulta la [**Guía Completa de Ejecución (Walkthrough / Golden Path en 13 Pasos)**](docs/001-walkthrough.md) para un recorrido reproducible e idempotente de punta a punta con capturas reales embebidas para cada instrucción.
+> Consulta la [**Guía Completa de Ejecución (Walkthrough / Golden Path en 14 Pasos)**](docs/001-walkthrough.md) para un recorrido reproducible e idempotente de punta a punta con capturas reales embebidas para cada instrucción.
 
 ---
 
@@ -37,17 +37,19 @@ Para comprender e interactuar a fondo con este proyecto, se recomienda familiari
 - [x] **SQL Reconciliation Engine:** Modelos analíticos (CTEs y Window Functions) implementados sobre DuckDB con 100% de coincidencia exacta vs Ground Truth (`sql/reconcile_movements.sql`, `src/run_sql_reconciliation.py`).
 - [x] **Excel Audit Model:** Modelo interactivo con `COUNTA`, `COUNTIF`, `SUMIF`, `IF` anidado, tarjetas KPI y reglas de formato condicional de auditoría (`deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`).
 - [x] **Interactive RCA Dashboard (Marimo + DuckDB + Altair):** Aplicación reactiva para Análisis de Causa Raíz con filtros "What-If", 6 tarjetas KPI, 4 módulos gráficos y exportación estática autocontenida (`notebooks/reconciliation_rca.py`, `deliverables/showcase/rca_dashboard.html`).
-- [x] **Pirámide de Testing Automatizado & Especificación Viva BDD:** 14 pruebas automatizadas (`unit`, `integration`, `bdd`) con escenarios Gherkin en español y reportero visual Rich (`tests/features/anomaly_detection_rules.feature`, `tests/test_bdd_anomalies.py`, `tests/conftest.py`).
+- [x] **FinOps Threshold Monitoring & Alerting Guardrails:** Motor de evaluación de SLAs financieros (`src/finops_guardrails.py`, `config/finops_thresholds.json`) con reporte semafórico `Rich` y despacho de payloads JSON para **Slack Block Kit** y **Microsoft Teams Adaptive Cards** (`data/processed/latest_alert_payload.json`).
+- [x] **Pirámide de Testing Automatizado & Especificación Viva BDD:** 18 pruebas automatizadas (`unit`, `integration`, `bdd`) con escenarios Gherkin en español y reportero visual Rich (`tests/features/anomaly_detection_rules.feature`, `tests/test_bdd_anomalies.py`, `tests/test_finops_guardrails.py`, `tests/conftest.py`).
 - [x] **Deliverables & Content Engine:**
   - [x] `deliverables/article.md`: Post técnico pilar de arquitectura de conciliación financiera (CMS-ready).
   - [x] `deliverables/showcase/`: Libro interactivo de auditoría en Excel (`Fintech_Reconciliation_Audit_Model.xlsx`), aplicación estática de causa raíz (`rca_dashboard.html`) y resumen técnico para CMS (`portfolio-showcase.md`).
   - [x] `deliverables/social-drafts/`: Lecciones aprendidas, carruseles, video scripts y prompts visuales (LinkedIn, X, TikTok).
 - [x] **Documentación Técnica & Auditoría:**
   - [x] `docs/README.md`: Índice centralizado y orden de lectura de la documentación.
-  - [x] `docs/001-walkthrough.md`: Guía de ejecución paso a paso (Golden Path en 13 Pasos) con comandos y 20 capturas de evidencia reales.
+  - [x] `docs/001-walkthrough.md`: Guía de ejecución paso a paso (Golden Path en 14 Pasos) con comandos y 22 capturas de evidencia reales.
   - [x] `docs/002-excel-audit-guide.md`: Manual de interfaz de auditoría, signos contables y diccionario de columnas A–M.
   - [x] `docs/003-cfo-business-questions-and-insights.md`: Preguntas estratégicas del CFO, cuantificación de capital en riesgo y matriz de SLAs.
   - [x] `docs/004-rca-dashboard-usage-guide.md`: Guía operativa del dashboard interactivo de Análisis de Causa Raíz en Marimo.
+  - [x] `docs/005-finops-incident-response-and-guardrails.md`: Protocolo de escalamiento y monitoreo continuo de umbrales FinOps.
 
 ---
 
@@ -116,12 +118,19 @@ open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
 ```
 > 📘 Consulta la [Guía de Uso del Dashboard RCA Interactivo](docs/004-rca-dashboard-usage-guide.md) para explorar los filtros reactivos y módulos de análisis.
 
-### 6. Ejecución de la Pirámide de Pruebas (Unit + Integration + BDD)
+### 6. Monitoreo FinOps de Umbrales y Despacho de Alertas (SLA Guardrails)
+```bash
+# Evalúa los 4 SLA Gates y exporta el payload Slack/Teams a data/processed/latest_alert_payload.json
+uv run python projects/proj-01-reconciliation/src/finops_guardrails.py
+```
+> 📘 Consulta la [Guía de Monitoreo FinOps y Respuesta a Incidentes](docs/005-finops-incident-response-and-guardrails.md) para el runbook de escalamiento por severidad (`INFO`, `WARNING`, `CRITICAL`).
+
+### 7. Ejecución de la Pirámide de Pruebas (Unit + Integration + BDD)
 ```bash
 # Ejecutar únicamente los escenarios ejecutables BDD (Gherkin)
 uv run pytest -m bdd -v
 
-# Ejecutar la suite completa de 14 tests con reporte visual Rich
+# Ejecutar la suite completa de 18 tests con reporte visual Rich
 uv run pytest -v
 ```
 
@@ -131,15 +140,19 @@ uv run pytest -v
 
 ```text
 proj-01-reconciliation/
+├── config/
+│   └── finops_thresholds.json                     # Umbrales contractuales de los 4 SLA Gates FinOps
 ├── docs/
 │   ├── README.md                                  # Índice central y orden de lectura de documentación
-│   ├── 001-walkthrough.md                         # Guía de ejecución paso a paso (Golden Path en 13 Pasos)
+│   ├── 001-walkthrough.md                         # Guía de ejecución paso a paso (Golden Path en 14 Pasos)
 │   ├── 002-excel-audit-guide.md                   # Manual de interfaz contable, signos y columnas Excel
 │   ├── 003-cfo-business-questions-and-insights.md # Preguntas estratégicas e insights para el CFO
 │   ├── 004-rca-dashboard-usage-guide.md           # Guía de uso del dashboard RCA interactivo (Marimo)
+│   ├── 005-finops-incident-response-and-guardrails.md # Runbook de monitoreo FinOps y alertas SLA
 │   └── assets/
-│       └── walkthrough/                           # 20 capturas reales de evidencia (step-01 a step-13)
+│       └── walkthrough/                           # 22 capturas reales de evidencia (step-01 a step-14)
 ├── src/
+│   ├── finops_guardrails.py                       # Motor de evaluación FinOps y despachador Slack/Teams
 │   ├── generate_excel_audit.py                    # Generador de modelo interactivo en Excel
 │   └── run_sql_reconciliation.py                  # Runner DuckDB con validación vs Ground Truth
 ├── sql/
@@ -152,6 +165,7 @@ proj-01-reconciliation/
 │   │   └── anomaly_detection_rules.feature        # Especificación ejecutable Gherkin en español
 │   ├── test_bdd_anomalies.py                      # Step definitions BDD contra motor SQL DuckDB
 │   ├── test_excel_audit.py                        # Validación de fórmulas vivas y celdas KPI
+│   ├── test_finops_guardrails.py                  # Pruebas unitarias e integración de SLA Guardrails
 │   ├── test_reconciliation_smoke.py               # Smoke test de estructura
 │   └── test_sql_reconciliation.py                 # Test de precisión (100% vs Ground Truth)
 ├── data/

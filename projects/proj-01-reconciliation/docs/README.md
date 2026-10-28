@@ -14,13 +14,14 @@ reconciliation/docs/
 ├── 001-walkthrough.md                  # Paso 1: Recorrido integral de punta a punta (Golden Path)
 ├── 002-excel-audit-guide.md            # Paso 2: Manual de interfaz contable y modelo en Excel
 ├── 003-cfo-business-questions-and-insights.md # Paso 3: Preguntas de negocio e insights para el CFO
-└── 004-rca-dashboard-usage-guide.md    # Paso 4: Guía de uso del dashboard RCA interactivo (Marimo)
+├── 004-rca-dashboard-usage-guide.md           # Paso 4: Guía de uso del dashboard RCA interactivo (Marimo)
+└── 005-finops-incident-response-and-guardrails.md # Paso 5: Monitoreo FinOps, Guardrails y Respuesta a Incidentes
 ```
 
-### 1. [001 - Guía de Ejecución de Punta a Punta (Walkthrough / Golden Path en 13 Pasos)](001-walkthrough.md)
+### 1. [001 - Guía de Ejecución de Punta a Punta (Walkthrough / Golden Path en 14 Pasos)](001-walkthrough.md)
 * **Audiencia:** Ingenieros de datos, analistas de software y evaluadores técnicos.
-* **Propósito:** Proporcionar un camino dorado de **13 pasos secuenciales, idempotentes y reproducibles** para clonar el repositorio, instalar dependencias con `uv`, limpiar artefactos de ciclos previos, generar datasets sintéticos deterministas con Minor Currency Units, ejecutar el motor analítico DuckDB, realizar consultas ad-hoc desde terminal, auditar el libro interactivo de Excel, explorar y exportar el **Dashboard RCA en Marimo (`rca_dashboard.html`)**, y validar la pirámide completa de 14 pruebas (`unit`, `integration`, `bdd`) con `pytest` y `Rich`.
-* **Elementos Clave:** Comandos reproducibles, explicaciones de bajo nivel ("Bajo el capó"), anexo de limpieza (`Clean Slate`) y **20 capturas de pantalla reales** embebidas desde `docs/assets/walkthrough/`.
+* **Propósito:** Proporcionar un camino dorado de **14 pasos secuenciales, idempotentes y reproducibles** para clonar el repositorio, instalar dependencias con `uv`, limpiar artefactos de ciclos previos, generar datasets sintéticos deterministas con Minor Currency Units, ejecutar el motor analítico DuckDB, realizar consultas ad-hoc desde terminal, auditar el libro interactivo de Excel, explorar y exportar el **Dashboard RCA en Marimo (`rca_dashboard.html`)**, validar la pirámide completa de 18 pruebas (`unit`, `integration`, `bdd`) con `pytest` y `Rich`, y ejecutar el **Motor de Monitoreo FinOps y Despacho de Alertas (`finops_guardrails.py`)**.
+* **Elementos Clave:** Comandos reproducibles, explicaciones de bajo nivel ("Bajo el capó"), anexo de limpieza (`Clean Slate`) y **22 capturas de pantalla reales** embebidas desde `docs/assets/walkthrough/`.
 
 ### 2. [002 - Guía del Modelo de Auditoría Financiera en Excel](002-excel-audit-guide.md)
 * **Audiencia:** Directores financieros (CFO), auditores internos, analistas de conciliación y tesorería.
@@ -41,6 +42,10 @@ reconciliation/docs/
 * **Propósito:** Explicar cómo ejecutar, filtrar y exportar el dashboard reactivo de Análisis de Causa Raíz (Marimo + DuckDB + Altair) localmente o como HTML estático.
 * **Elementos Clave:** Comandos `uv run marimo`, filtros reactivos, módulos analíticos y exportación de evidencias a CSV.
 
+### 5. [005 - Guía de Monitoreo FinOps, Guardrails y Respuesta a Incidentes](005-finops-incident-response-and-guardrails.md)
+* **Audiencia:** Ingenieros de Confiabilidad Financiera (FinOps), Tesorería, Plataforma y DevOps.
+* **Propósito:** Documentar los 4 SLA Gates automatizados (`finops_thresholds.json`), el motor `finops_guardrails.py`, el despachador de alertas multi-canal (Rich Console, Slack Block Kit y Teams Adaptive Cards) y el protocolo de escalamiento por severidad (`INFO`, `WARNING`, `CRITICAL`).
+
 ---
 
 ## 🔗 Relación con los Componentes del Proyecto
@@ -55,6 +60,9 @@ reconciliation/docs/
 | **Especificación BDD (Gherkin)** | [`../tests/features/anomaly_detection_rules.feature`](../tests/features/anomaly_detection_rules.feature) | Documentación viva de reglas de detección de anomalías y lenguaje ubicuo. |
 | **Dashboard RCA (Marimo)** | [`../notebooks/reconciliation_rca.py`](../notebooks/reconciliation_rca.py) | Notebook reactivo con DuckDB y Altair para análisis de causa raíz. |
 | **Reporte RCA Estático** | [`../deliverables/showcase/rca_dashboard.html`](../deliverables/showcase/rca_dashboard.html) | Exportación HTML del dashboard para showcase. |
+| **Motor FinOps Guardrails** | [`../src/finops_guardrails.py`](../src/finops_guardrails.py) | Evaluador de umbrales SLA y despachador de alertas (Rich + Slack/Teams JSON). |
+| **Umbrales FinOps (SLAs)** | [`../config/finops_thresholds.json`](../config/finops_thresholds.json) | Configuración declarativa de umbrales de STP, varianza, huérfanos y fees. |
+| **Guía de Incidentes FinOps** | [`005-finops-incident-response-and-guardrails.md`](005-finops-incident-response-and-guardrails.md) | Runbook operativo y protocolo de respuesta ante violaciones de SLA. |
 | **Suite de Pruebas Piramidal** | [`../tests/`](../tests/) | Pruebas organizadas por capas (`unit`, `integration`, `bdd`) con reportero visual Rich. |
 | **Artículo Técnico Madre** | [`../deliverables/article.md`](../deliverables/article.md) | Publicación técnica en profundidad (~9 min) para CMS y blog. |
 
