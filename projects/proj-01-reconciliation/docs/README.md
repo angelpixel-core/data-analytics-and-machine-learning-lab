@@ -13,13 +13,14 @@ reconciliation/docs/
 ├── README.md                           # [Tú estás aquí] Índice central de documentación
 ├── 001-walkthrough.md                  # Paso 1: Recorrido integral de punta a punta (Golden Path)
 ├── 002-excel-audit-guide.md            # Paso 2: Manual de interfaz contable y modelo en Excel
-└── 003-cfo-business-questions-and-insights.md # Paso 3: Preguntas de negocio e insights para el CFO
+├── 003-cfo-business-questions-and-insights.md # Paso 3: Preguntas de negocio e insights para el CFO
+└── 004-rca-dashboard-usage-guide.md    # Paso 4: Guía de uso del dashboard RCA interactivo (Marimo)
 ```
 
-### 1. [001 - Guía de Ejecución de Punta a Punta (Walkthrough / Golden Path)](001-walkthrough.md)
+### 1. [001 - Guía de Ejecución de Punta a Punta (Walkthrough / Golden Path en 13 Pasos)](001-walkthrough.md)
 * **Audiencia:** Ingenieros de datos, analistas de software y evaluadores técnicos.
-* **Propósito:** Proporcionar un camino dorado de 10 pasos secuenciales y reproducibles para clonar el repositorio, instalar dependencias con `uv`, generar datasets sintéticos deterministas con Minor Currency Units, ejecutar el motor analítico DuckDB, realizar consultas ad-hoc desde terminal, auditar el libro interactivo de Excel y validar la suite de pruebas unitarias con `pytest`.
-* **Elementos Clave:** Comandos reproducibles, explicaciones de bajo nivel ("Bajo el capó") y placeholders estandarizados para capturas de pantalla de evidencia.
+* **Propósito:** Proporcionar un camino dorado de **13 pasos secuenciales, idempotentes y reproducibles** para clonar el repositorio, instalar dependencias con `uv`, limpiar artefactos de ciclos previos, generar datasets sintéticos deterministas con Minor Currency Units, ejecutar el motor analítico DuckDB, realizar consultas ad-hoc desde terminal, auditar el libro interactivo de Excel, explorar y exportar el **Dashboard RCA en Marimo (`rca_dashboard.html`)**, y validar la pirámide completa de 14 pruebas (`unit`, `integration`, `bdd`) con `pytest` y `Rich`.
+* **Elementos Clave:** Comandos reproducibles, explicaciones de bajo nivel ("Bajo el capó"), anexo de limpieza (`Clean Slate`) y **20 capturas de pantalla reales** embebidas desde `docs/assets/walkthrough/`.
 
 ### 2. [002 - Guía del Modelo de Auditoría Financiera en Excel](002-excel-audit-guide.md)
 * **Audiencia:** Directores financieros (CFO), auditores internos, analistas de conciliación y tesorería.
@@ -35,6 +36,11 @@ reconciliation/docs/
 * **Propósito:** Traducir los resultados cuantitativos del modelo de auditoría en respuestas directas a las 5 preguntas estratégicas de la alta dirección: eficiencia operativa (tasa STP del 61%), capital en riesgo ($96.8K de varianza neta), análisis de causa raíz (95.9% de fuga en FX Slippage), cumplimiento de contratos de pasarelas (Fee Drift) y resiliencia de webhooks (Orphan Ledger).
 * **Elementos Clave:** Desglose analítico de la muestra real de 100 operaciones, diagnóstico de impacto de negocio y matriz de decisiones con SLAs por departamento.
 
+### 4. [004 - Guía de Uso del Dashboard RCA Interactivo](004-rca-dashboard-usage-guide.md)
+* **Audiencia:** Analistas de auditoría, FinOps y evaluadores técnicos.
+* **Propósito:** Explicar cómo ejecutar, filtrar y exportar el dashboard reactivo de Análisis de Causa Raíz (Marimo + DuckDB + Altair) localmente o como HTML estático.
+* **Elementos Clave:** Comandos `uv run marimo`, filtros reactivos, módulos analíticos y exportación de evidencias a CSV.
+
 ---
 
 ## 🔗 Relación con los Componentes del Proyecto
@@ -47,6 +53,8 @@ reconciliation/docs/
 | **Modelo Excel Descargable** | [`../deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](../deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx) | Entregable para showcase del portafolio. |
 | **Preguntas de Negocio (CFO)** | [`003-cfo-business-questions-and-insights.md`](003-cfo-business-questions-and-insights.md) | Análisis de impacto de negocio, causa raíz y playbook con SLAs para el CFO. |
 | **Especificación BDD (Gherkin)** | [`../tests/features/anomaly_detection_rules.feature`](../tests/features/anomaly_detection_rules.feature) | Documentación viva de reglas de detección de anomalías y lenguaje ubicuo. |
+| **Dashboard RCA (Marimo)** | [`../notebooks/reconciliation_rca.py`](../notebooks/reconciliation_rca.py) | Notebook reactivo con DuckDB y Altair para análisis de causa raíz. |
+| **Reporte RCA Estático** | [`../deliverables/showcase/rca_dashboard.html`](../deliverables/showcase/rca_dashboard.html) | Exportación HTML del dashboard para showcase. |
 | **Suite de Pruebas Piramidal** | [`../tests/`](../tests/) | Pruebas organizadas por capas (`unit`, `integration`, `bdd`) con reportero visual Rich. |
 | **Artículo Técnico Madre** | [`../deliverables/article.md`](../deliverables/article.md) | Publicación técnica en profundidad (~9 min) para CMS y blog. |
 

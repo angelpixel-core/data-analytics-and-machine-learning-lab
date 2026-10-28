@@ -2,20 +2,20 @@
 
 **Dominio:** Fintech & Cross-border Payments  
 **Contexto de Referencia:** Nubi (*PayPal, Wise, adquirentes locales*)  
-**Stack Principal:** DuckDB, PostgreSQL, Python (Polars/Pandas), Excel Avanzado  
+**Stack Principal:** DuckDB, SQL (OLAP Window Functions), Python (Polars), Marimo, Altair, Pytest-BDD, Excel Avanzado  
 
 > 🚀 **¿Quieres clonar, ejecutar y auditar este proyecto paso a paso?**  
-> Consulta la [**Guía Completa de Ejecución (Walkthrough / Golden Path en 10 Pasos)**](docs/001-walkthrough.md) para un recorrido reproducible de punta a punta con placeholders para evidencias visuales.
+> Consulta la [**Guía Completa de Ejecución (Walkthrough / Golden Path en 13 Pasos)**](docs/001-walkthrough.md) para un recorrido reproducible e idempotente de punta a punta con capturas reales embebidas para cada instrucción.
 
 ---
 
 ## 🎯 Objetivo de Negocio
 
 Construir un motor de conciliación automatizado para parear transacciones multi-fuente heterogéneas contra el libro mayor contable (*Core Ledger*), detectando y categorizando automáticamente:
-1. **Comisiones implícitas / discrepancias de fees:** Diferencias entre el monto esperado y el liquidado por el proveedor.
-2. **Fluctuación cambiaria (FX spread / slippage):** Diferencias en el tipo de cambio aplicado en transacciones cross-border vs tipo de cambio de referencia.
-3. **Desfases temporales (Timing lag / Unsettled funds):** Operaciones registradas en el ledger cuya confirmación bancaria ocurre con 24-72h de retraso.
-4. **Fantasmas y duplicados (Orphan records):** Transacciones presentes en extractos de pasarelas sin asiento contable correspondiente y viceversa.
+1. **Comisiones implícitas / discrepancias de fees (`FEE_DRIFT`):** Diferencias entre el monto esperado y el liquidado por el proveedor que superan el tier contractual del 5.0%.
+2. **Fluctuación cambiaria (`FX_SLIPPAGE`):** Diferencias en el tipo de cambio aplicado en transacciones cross-border vs tipo de cambio de referencia.
+3. **Desfases temporales (`SETTLEMENT_LAG`):** Operaciones registradas en el ledger cuya confirmación bancaria ocurre con 24-72h de retraso.
+4. **Fantasmas y duplicados (`ORPHAN_LEDGER` / `ORPHAN_PROVIDER`):** Transacciones presentes en extractos de pasarelas sin asiento contable correspondiente y viceversa.
 
 ---
 
@@ -26,30 +26,42 @@ Para comprender e interactuar a fondo con este proyecto, se recomienda familiari
 * **Python 3.11+ & Gestor `uv`:** Uso de entornos virtuales aislados, lockfiles reproducibles y tipado estático con Data Classes.
 * **SQL Analítico (OLAP):** Comprensión profunda de Common Table Expressions (CTEs), uniones externas bi-direccionales (`FULL OUTER JOIN`) y *Window Functions* (`SUM() OVER (PARTITION BY ... ORDER BY ...)`, `DENSE_RANK()`).
 * **Ingeniería de Datos en FinTech:** Modelado en *Minor Currency Units* (importes en céntimos enteros `amount_cents: BIGINT` para erradicar errores de redondeo de coma flotante IEEE 754).
-* **DuckDB:** Ejecución de consultas analíticas vectorizadas in-process directamente sobre archivos Parquet particionados sin sobrecarga de base de datos cliente-servidor.
-* **Auditoría Financiera en Excel:** Fórmulas dinámicas (`COUNTA`, `COUNTIF`, `SUMIF`, `IF` multicondicional anidado) y reglas de formato condicional semafórico.
+* **DuckDB & Marimo:** Ejecución de consultas analíticas vectorizadas in-process sobre archivos Parquet particionados y notebooks reactivos basados en DAG con gráficos declarativos en **Altair**.
+* **Auditoría Financiera en Excel & BDD:** Fórmulas dinámicas (`COUNTA`, `COUNTIF`, `SUMIF`, `IF` multicondicional anidado), formato condicional semafórico y especificaciones ejecutables en Gherkin (`pytest-bdd`).
 
 ---
 
 ## 📦 Entregables del Data Product
 
-- [x] **Generador de Datos Sintéticos:** Generador determinista reproducible con Minor Currency Units (céntimos enteros) y tabla de auditoría Ground Truth (`shared/generators/reconciliation_generator.py`).
+- [x] **Generador de Datos Sintéticos Idempotente:** Generador determinista reproducible con Minor Currency Units (céntimos enteros), auto-limpieza de ciclos previos y tabla de auditoría Ground Truth (`shared/generators/reconciliation_generator.py`).
 - [x] **SQL Reconciliation Engine:** Modelos analíticos (CTEs y Window Functions) implementados sobre DuckDB con 100% de coincidencia exacta vs Ground Truth (`sql/reconcile_movements.sql`, `src/run_sql_reconciliation.py`).
 - [x] **Excel Audit Model:** Modelo interactivo con `COUNTA`, `COUNTIF`, `SUMIF`, `IF` anidado, tarjetas KPI y reglas de formato condicional de auditoría (`deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`).
+- [x] **Interactive RCA Dashboard (Marimo + DuckDB + Altair):** Aplicación reactiva para Análisis de Causa Raíz con filtros "What-If", 6 tarjetas KPI, 4 módulos gráficos y exportación estática autocontenida (`notebooks/reconciliation_rca.py`, `deliverables/showcase/rca_dashboard.html`).
+- [x] **Pirámide de Testing Automatizado & Especificación Viva BDD:** 14 pruebas automatizadas (`unit`, `integration`, `bdd`) con escenarios Gherkin en español y reportero visual Rich (`tests/features/anomaly_detection_rules.feature`, `tests/test_bdd_anomalies.py`, `tests/conftest.py`).
 - [x] **Deliverables & Content Engine:**
   - [x] `deliverables/article.md`: Post técnico pilar de arquitectura de conciliación financiera (CMS-ready).
-  - [x] `deliverables/showcase/`: Libro interactivo de auditoría en Excel y resumen técnico para CMS (`portfolio-showcase.md`).
+  - [x] `deliverables/showcase/`: Libro interactivo de auditoría en Excel (`Fintech_Reconciliation_Audit_Model.xlsx`), aplicación estática de causa raíz (`rca_dashboard.html`) y resumen técnico para CMS (`portfolio-showcase.md`).
   - [x] `deliverables/social-drafts/`: Lecciones aprendidas, carruseles, video scripts y prompts visuales (LinkedIn, X, TikTok).
 - [x] **Documentación Técnica & Auditoría:**
   - [x] `docs/README.md`: Índice centralizado y orden de lectura de la documentación.
-  - [x] `docs/001-walkthrough.md`: Guía de ejecución en 10 pasos con comandos y capturas de evidencia.
+  - [x] `docs/001-walkthrough.md`: Guía de ejecución paso a paso (Golden Path en 13 Pasos) con comandos y 20 capturas de evidencia reales.
   - [x] `docs/002-excel-audit-guide.md`: Manual de interfaz de auditoría, signos contables y diccionario de columnas A–M.
+  - [x] `docs/003-cfo-business-questions-and-insights.md`: Preguntas estratégicas del CFO, cuantificación de capital en riesgo y matriz de SLAs.
+  - [x] `docs/004-rca-dashboard-usage-guide.md`: Guía operativa del dashboard interactivo de Análisis de Causa Raíz en Marimo.
 
 ---
 
 ## 💻 Cómo Probar y Explorar Interactivamente el Proyecto
 
-El proyecto está diseñado bajo el principio *Engineering-First*, permitiendo interactuar con los datos en diferentes niveles:
+El proyecto está diseñado bajo el principio *Engineering-First*, permitiendo interactuar con los datos en diferentes niveles. Todos los scripts generadores sobrescriben limpiamente los artefactos de corridas anteriores:
+
+### 0. (Opcional) Limpieza de Artefactos de Ciclos Previos
+```bash
+rm -f projects/proj-01-reconciliation/data/raw/*.{csv,parquet} \
+      projects/proj-01-reconciliation/data/processed/*.parquet \
+      projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx \
+      projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
+```
 
 ### 1. Re-generación de Datasets Sintéticos (1,500 transacciones)
 ```bash
@@ -87,11 +99,30 @@ ORDER BY total_transacciones DESC
 uv run python projects/proj-01-reconciliation/src/generate_excel_audit.py
 open projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx
 ```
-> 📘 Consulta la [Guía del Modelo de Auditoría en Excel](docs/002-excel-audit-guide.md) para conocer en detalle las convenciones contables (signos, paréntesis), fórmulas vivas y el diccionario de columnas A–M.
+> 📘 Consulta la [Guía del Modelo de Auditoría en Excel](docs/002-excel-audit-guide.md) y [Preguntas de Negocio del CFO](docs/003-cfo-business-questions-and-insights.md) para conocer en detalle las convenciones contables, fórmulas vivas y diccionario de columnas A–M.
 
-### 5. Ejecución de la Suite de Pruebas Unitarias
+### 5. Dashboard Interactivo de Análisis de Causa Raíz (Marimo) y Exportación HTML
 ```bash
-uv run pytest projects/proj-01-reconciliation/tests/ -v
+# Ejecutar el dashboard interactivo en vivo (http://localhost:2718)
+uv run marimo edit projects/proj-01-reconciliation/notebooks/reconciliation_rca.py
+
+# Exportar como reporte HTML estático autocontenido (-f sobrescribe el archivo previo)
+uv run python -m marimo export html \
+  projects/proj-01-reconciliation/notebooks/reconciliation_rca.py \
+  -o projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html \
+  --no-include-code -f
+
+open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
+```
+> 📘 Consulta la [Guía de Uso del Dashboard RCA Interactivo](docs/004-rca-dashboard-usage-guide.md) para explorar los filtros reactivos y módulos de análisis.
+
+### 6. Ejecución de la Pirámide de Pruebas (Unit + Integration + BDD)
+```bash
+# Ejecutar únicamente los escenarios ejecutables BDD (Gherkin)
+uv run pytest -m bdd -v
+
+# Ejecutar la suite completa de 14 tests con reporte visual Rich
+uv run pytest -v
 ```
 
 ---
@@ -101,29 +132,39 @@ uv run pytest projects/proj-01-reconciliation/tests/ -v
 ```text
 proj-01-reconciliation/
 ├── docs/
-│   ├── README.md                   # Índice central y orden de lectura de documentación
-│   ├── 001-walkthrough.md          # Guía de ejecución paso a paso (Golden Path en 10 Pasos)
-│   └── 002-excel-audit-guide.md    # Manual de interfaz contable, signos y columnas Excel
+│   ├── README.md                                  # Índice central y orden de lectura de documentación
+│   ├── 001-walkthrough.md                         # Guía de ejecución paso a paso (Golden Path en 13 Pasos)
+│   ├── 002-excel-audit-guide.md                   # Manual de interfaz contable, signos y columnas Excel
+│   ├── 003-cfo-business-questions-and-insights.md # Preguntas estratégicas e insights para el CFO
+│   ├── 004-rca-dashboard-usage-guide.md           # Guía de uso del dashboard RCA interactivo (Marimo)
+│   └── assets/
+│       └── walkthrough/                           # 20 capturas reales de evidencia (step-01 a step-13)
 ├── src/
-│   ├── generate_excel_audit.py     # Generador de modelo interactivo en Excel
-│   └── run_sql_reconciliation.py   # Runner DuckDB con validación vs Ground Truth
+│   ├── generate_excel_audit.py                    # Generador de modelo interactivo en Excel
+│   └── run_sql_reconciliation.py                  # Runner DuckDB con validación vs Ground Truth
 ├── sql/
-│   └── reconcile_movements.sql      # Pipeline analítico OLAP (CTEs + Window Functions)
+│   └── reconcile_movements.sql                    # Pipeline analítico OLAP (CTEs + Window Functions)
+├── notebooks/
+│   └── reconciliation_rca.py                      # Dashboard reactivo RCA (Marimo + DuckDB + Altair)
 ├── tests/
-│   ├── test_excel_audit.py         # Validación de fórmulas vivas y celdas KPI
-│   ├── test_reconciliation_smoke.py# Smoke test de estructura
-│   └── test_sql_reconciliation.py  # Test de precisión (100% vs Ground Truth)
-├── notebooks/                       # Exploración y prototipado ad-hoc (.gitkeep)
+│   ├── conftest.py                                # Fixtures compartidos y reportero visual Rich
+│   ├── features/
+│   │   └── anomaly_detection_rules.feature        # Especificación ejecutable Gherkin en español
+│   ├── test_bdd_anomalies.py                      # Step definitions BDD contra motor SQL DuckDB
+│   ├── test_excel_audit.py                        # Validación de fórmulas vivas y celdas KPI
+│   ├── test_reconciliation_smoke.py               # Smoke test de estructura
+│   └── test_sql_reconciliation.py                 # Test de precisión (100% vs Ground Truth)
 ├── data/
-│   ├── raw/                        # Extractos sintéticos CSV/Parquet y Ground Truth
-│   └── processed/                  # Dataset conciliado (reconciled_movements.parquet)
+│   ├── raw/                                       # Extractos sintéticos CSV/Parquet y Ground Truth
+│   └── processed/                                 # Dataset conciliado (reconciled_movements.parquet)
 └── deliverables/
-    ├── article.md                  # Artículo técnico pilar (~9 min) para CMS
+    ├── article.md                                 # Artículo técnico pilar (~9 min) para CMS
     ├── showcase/
-    │   ├── Fintech_Reconciliation_Audit_Model.xlsx # Modelo descargable
-    │   └── portfolio-showcase.md   # Ficha técnica y métricas para CMS
-    └── social-drafts/              # Micro-contenido listo para publicar
-        ├── 01-linkedin/            # Post + Visual Assets (GIF/JPG/prompt.md)
-        ├── 02-x-carousel/          # Hilo de X + Slides + Visual Assets (GIF/JPG/prompt.md)
-        └── 03-short-video/         # Script de video 50s + Visual Assets (prompt.md)
+    │   ├── Fintech_Reconciliation_Audit_Model.xlsx # Modelo de auditoría en Excel descargable
+    │   ├── portfolio-showcase.md                  # Ficha técnica y métricas para CMS
+    │   └── rca_dashboard.html                     # Reporte interactivo estático del Dashboard RCA
+    └── social-drafts/                             # Micro-contenido listo para publicar
+        ├── 01-linkedin/                           # Post + Visual Assets (GIF/JPG/prompt.md)
+        ├── 02-x-carousel/                         # Hilo de X + Slides + Visual Assets (GIF/JPG/prompt.md)
+        └── 03-short-video/                        # Script de video 50s + Visual Assets (prompt.md)
 ```

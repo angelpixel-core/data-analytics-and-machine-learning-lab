@@ -35,7 +35,8 @@
 │   │   │   ├── article.md
 │   │   │   ├── showcase
 │   │   │   │   ├── Fintech_Reconciliation_Audit_Model.xlsx
-│   │   │   │   └── portfolio-showcase.md
+│   │   │   │   ├── portfolio-showcase.md
+│   │   │   │   └── rca_dashboard.html
 │   │   │   └── social-drafts
 │   │   │       ├── 01-linkedin
 │   │   │       │   ├── post.md
@@ -57,7 +58,30 @@
 │   │   │   ├── README.md
 │   │   │   ├── 001-walkthrough.md
 │   │   │   ├── 002-excel-audit-guide.md
-│   │   │   └── 003-cfo-business-questions-and-insights.md
+│   │   │   ├── 003-cfo-business-questions-and-insights.md
+│   │   │   ├── 004-rca-dashboard-usage-guide.md
+│   │   │   └── assets
+│   │   │       └── walkthrough
+│   │   │           ├── step-01-uv-sync.png
+│   │   │           ├── step-02a-ruff-check.png
+│   │   │           ├── step-02b-smoke-test.png
+│   │   │           ├── step-03a-generator-run.png
+│   │   │           ├── step-03b-raw-files-tree.png
+│   │   │           ├── step-04-generator-unit-tests.png
+│   │   │           ├── step-05-duckdb-reconciliation-run.png
+│   │   │           ├── step-06a-duckdb-status-breakdown.png
+│   │   │           ├── step-06b-duckdb-window-ranking.png
+│   │   │           ├── step-07-excel-generator-run.png
+│   │   │           ├── step-08a-excel-executive-summary.png
+│   │   │           ├── step-08b-excel-ledger-reconciliation.png
+│   │   │           ├── step-09a-marimo-server-cli.png
+│   │   │           ├── step-09b-rca-kpi-and-filters.png
+│   │   │           ├── step-10a-marimo-html-export-cli.png
+│   │   │           ├── step-10b-rca-charts-showcase.png
+│   │   │           ├── step-11a-gherkin-feature-spec.png
+│   │   │           ├── step-11b-bdd-pytest-run.png
+│   │   │           ├── step-12-full-test-pyramid-rich.png
+│   │   │           └── step-13-deliverables-tree.png
 
 │   │   ├── notebooks
 │   │   │   └── reconciliation_rca.py
