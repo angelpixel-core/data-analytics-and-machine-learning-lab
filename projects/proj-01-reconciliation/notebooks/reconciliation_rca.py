@@ -26,7 +26,12 @@ def _(Path, duckdb, mo):
         "projects/proj-01-reconciliation/data/processed/reconciled_movements.parquet"
     )
     if not parquet_path.exists():
-        from run_sql_reconciliation import run_reconciliation
+        import sys
+
+        src_dir = str(Path("projects/proj-01-reconciliation/src").resolve())
+        if src_dir not in sys.path:
+            sys.path.insert(0, src_dir)
+        from reconciliation.interfaces.cli.container import run_reconciliation
 
         run_reconciliation(Path("projects/proj-01-reconciliation"))
 

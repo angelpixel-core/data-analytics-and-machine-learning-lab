@@ -58,7 +58,7 @@ markers = [
 ]
 
 [tool.mutmut]
-paths_to_mutate = "projects/proj-01-reconciliation/src/"
+paths_to_mutate = "projects/proj-01-reconciliation/src/reconciliation/"
 runner = "pytest -m 'unit or integration or bdd'"
 tests_dir = "projects/proj-01-reconciliation/tests/"
 

@@ -1,8 +1,6 @@
-"""Automatización para exportar el modelo de auditoría en Excel a partir de datos crudos.
+"""Adaptador OpenPyXL para construir el Modelo Interactivo de Auditoría en Excel (.xlsx)."""
 
-Genera un libro interactivo (.xlsx) con fórmulas vivas de Excel (COUNTA, COUNTIF,
-SUMIF, IF), formato condicional semafórico y tarjetas KPI ejecutivas.
-"""
+from __future__ import annotations
 
 from datetime import datetime
 from pathlib import Path
@@ -20,7 +18,6 @@ def build_audit_workbook(
     sample_size: int = 100,
 ) -> Path:
     """Construye el libro interactivo de conciliación financiera en Excel."""
-    # 1. Cargar datasets con Polars
     ledger_path = raw_data_dir / "core_ledger.parquet"
     if not ledger_path.exists():
         ledger_path = raw_data_dir / "core_ledger.csv"
@@ -49,10 +46,8 @@ def build_audit_workbook(
         else pl.read_csv(wise_path)
     )
 
-    # Limitar muestra para agilidad del reporte ejecutivo
     df_sample = df_ledger.head(sample_size)
 
-    # Mapeos de búsqueda rápida por referencia
     paypal_map: dict[str, dict[str, int | str]] = {}
     for row in df_paypal.iter_rows(named=True):
         ref = row.get("reference_id")
@@ -67,14 +62,12 @@ def build_audit_workbook(
     for row in df_wise.iter_rows(named=True):
         ref = row.get("merchant_reference")
         if ref:
-            # En Wise, el monto origen en céntimos es el bruto
             wise_map[ref] = {
                 "tx_id": str(row["transfer_id"]),
                 "gross_cents": int(row["source_amount_cents"]),
-                "fee_cents": -int(row["fee_cents"]),  # Se guarda como deducción negativa
+                "fee_cents": -int(row["fee_cents"]),
             }
 
-    # 2. Inicializar Workbook y Estilos
     wb = Workbook()
 
     navy_dark = "1F4E79"
@@ -117,7 +110,6 @@ def build_audit_workbook(
     ws_summary["A2"] = "Automated cross-check: Core Ledger vs. PayPal & Wise Settlements"
     ws_summary["A2"].font = font_subtitle
 
-    # Tarjetas KPI (Fila 4-5, Columnas B a F)
     kpis = [
         (
             "B",
@@ -147,7 +139,6 @@ def build_audit_workbook(
     ]
 
     for col, title, formula, num_fmt in kpis:
-        # Header cell
         hdr_cell = ws_summary[f"{col}4"]
         hdr_cell.value = title
         hdr_cell.fill = kpi_hdr_fill
@@ -155,7 +146,6 @@ def build_audit_workbook(
         hdr_cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
         hdr_cell.border = border_thin
 
-        # Value cell
         val_cell = ws_summary[f"{col}5"]
         val_cell.value = formula
         val_cell.font = font_kpi_value
@@ -172,7 +162,6 @@ def build_audit_workbook(
                 bottom=Side(style="medium", color="4472C4"),
             )
 
-    # Tabla: Audit Status Breakdown (Filas 8-15)
     ws_summary["B8"] = "Audit Status Breakdown"
     ws_summary["B8"].font = Font(name="Calibri", size=11, bold=True, color=navy_dark)
 
@@ -206,7 +195,6 @@ def build_audit_workbook(
         ws_summary[f"B{row_idx}"].font = font_bold
         ws_summary[f"B{row_idx}"].border = border_thin
 
-        # Count
         c_cell = ws_summary[f"C{row_idx}"]
         c_cell.value = f"=COUNTIF('Ledger Reconciliation'!$L$4:$L${last_recon_row}, B{row_idx})"
         c_cell.font = font_regular
@@ -214,7 +202,6 @@ def build_audit_workbook(
         c_cell.number_format = fmt_integer
         c_cell.border = border_thin
 
-        # % of Total
         d_cell = ws_summary[f"D{row_idx}"]
         d_cell.value = f"=C{row_idx}/$C$15"
         d_cell.font = font_regular
@@ -222,7 +209,6 @@ def build_audit_workbook(
         d_cell.number_format = fmt_percent
         d_cell.border = border_thin
 
-        # Total Amount
         e_cell = ws_summary[f"E{row_idx}"]
         e_cell.value = (
             f"=SUMIF('Ledger Reconciliation'!$L$4:$L${last_recon_row}, "
@@ -233,7 +219,6 @@ def build_audit_workbook(
         e_cell.number_format = fmt_currency
         e_cell.border = border_thin
 
-        # Net Variance
         f_cell = ws_summary[f"F{row_idx}"]
         f_cell.value = (
             f"=SUMIF('Ledger Reconciliation'!$L$4:$L${last_recon_row}, "
@@ -244,7 +229,6 @@ def build_audit_workbook(
         f_cell.number_format = fmt_currency
         f_cell.border = border_thin
 
-    # Fila Total (Fila 15)
     ws_summary["B15"] = "Total"
     ws_summary["B15"].font = font_bold
     ws_summary["B15"].border = border_total
@@ -273,13 +257,10 @@ def build_audit_workbook(
     ws_summary["F15"].number_format = fmt_currency
     ws_summary["F15"].border = border_total
 
-    # Anchos de columna en Summary
     col_widths_summary = {"A": 4, "B": 28, "C": 16, "D": 14, "E": 24, "F": 24}
     for col_letter, width in col_widths_summary.items():
         ws_summary.column_dimensions[col_letter].width = width
 
-    # Regla de formato condicional para valores monetarios negativos (fondo pastel suave #FCE8E6)
-    # Se mantienen los valores positivos limpios/neutros para evitar sobrecarga visual.
     rule_neg_val = CellIsRule(
         operator="lessThan",
         formula=["0"],
@@ -319,7 +300,6 @@ def build_audit_workbook(
         c.font = font_header
         c.alignment = Alignment(horizontal="center", vertical="center")
 
-    # Poblar filas de datos
     for i, row in enumerate(df_sample.iter_rows(named=True), start=4):
         ref = str(row["transaction_reference"])
         provider = str(row["provider"])
@@ -331,7 +311,6 @@ def build_audit_workbook(
             ts_val.strftime("%Y-%m-%d %H:%M:%S") if isinstance(ts_val, datetime) else str(ts_val)
         )
 
-        # Buscar en extractos externos según proveedor
         prov_info = paypal_map.get(ref) if provider == "PAYPAL" else wise_map.get(ref)
 
         ws_recon[f"A{i}"] = str(row["entry_id"])
@@ -349,8 +328,6 @@ def build_audit_workbook(
             ws_recon[f"G{i}"] = prov_info["tx_id"]
 
             cell_h = ws_recon[f"H{i}"]
-            # Para PayPal, gross_cents ya viene con el signo contable (+ inflow, - outflow).
-            # Para Wise, source_amount_cents es positivo; se asigna signo negativo si es OUTFLOW.
             if provider == "WISE":
                 sign = -1.0 if amount_cents < 0 else 1.0
                 cell_h.value = sign * (int(prov_info["gross_cents"]) / 100.0)
@@ -372,17 +349,14 @@ def build_audit_workbook(
             cell_i.value = 0.0
             cell_i.number_format = fmt_currency
 
-        # Columna J: Provider Net = Gross + Fee
         cell_j = ws_recon[f"J{i}"]
         cell_j.value = f'=IF(G{i}="NOT_FOUND", 0, H{i}+I{i})'
         cell_j.number_format = fmt_currency
 
-        # Columna K: Variance = Ledger Amount - Provider Gross
         cell_k = ws_recon[f"K{i}"]
         cell_k.value = f'=IF(G{i}="NOT_FOUND", E{i}, E{i}-H{i})'
         cell_k.number_format = fmt_currency
 
-        # Columna L: Audit Status multicondicional
         ws_recon[f"L{i}"].value = (
             f'=IF(G{i}="NOT_FOUND", "ORPHAN_LEDGER", '
             f'IF(ABS(K{i})>1.0, "FX_SLIPPAGE", '
@@ -390,7 +364,6 @@ def build_audit_workbook(
             f'IF(ABS(K{i})>0.01, "SETTLEMENT_LAG", "EXACT_MATCH"))))'
         )
 
-        # Columna M: Action Required
         ws_recon[f"M{i}"].value = (
             f'=IF(L{i}="EXACT_MATCH", "None - Settled", '
             f'IF(L{i}="ORPHAN_LEDGER", "Investigate missing webhook", '
@@ -398,7 +371,6 @@ def build_audit_workbook(
             f'IF(L{i}="FX_SLIPPAGE", "Check FX conversion rate", "Monitor settlement delay"))))'
         )
 
-        # Aplicar estilos y bordes regulares a la fila
         for col_idx in range(1, 14):
             c = ws_recon.cell(row=i, column=col_idx)
             c.font = font_regular
@@ -410,7 +382,6 @@ def build_audit_workbook(
             else:
                 c.alignment = Alignment(horizontal="left", vertical="center")
 
-    # Formato Condicional en Columna L (Audit Status)
     rule_green = CellIsRule(
         operator="equal",
         formula=['"EXACT_MATCH"'],
@@ -454,25 +425,20 @@ def build_audit_workbook(
     ws_recon.conditional_formatting.add(range_status, rule_amber_fx)
     ws_recon.conditional_formatting.add(range_status, rule_blue_lag)
 
-    # Formato condicional para valores monetarios negativos (egresos / deducciones / déficits)
-    # Fondo rosa suave (#FCE8E6) con tipografía carmesí (#C00000)
     for col_letter in ("E", "H", "I", "J", "K"):
         ws_recon.conditional_formatting.add(
             f"{col_letter}4:{col_letter}{last_recon_row}",
             rule_neg_val,
         )
 
-    # Congelar paneles en Fila 4
     ws_recon.freeze_panes = "A4"
 
-    # Ajuste automático de ancho de columnas
     for col in ws_recon.columns:
         col_letter = get_column_letter(col[0].column)
         max_len = 0
         for cell in col:
             val_str = str(cell.value or "")
             if val_str.startswith("="):
-                # Para fórmulas, asignar un estimado
                 max_len = max(max_len, 14)
             else:
                 max_len = max(max_len, len(val_str))
@@ -484,10 +450,18 @@ def build_audit_workbook(
     return output_file
 
 
-if __name__ == "__main__":
-    base_path = Path("projects/proj-01-reconciliation")
-    build_audit_workbook(
-        raw_data_dir=base_path / "data/raw",
-        output_file=base_path / "deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx",
-        sample_size=100,
-    )
+class OpenPyXLAuditExporterAdapter:
+    """Implementa `AuditWorkbookExporterPort` usando `openpyxl` y `Polars`."""
+
+    def build_workbook(
+        self,
+        raw_data_dir: Path,
+        output_file: Path,
+        sample_size: int = 100,
+    ) -> Path:
+        """Genera y guarda el modelo interactivo en Excel."""
+        return build_audit_workbook(
+            raw_data_dir=raw_data_dir,
+            output_file=output_file,
+            sample_size=sample_size,
+        )

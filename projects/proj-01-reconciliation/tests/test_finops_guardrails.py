@@ -1,4 +1,4 @@
-"""Suite de pruebas para el motor de monitoreo FinOps (SLA Guardrails)."""
+"""Suite de pruebas para el motor de monitoreo FinOps (SLA Guardrails) en Clean Architecture."""
 
 from __future__ import annotations
 
@@ -8,13 +8,11 @@ from pathlib import Path
 
 import polars as pl
 import pytest
-from finops_guardrails import (
-    FinOpsThresholds,
-    build_alert_webhook_payload,
-    evaluate_reconciliation_dataframe,
-    load_thresholds,
-    run_finops_guardrails,
-)
+from reconciliation.application.commands.evaluate_finops_guardrails import load_thresholds
+from reconciliation.domain.entities import FinOpsThresholds
+from reconciliation.infrastructure.notifications import build_alert_webhook_payload
+from reconciliation.infrastructure.persistence import evaluate_reconciliation_dataframe
+from reconciliation.interfaces.cli.container import run_finops_guardrails
 
 
 def _make_synthetic_reconciled_df(
@@ -45,7 +43,7 @@ def _make_synthetic_reconciled_df(
 @pytest.mark.unit
 @pytest.mark.reconciliation
 def test_load_thresholds_from_config_file() -> None:
-    """Verifica que el archivo config/finops_thresholds.json se cargue y valide con Pydantic."""
+    """Verifica que el archivo config/finops_thresholds.json se cargue en la entidad de dominio."""
     cfg_path = Path("projects/proj-01-reconciliation/config/finops_thresholds.json")
     thresholds = load_thresholds(cfg_path)
 
@@ -76,9 +74,8 @@ def test_guardrails_healthy_batch_passes_all_slas() -> None:
 @pytest.mark.reconciliation
 def test_guardrails_detect_warning_and_critical_breaches() -> None:
     """Verifica que la caída de STP, exceso de varianza y ráfaga de huérfanos disparen CRITICAL."""
-    # 10 transacciones: solo 3 EXACT_MATCH (30% STP < 50%) y 6 ORPHAN_LEDGER en la misma hora
     statuses = ["EXACT_MATCH"] * 3 + ["ORPHAN_LEDGER"] * 6 + ["FEE_DRIFT"] * 1
-    variances = [0, 0, 0] + [1_200_000] * 6 + [50_000]  # > $72,000 USD de varianza neta
+    variances = [0, 0, 0] + [1_200_000] * 6 + [50_000]
     df = _make_synthetic_reconciled_df(statuses=statuses, variances_cents=variances)
 
     report = evaluate_reconciliation_dataframe(df, thresholds=FinOpsThresholds())
@@ -91,16 +88,16 @@ def test_guardrails_detect_warning_and_critical_breaches() -> None:
     assert rule_map["SLA-03-ORPHAN-SURGE"].severity == "CRITICAL"
     assert rule_map["SLA-04-FEE-DRIFT"].severity == "WARNING"
 
-    # Verificar que el payload de Slack incluya mención <!channel> y botones de acción
     slack_payload = payload["slack_block_kit"]
     assert isinstance(slack_payload, dict)
     assert "<!channel>" in str(slack_payload["text"])
+    assert "whatsapp_cloud_template" in payload
 
 
 @pytest.mark.integration
 @pytest.mark.reconciliation
 def test_run_finops_guardrails_exports_webhook_payload() -> None:
-    """Valida la ejecución sobre reconciled_movements.parquet y exportación JSON."""
+    """Valida la ejecución sobre reconciled_movements.parquet y exportación JSON multi-canal."""
     base_dir = Path("projects/proj-01-reconciliation")
     report, payload_path, exit_code = run_finops_guardrails(
         base_dir=base_dir, fail_on_warning=False
@@ -110,6 +107,7 @@ def test_run_finops_guardrails_exports_webhook_payload() -> None:
     data = json.loads(payload_path.read_text(encoding="utf-8"))
     assert "slack_block_kit" in data
     assert "teams_adaptive_card" in data
+    assert "whatsapp_cloud_template" in data
     assert data["metadata"]["overall_status"] == report.overall_status
     assert report.total_records >= 1500
     assert exit_code == 0

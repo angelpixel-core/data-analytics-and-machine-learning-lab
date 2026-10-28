@@ -10,42 +10,11 @@ Validates ubiquitous language and business rules for audit statuses:
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
+from reconciliation.domain.services import ACTION_MAPPINGS, classify_audit_movement
 
 scenarios("features/anomaly_detection_rules.feature")
 
-ACTION_MAPPINGS = {
-    "EXACT_MATCH": "None - Settled",
-    "ORPHAN_LEDGER": "Investigate missing webhook",
-    "FEE_DRIFT": "Review gateway fee tier",
-    "FX_SLIPPAGE": "Check FX conversion rate",
-    "SETTLEMENT_LAG": "Monitor settlement delay",
-    "ORPHAN_PROVIDER": "Imputar Saldo No Identificado",
-}
-
-
-def classify_audit_movement(
-    ledger_amount_cents: int,
-    provider: str,
-    gross_cents: int,
-    fee_cents: int,
-    lag_hours: float,
-) -> tuple[str, str]:
-    """Deterministic classification matching DuckDB and Excel audit models."""
-    if provider == "NONE" or gross_cents == 0:
-        status = "ORPHAN_LEDGER"
-    else:
-        gross_variance_cents = abs(ledger_amount_cents) - abs(gross_cents)
-        if abs(gross_variance_cents) > 100:  # > $1.00 USD
-            status = "FX_SLIPPAGE"
-        elif abs(fee_cents) > (abs(ledger_amount_cents) * 0.05):  # > 5% fee tier
-            status = "FEE_DRIFT"
-        elif lag_hours > 24.0:  # > 24 hours lag
-            status = "SETTLEMENT_LAG"
-        else:
-            status = "EXACT_MATCH"
-
-    action = ACTION_MAPPINGS.get(status, "Unknown Action")
-    return status, action
+__all__ = ["ACTION_MAPPINGS", "classify_audit_movement"]
 
 
 @pytest.fixture

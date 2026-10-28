@@ -1,10 +1,14 @@
-"""Pruebas de integración para el motor analítico de conciliación en SQL con DuckDB."""
+"""Pruebas de integración para el motor analítico SQL (DuckDB), Queries y CLI."""
 
 from pathlib import Path
 
 import polars as pl
 import pytest
-from run_sql_reconciliation import run_reconciliation
+from reconciliation.application.queries import (
+    GetRCAAnalyticsQuery,
+    GetReconciliationSummaryQuery,
+)
+from reconciliation.interfaces.cli.container import build_container, run_reconciliation
 
 
 @pytest.mark.integration
@@ -41,7 +45,7 @@ def test_reconciliation_output_schema():
 
 
 @pytest.mark.integration
-def test_ground_truth_accuracy():
+def test_ground_truth_accuracy_and_application_queries():
     project_root = Path("projects/proj-01-reconciliation")
     df = run_reconciliation(project_root)
 
@@ -61,3 +65,22 @@ def test_ground_truth_accuracy():
     # Exactitud perfecta (100%) entre el motor determinista y el SQL
     assert total > 0
     assert matches == total
+
+    # Verificar Query Handlers de la capa Application
+    container = build_container()
+    parquet_path = project_root / "data/processed/reconciled_movements.parquet"
+    summary_rows = container.summary_query_handler.handle(
+        GetReconciliationSummaryQuery(parquet_path=parquet_path)
+    )
+    assert len(summary_rows) >= 5
+
+    rca_df = container.rca_query_handler.handle(
+        GetRCAAnalyticsQuery(
+            parquet_path=parquet_path,
+            provider="PAYPAL",
+            statuses=["FX_SLIPPAGE", "FEE_DRIFT"],
+            min_abs_variance_usd=1.0,
+        )
+    )
+    assert rca_df.height > 0
+    assert set(rca_df["provider"].unique().to_list()) == {"PAYPAL"}

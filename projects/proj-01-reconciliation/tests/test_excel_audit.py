@@ -1,32 +1,25 @@
-"""Pruebas de integración para el generador del modelo de auditoría en Excel."""
+"""Pruebas de integración para el adaptador y caso de uso del modelo de auditoría en Excel."""
 
-import importlib.util
 from pathlib import Path
 
 import pytest
 from openpyxl import load_workbook
-
-
-def _load_audit_module():
-    src_path = (Path(__file__).parent.parent / "src" / "generate_excel_audit.py").resolve()
-    spec = importlib.util.spec_from_file_location("generate_excel_audit", src_path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"No se pudo cargar el módulo desde {src_path}")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+from reconciliation.application.commands import ExportExcelAuditCommand
+from reconciliation.interfaces.cli.container import build_container
 
 
 @pytest.mark.integration
 def test_build_audit_workbook(tmp_path: Path):
-    mod = _load_audit_module()
+    container = build_container()
     raw_dir = Path("projects/proj-01-reconciliation/data/raw")
     out_file = tmp_path / "test_audit_model.xlsx"
 
-    result_path = mod.build_audit_workbook(
-        raw_data_dir=raw_dir,
-        output_file=out_file,
-        sample_size=20,
+    result_path = container.export_excel_handler.handle(
+        ExportExcelAuditCommand(
+            raw_data_dir=raw_dir,
+            output_file=out_file,
+            sample_size=20,
+        )
     )
 
     assert result_path.exists()
