@@ -16,7 +16,10 @@ from reconciliation.application.commands import (
     GenerateSyntheticDataCommand,
     RunReconciliationCommand,
 )
-from reconciliation.application.queries import GetReconciliationSummaryQuery
+from reconciliation.application.queries import (
+    GetReconciliationSummaryQuery,
+    GetTopVariancesByCurrencyQuery,
+)
 from reconciliation.interfaces.cli.container import build_container
 
 app = typer.Typer(
@@ -107,6 +110,8 @@ def cmd_summary(
     """Imprime en consola el resumen analítico por estado de conciliación desde Parquet."""
     container = build_container()
     parquet_path = base_dir / "data/processed/reconciled_movements.parquet"
+    if not parquet_path.exists():
+        container.run_reconciliation_handler.handle(RunReconciliationCommand(base_dir=base_dir))
     rows = container.summary_query_handler.handle(
         GetReconciliationSummaryQuery(parquet_path=parquet_path)
     )
@@ -126,6 +131,65 @@ def cmd_summary(
             f"{int(r['total_transacciones']):,}",
             f"${float(r['varianza_neta_usd']):,.2f}",
             f"{float(r['lag_promedio_horas'] or 0.0):.1f}h",
+        )
+    console.print(table)
+
+
+@app.command("ranking")
+def cmd_ranking(
+    base_dir: Path = typer.Option(
+        Path("projects/proj-01-reconciliation"),
+        "--base-dir",
+        help="Directorio raíz del Proyecto 01.",
+    ),
+    top_n: int = typer.Option(
+        2,
+        "--top-n",
+        help="Top N mayores desvíos por divisa según DENSE_RANK.",
+    ),
+    limit: int = typer.Option(
+        8,
+        "--limit",
+        help="Cantidad máxima de registros a mostrar en la tabla.",
+    ),
+) -> None:
+    """Imprime el ranking de mayores desvíos por divisa (Window Functions DENSE_RANK)."""
+    container = build_container()
+    parquet_path = base_dir / "data/processed/reconciled_movements.parquet"
+    if not parquet_path.exists():
+        container.run_reconciliation_handler.handle(RunReconciliationCommand(base_dir=base_dir))
+    rows = container.ranking_query_handler.handle(
+        GetTopVariancesByCurrencyQuery(
+            parquet_path=parquet_path,
+            top_n=top_n,
+            limit=limit,
+        )
+    )
+    console = Console()
+    table = Table(
+        title=(
+            f"Top {top_n} Mayores Desvíos por Divisa — Window Functions "
+            "(DENSE_RANK & Running Variance)"
+        ),
+        header_style="bold cyan",
+    )
+    table.add_column("Ref ID", style="bold")
+    table.add_column("Provider")
+    table.add_column("Currency", justify="center")
+    table.add_column("Audit Status")
+    table.add_column("Variance (USD)", justify="right")
+    table.add_column("Running Var (USD)", justify="right")
+    table.add_column("Rank in Currency", justify="right")
+
+    for r in rows:
+        table.add_row(
+            str(r["transaction_reference"] or "N/A"),
+            str(r["provider"] or "NONE"),
+            str(r["currency"]),
+            str(r["audit_status"]),
+            f"${float(r['variance_usd']):,.2f}",
+            f"${float(r['running_var_usd']):,.2f}",
+            f"#{int(r['variance_rank_in_currency'])}",
         )
     console.print(table)
 

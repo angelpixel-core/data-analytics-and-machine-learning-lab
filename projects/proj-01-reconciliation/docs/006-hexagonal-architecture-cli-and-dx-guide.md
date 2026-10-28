@@ -85,6 +85,7 @@ Orquesta los casos de uso mediante **Commands**, **Queries** y **Ports**:
   * `EvaluateFinOpsGuardrailsCommand` / `EvaluateFinOpsGuardrailsHandler`
 * **Query Handlers (`application/queries/`):**
   * `GetReconciliationSummaryQuery` / `GetReconciliationSummaryHandler`
+  * `GetTopVariancesByCurrencyQuery` / `GetTopVariancesByCurrencyHandler`
   * `GetRCAAnalyticsQuery` / `GetRCAAnalyticsHandler`
 
 ### 2.3. Anillo 3 — `infrastructure/` (`src/reconciliation/infrastructure/`)
@@ -126,7 +127,7 @@ Estos targets representan el **mapa mental canónico y único del ciclo de vida 
 | `make stack/setup` | `[sync]` | `stack/setup/help` | — | Sincroniza (`sync`) entorno `uv sync --all-groups` y activa `.githooks`. |
 | `make stack/clean` | `[clean]` | `stack/clean/raw`<br/>`stack/clean/processed`<br/>`stack/clean/deliverables`<br/>`stack/clean/help` | `PROJECT` | Limpia (`clean`) de forma idempotente los artefactos generados en corridas previas. |
 | `make stack/ingest` | `[generate]` | `stack/ingest/help` | `SEED=42` `TXS=1500` | Ejecuta `bin/ingest` (`GenerateSyntheticDataCommand`: genera `generate` datos sintéticos). |
-| `make stack/transform` | `[reconcile]` | `stack/transform/summary`<br/>`stack/transform/help` | `VALIDATE=true` | Ejecuta `bin/transform` (`RunReconciliationCommand`: concilia `reconcile` en DuckDB + valida 100% vs Ground Truth). |
+| `make stack/transform` | `[reconcile]` | `stack/transform/summary`<br/>`stack/transform/ranking`<br/>`stack/transform/help` | `VALIDATE=true` `TOP_N=2` `LIMIT=8` | Ejecuta `bin/transform` (`RunReconciliationCommand`: concilia `reconcile` en DuckDB + valida 100% vs Ground Truth y expone consultas `summary` y `ranking`). |
 | `make stack/export` | `[excel\|html]` | `stack/export/excel`<br/>`stack/export/html`<br/>`stack/export/help` | `FORMAT=all\|excel\|html`<br/>`SAMPLE_SIZE=100` | Ejecuta `bin/export` para exportar el modelo `excel` (`.xlsx`) y/o reporte `html` (`rca_dashboard.html`). |
 | `make stack/serve` | `[rca]` | `stack/serve/help` | `PORT=2718` | Ejecuta `bin/serve` (sirve el dashboard interactivo `rca` en Marimo sobre `http://localhost:2718`). |
 | `make stack/monitor` | `[guardrails]` | `stack/monitor/help` | `STRICT=false` `CONFIG=...` | Ejecuta `bin/monitor` (`EvaluateFinOpsGuardrailsCommand`: evalúa SLA `guardrails` + webhooks). |

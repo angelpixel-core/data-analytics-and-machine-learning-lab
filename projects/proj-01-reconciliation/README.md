@@ -87,28 +87,19 @@ make stack/transform
 uv run python projects/proj-01-reconciliation/bin/transform
 ```
 
-### 3. Consultas Ad-Hoc Interactivas desde Terminal (CLI / DuckDB)
-Puedes consultar el resumen analítico por estado directamente desde el sub-target o el comando `summary` de la CLI:
+### 3. Consultas Analíticas desde Terminal (CLI / DuckDB OLAP)
+Puedes consultar el desglose ejecutivo por estado de auditoría y el ranking de severidad por divisa (calculado con *Window Functions* `DENSE_RANK` y `SUM() OVER`) directamente mediante los sub-targets agnósticos o los subcomandos de `bin/reconcile-cli`:
 ```bash
-# Sub-target agnóstico de resumen ejecutivo:
+# 1. Desglose ejecutivo por estado de auditoría (COUNT, varianza neta USD y lag promedio):
 make stack/transform/summary
 
-# O consulta SQL ad-hoc directa sobre el archivo Parquet:
-uv run python -c "
-import duckdb
-duckdb.sql('''
-SELECT
-    audit_status,
-    COUNT(*) AS total_transacciones,
-    ROUND(SUM(gross_variance_cents)/100.0, 2) AS varianza_usd
-FROM read_parquet('projects/proj-01-reconciliation/data/processed/reconciled_movements.parquet')
-GROUP BY audit_status
-ORDER BY total_transacciones DESC
-''').show()
-"
-```
+# 2. Inspección de Window Functions: Top 2 mayores desvíos por divisa (DENSE_RANK & varianza acumulada):
+make stack/transform/ranking TOP_N=2 LIMIT=8
 
-> ℹ️ El paquete Python `duckdb` no incluye el ejecutable CLI, por eso se usa el módulo vía `uv run python -c` o `make stack/transform/summary`. Si prefieres el shell interactivo, instala el CLI aparte (`brew install duckdb`).
+# O invocando directamente los subcomandos de la CLI en bin/:
+uv run python projects/proj-01-reconciliation/bin/reconcile-cli summary
+uv run python projects/proj-01-reconciliation/bin/reconcile-cli ranking --top-n 2 --limit 8
+```
 
 ### 4. Generación y Apertura del Modelo de Auditoría en Excel Interactivo
 ```bash

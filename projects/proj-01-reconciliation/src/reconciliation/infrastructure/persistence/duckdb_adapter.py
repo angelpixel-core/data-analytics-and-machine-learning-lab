@@ -120,6 +120,32 @@ class DuckDBAdapter:
         ).pl()
         return df.to_dicts()
 
+    def query_top_variances_by_currency(
+        self,
+        parquet_path: Path,
+        top_n: int = 2,
+        limit: int = 8,
+    ) -> list[dict[str, Any]]:
+        """Retorna el ranking de severidad por divisa (Window Functions DENSE_RANK)."""
+        conn = duckdb.connect(database=":memory:")
+        df = conn.query(
+            f"""
+            SELECT
+                transaction_reference,
+                provider,
+                currency,
+                audit_status,
+                ROUND(gross_variance_cents / 100.0, 2) AS variance_usd,
+                ROUND(running_variance_by_currency_cents / 100.0, 2) AS running_var_usd,
+                variance_rank_in_currency
+            FROM read_parquet('{parquet_path}')
+            WHERE variance_rank_in_currency <= {int(top_n)}
+            ORDER BY currency, variance_rank_in_currency
+            LIMIT {int(limit)}
+            """
+        ).pl()
+        return df.to_dicts()
+
     def query_filtered_rca(
         self,
         parquet_path: Path,

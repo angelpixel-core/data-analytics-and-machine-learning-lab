@@ -8,6 +8,7 @@ from reconciliation.application.commands import RunReconciliationCommand
 from reconciliation.application.queries import (
     GetRCAAnalyticsQuery,
     GetReconciliationSummaryQuery,
+    GetTopVariancesByCurrencyQuery,
 )
 from reconciliation.interfaces.cli.container import build_container
 
@@ -79,6 +80,12 @@ def test_ground_truth_accuracy_and_application_queries():
         GetReconciliationSummaryQuery(parquet_path=parquet_path)
     )
     assert len(summary_rows) >= 5
+
+    ranking_rows = container.ranking_query_handler.handle(
+        GetTopVariancesByCurrencyQuery(parquet_path=parquet_path, top_n=2, limit=8)
+    )
+    assert len(ranking_rows) == 8
+    assert all(int(r["variance_rank_in_currency"]) <= 2 for r in ranking_rows)
 
     rca_df = container.rca_query_handler.handle(
         GetRCAAnalyticsQuery(

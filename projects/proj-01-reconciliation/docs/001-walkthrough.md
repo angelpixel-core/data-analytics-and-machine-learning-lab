@@ -155,44 +155,20 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 ---
 
-### Paso 6: Auditoría Interactiva y Exploración Ad-Hoc en DuckDB CLI
+### Paso 6: Auditoría Interactiva y Exploración Analítica en CLI / DuckDB
 
-* **Objetivo Técnico:** Realizar consultas interactivas ad-hoc sobre el archivo Parquet procesado para analizar la distribución agregada de varianzas monetarias y el ranking de severidad calculado con Window Functions.
+* **Objetivo Técnico:** Ejecutar los casos de uso de consulta (`GetReconciliationSummaryQuery` y `GetTopVariancesByCurrencyQuery`) sobre el archivo Parquet procesado para analizar la distribución agregada de varianzas monetarias y el ranking de severidad calculado con Window Functions (`DENSE_RANK` y `SUM() OVER`).
 * **Comandos:**
 
   ```bash
-  # 1. Distribución agregada por estado de auditoría
-  uv run python -c "
-  import duckdb
-  duckdb.sql('''
-  SELECT
-      audit_status,
-      COUNT(*) AS record_count,
-      ROUND(SUM(gross_variance_cents) / 100.0, 2) AS total_variance_usd
-  FROM read_parquet('projects/proj-01-reconciliation/data/processed/reconciled_movements.parquet')
-  GROUP BY audit_status
-  ORDER BY record_count DESC
-  ''').show()
-  "
+  # 1. Distribución agregada por estado de auditoría (sub-target canónico agnóstico)
+  make stack/transform/summary
+  # (O vía CLI: uv run python projects/proj-01-reconciliation/bin/reconcile-cli summary)
 
   # 2. Inspección de Window Functions: Top 2 mayores desvíos por divisa (DENSE_RANK)
-  uv run python -c "
-  import duckdb
-  duckdb.sql('''
-  SELECT
-      transaction_reference, provider, currency, audit_status,
-      ROUND(gross_variance_cents / 100.0, 2) AS variance_usd,
-      ROUND(running_variance_by_currency_cents / 100.0, 2) AS running_var_usd,
-      variance_rank_in_currency
-  FROM read_parquet('projects/proj-01-reconciliation/data/processed/reconciled_movements.parquet')
-  WHERE variance_rank_in_currency <= 2
-  ORDER BY currency, variance_rank_in_currency
-  LIMIT 8
-  ''').show()
-  "
+  make stack/transform/ranking TOP_N=2 LIMIT=8
+  # (O vía CLI: uv run python projects/proj-01-reconciliation/bin/reconcile-cli ranking --top-n 2 --limit 8)
   ```
-
-  > ℹ️ El paquete Python `duckdb` no incluye el ejecutable CLI independiente; por eso se invoca desde Python con `uv run python -c`. Alternativa: `brew install duckdb` y usar `duckdb -c "..."`.
 * **Bajo el capó:** DuckDB aprovecha su motor de ejecución vectorizado y *projection pushdown* para leer únicamente las columnas requeridas del archivo Parquet en disco, agregando métricas en milisegundos y renderizando tablas ASCII formateadas en consola.
 * **Evidencia Visual (Desglose por Estado + Ranking con Window Functions):**
   ![Evidencia Paso 6A — Desglose por Estado en DuckDB](assets/walkthrough/step-06a-duckdb-status-breakdown.png)

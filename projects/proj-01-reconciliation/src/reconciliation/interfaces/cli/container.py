@@ -13,6 +13,7 @@ from reconciliation.application.commands import (
 from reconciliation.application.queries import (
     GetRCAAnalyticsHandler,
     GetReconciliationSummaryHandler,
+    GetTopVariancesByCurrencyHandler,
 )
 from reconciliation.infrastructure.exporters import OpenPyXLAuditExporterAdapter
 from reconciliation.infrastructure.generators import SyntheticDataGeneratorAdapter
@@ -41,6 +42,7 @@ class ReconciliationContainer:
     export_excel_handler: ExportExcelAuditHandler
     evaluate_guardrails_handler: EvaluateFinOpsGuardrailsHandler
     summary_query_handler: GetReconciliationSummaryHandler
+    ranking_query_handler: GetTopVariancesByCurrencyHandler
     rca_query_handler: GetRCAAnalyticsHandler
 
 
@@ -67,6 +69,7 @@ def build_container() -> ReconciliationContainer:
         reconciliation_handler=run_reconciliation_handler,
     )
     summary_query_handler = GetReconciliationSummaryHandler(engine_port=duckdb_adapter)
+    ranking_query_handler = GetTopVariancesByCurrencyHandler(engine_port=duckdb_adapter)
     rca_query_handler = GetRCAAnalyticsHandler(engine_port=duckdb_adapter)
 
     return ReconciliationContainer(
@@ -81,5 +84,6 @@ def build_container() -> ReconciliationContainer:
         export_excel_handler=export_excel_handler,
         evaluate_guardrails_handler=evaluate_guardrails_handler,
         summary_query_handler=summary_query_handler,
+        ranking_query_handler=ranking_query_handler,
         rca_query_handler=rca_query_handler,
     )

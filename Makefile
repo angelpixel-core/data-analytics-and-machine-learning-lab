@@ -12,6 +12,8 @@ UV           ?= uv
 SEED         ?= 42
 TXS          ?= 1500
 SAMPLE_SIZE  ?= 100
+TOP_N        ?= 2
+LIMIT        ?= 8
 PORT         ?= 2718
 FORMAT       ?= all
 SCOPE        ?= all
@@ -23,7 +25,7 @@ STRICT       ?= false
 	stack/setup stack/setup/help \
 	stack/clean stack/clean/raw stack/clean/processed stack/clean/deliverables stack/clean/help \
 	stack/ingest stack/ingest/help \
-	stack/transform stack/transform/summary stack/transform/help \
+	stack/transform stack/transform/summary stack/transform/ranking stack/transform/help \
 	stack/export stack/export/excel stack/export/html stack/export/help \
 	stack/serve stack/serve/help \
 	stack/monitor stack/monitor/help \
@@ -39,7 +41,7 @@ help:
 	@echo "  make stack/setup       [sync]        Synchronizes (sync) environment dependencies with 'uv sync' and activates .githooks"
 	@echo "  make stack/clean       [clean]       Cleans generated data and showcase artifacts (sub: /raw, /processed, /deliverables)"
 	@echo "  make stack/ingest      [generate]    Generates (generate) and ingests deterministic synthetic datasets (SEED=$(SEED), TXS=$(TXS))"
-	@echo "  make stack/transform   [reconcile]   Reconciles (reconcile) and transforms domain data in DuckDB OLAP (sub: /summary)"
+	@echo "  make stack/transform   [reconcile]   Reconciles (reconcile) and transforms domain data in DuckDB OLAP (sub: /summary, /ranking)"
 	@echo "  make stack/export      [excel|html]  Exports (excel .xlsx audit model & html report) showcase deliverables (sub: /excel, /html)"
 	@echo "  make stack/serve       [rca]         Serves interactive Root Cause Analysis (rca) Marimo dashboard on http://localhost:$(PORT)"
 	@echo "  make stack/monitor     [guardrails]  Evaluates FinOps SLA guardrails and dispatches multi-channel webhooks (STRICT=$(STRICT))"
@@ -98,11 +100,14 @@ stack/transform:
 stack/transform/summary:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/transform/summary
 
+stack/transform/ranking:
+	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/transform/ranking TOP_N=$(TOP_N) LIMIT=$(LIMIT)
+
 stack/transform/help:
 	@echo "⚙️  [stack/transform] — Domain Analytical Engine & Reconciliation (reconcile)"
 	@echo "  Descripción: Reconciles (reconcile) multi-currency movements in DuckDB OLAP using minor currency units (cents),"
 	@echo "               classifies audit statuses, and validates 100% accuracy against Ground Truth."
-	@echo "  Sub-targets: make stack/transform | make stack/transform/summary"
+	@echo "  Sub-targets: make stack/transform | make stack/transform/summary | make stack/transform/ranking TOP_N=$(TOP_N) LIMIT=$(LIMIT)"
 
 stack/export:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/export FORMAT=$(FORMAT) SAMPLE_SIZE=$(SAMPLE_SIZE)

@@ -41,6 +41,15 @@ class ReconciliationEnginePort(Protocol):
         """Obtiene el resumen agrupado por estado de conciliación."""
         ...
 
+    def query_top_variances_by_currency(
+        self,
+        parquet_path: Path,
+        top_n: int = 2,
+        limit: int = 8,
+    ) -> list[dict[str, Any]]:
+        """Obtiene el ranking de mayores desvíos por divisa (Window Functions DENSE_RANK)."""
+        ...
+
     def query_filtered_rca(
         self,
         parquet_path: Path,

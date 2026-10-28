@@ -7,6 +7,8 @@ from reconciliation.application.queries.get_rca_analytics import (
 from reconciliation.application.queries.get_reconciliation_summary import (
     GetReconciliationSummaryHandler,
     GetReconciliationSummaryQuery,
+    GetTopVariancesByCurrencyHandler,
+    GetTopVariancesByCurrencyQuery,
 )
 
 __all__ = [
@@ -14,4 +16,6 @@ __all__ = [
     "GetRCAAnalyticsQuery",
     "GetReconciliationSummaryHandler",
     "GetReconciliationSummaryQuery",
+    "GetTopVariancesByCurrencyHandler",
+    "GetTopVariancesByCurrencyQuery",
 ]

@@ -11,6 +11,8 @@ UV           ?= uv
 SEED         ?= 42
 TXS          ?= 1500
 SAMPLE_SIZE  ?= 100
+TOP_N        ?= 2
+LIMIT        ?= 8
 PORT         ?= 2718
 FORMAT       ?= all
 STRICT       ?= false
@@ -20,7 +22,7 @@ STRICT_FLAG  := $(if $(filter true 1 yes,$(STRICT)),--fail-on-warning,)
 .PHONY: help \
 	stack/clean stack/clean/raw stack/clean/processed stack/clean/deliverables stack/clean/help \
 	stack/ingest stack/ingest/help \
-	stack/transform stack/transform/summary stack/transform/help \
+	stack/transform stack/transform/summary stack/transform/ranking stack/transform/help \
 	stack/export stack/export/excel stack/export/html stack/export/help \
 	stack/serve stack/serve/help \
 	stack/monitor stack/monitor/help \
@@ -32,6 +34,7 @@ help:
 	@echo "  stack/ingest             [generate]    Generates (generate) and ingests deterministic synthetic datasets (SEED=$(SEED), TXS=$(TXS))"
 	@echo "  stack/transform          [reconcile]   Reconciles (reconcile) movements in DuckDB OLAP + validates Ground Truth"
 	@echo "  stack/transform/summary  [summary]     Displays executive reconciliation summary table by status"
+	@echo "  stack/transform/ranking  [ranking]     Displays Window Functions top variances by currency (TOP_N=$(TOP_N), LIMIT=$(LIMIT))"
 	@echo "  stack/export             [excel|html]  Exports (excel & html) showcase deliverables (FORMAT=$(FORMAT): all|excel|html)"
 	@echo "  stack/export/excel       [excel]       Exports Fintech_Reconciliation_Audit_Model.xlsx"
 	@echo "  stack/export/html        [html]        Exports static rca_dashboard.html"
@@ -75,8 +78,14 @@ stack/transform/summary:
 	cd "$(REPO_ROOT)" && $(UV) run python "$(PROJ_DIR)/bin/reconcile-cli" summary \
 		--base-dir "$(PROJ_DIR)"
 
+stack/transform/ranking:
+	cd "$(REPO_ROOT)" && $(UV) run python "$(PROJ_DIR)/bin/reconcile-cli" ranking \
+		--base-dir "$(PROJ_DIR)" \
+		--top-n $(TOP_N) \
+		--limit $(LIMIT)
+
 stack/transform/help:
-	@echo "⚙️  [proj-01 stack/transform] Reconciles (reconcile) movements via DuckDB SQL engine and validates Ground Truth."
+	@echo "⚙️  [proj-01 stack/transform] Reconciles (reconcile) movements via DuckDB SQL engine and validates Ground Truth (sub: /summary, /ranking)."
 
 stack/export:
 	cd "$(REPO_ROOT)" && $(UV) run python "$(PROJ_DIR)/bin/export" \
