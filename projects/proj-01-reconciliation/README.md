@@ -57,13 +57,11 @@ Para comprender e interactuar a fondo con este proyecto, se recomienda familiari
 
 ## 💻 Cómo Probar y Explorar Interactivamente el Proyecto
 
-El proyecto ofrece un contrato **Developer Experience (DX)** agnóstico de la tecnología mediante `make stack/{stage}` (que invoca internamente los ejecutables de `projects/proj-01-reconciliation/bin/`), permitiendo además correr todo el Golden Path con un solo comando (`make stack/golden-path`):
-
-> ⚠️ **Nota sobre Aliases de Retrocompatibilidad (`BACKWARD-COMPATIBILITY-ALIAS`):** Los targets `make stack/sync`, `make stack/generate`, `make stack/reconcile`, `make stack/excel`, `make stack/rca`, `make stack/guardrails` y `make stack/test` se mantienen disponibles únicamente por **compatibilidad hacia atrás** y están explícitamente etiquetados en el `Makefile` para futura depreciación/remoción. Se recomienda usar siempre los **targets canónicos agnósticos** mostrados a continuación.
+El proyecto ofrece un contrato **Developer Experience (DX)** agnóstico de la tecnología mediante `make stack/{stage}` (que invoca internamente los ejecutables de `projects/proj-01-reconciliation/bin/`), permitiendo además ejecutar el ciclo de vida completo con un solo comando (`make stack/all`) o consultar la ayuda semántica de cada etapa con `make stack/<stage>/help`:
 
 ### 0. (Opcional) Sincronización de Entorno y Limpieza de Artefactos de Ciclos Previos
 ```bash
-# Sincronizar dependencias uv y activar .githooks (Alias legacy: make stack/sync)
+# Sincronizar dependencias uv (sync) y activar .githooks
 make stack/setup
 
 # Limpiar todos los artefactos generados (sub-targets disponibles: stack/clean/raw, stack/clean/processed, stack/clean/deliverables)
@@ -72,7 +70,7 @@ make stack/clean
 
 ### 1. Re-generación de Datasets Sintéticos (1,500 transacciones)
 ```bash
-# Comando canónico agnóstico (Alias legacy: make stack/generate)
+# Genera (generate) e ingesta los extractos sintéticos deterministas
 make stack/ingest SEED=42 TXS=1500
 
 # O invocando directamente el entrypoint CLI de bin/:
@@ -81,7 +79,7 @@ uv run python projects/proj-01-reconciliation/bin/ingest --seed 42 --transaction
 
 ### 2. Ejecución del Pipeline Analítico DuckDB y Validación vs Ground Truth
 ```bash
-# Comando canónico agnóstico (Alias legacy: make stack/reconcile)
+# Concilia (reconcile) movimientos en DuckDB OLAP y valida contra Ground Truth
 make stack/transform
 # Salida esperada: Validación contra Ground Truth: 1500/1500 (100.00% coincidencia)
 
@@ -114,7 +112,7 @@ ORDER BY total_transacciones DESC
 
 ### 4. Generación y Apertura del Modelo de Auditoría en Excel Interactivo
 ```bash
-# Exportar únicamente el modelo Excel (Alias legacy: make stack/excel)
+# Exporta el libro interactivo Excel (excel)
 make stack/export/excel SAMPLE_SIZE=100
 open projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx
 ```
@@ -122,7 +120,7 @@ open projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliatio
 
 ### 5. Dashboard Interactivo de Análisis de Causa Raíz (Marimo) y Exportación HTML
 ```bash
-# Ejecutar el dashboard interactivo en vivo en http://localhost:2718 (Alias legacy: make stack/rca)
+# Levanta el servidor interactivo de Root Cause Analysis (rca) en http://localhost:2718
 make stack/serve PORT=2718
 
 # Exportar como reporte HTML estático autocontenido (o usar 'make stack/export' para Excel + HTML)
@@ -147,7 +145,7 @@ open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
 
 ### 6. Monitoreo FinOps de Umbrales y Despacho de Alertas (SLA Guardrails)
 ```bash
-# Evalúa los 4 SLA Gates y exporta el payload Slack/Teams/WhatsApp (Alias legacy: make stack/guardrails)
+# Evalúa los 4 SLA Gates (guardrails) y exporta el payload Slack/Teams/WhatsApp
 make stack/monitor STRICT=false
 ```
 > 📘 Consulta la [Guía de Monitoreo FinOps y Respuesta a Incidentes](docs/005-finops-incident-response-and-guardrails.md) para el runbook de escalamiento por severidad (`INFO`, `WARNING`, `CRITICAL`).
@@ -157,11 +155,14 @@ make stack/monitor STRICT=false
 # Ejecutar únicamente los escenarios ejecutables BDD (Gherkin)
 make stack/check/bdd
 
-# Ejecutar la suite completa de 18 tests con reporte visual Rich (Alias legacy: make stack/test)
+# Ejecutar la suite completa de 18 tests con reporte visual Rich (test)
 make stack/check/test
 
 # Ejecutar el Quality Gate completo (Ruff Linter + Ruff Formatter + Pytest)
 make stack/check
+
+# O ejecutar todo el pipeline de principio a fin (golden-path):
+make stack/all
 ```
 
 ---

@@ -1,6 +1,7 @@
 # 005 — Guía de Monitoreo FinOps, Guardrails y Respuesta a Incidentes 🚨
 
-> **Motor ejecutable:** [`../src/finops_guardrails.py`](../src/finops_guardrails.py)  
+> **Entrypoint ejecutable:** [`../bin/monitor`](../bin/monitor) (`make stack/monitor`)  
+> **Caso de uso y adaptadores:** [`EvaluateFinOpsGuardrailsCommand`](../src/reconciliation/application/commands/evaluate_finops_guardrails.py), [`MultiChannelWebhookAdapter`](../src/reconciliation/infrastructure/notifications/webhook_notifier_adapter.py), [`RichConsoleAdapter`](../src/reconciliation/infrastructure/notifications/rich_console_adapter.py)  
 > **Configuración de SLAs:** [`../config/finops_thresholds.json`](../config/finops_thresholds.json)  
 > **Payload de salida:** `projects/proj-01-reconciliation/data/processed/latest_alert_payload.json`  
 > **Roadmap de referencia:** [`docs/roadmap/007-finops-threshold-monitoring-and-alerting.md`](../../../docs/roadmap/007-finops-threshold-monitoring-and-alerting.md)
@@ -9,7 +10,7 @@
 
 ## 1. Propósito del Motor de Guardrails FinOps
 
-El módulo `finops_guardrails.py` actúa como una **compuerta automatizada de observabilidad financiera (SLA Gate)** sobre el dataset conciliado `reconciled_movements.parquet`. Evalúa en tiempo real 4 indicadores críticos y despacha alertas visuales en terminal (`Rich`) junto con payloads listos para webhooks corporativos (**Slack Block Kit** y **Microsoft Teams Adaptive Cards**).
+El caso de uso `EvaluateFinOpsGuardrailsCommand` (invocado vía `make stack/monitor` o `bin/monitor`) actúa como una **compuerta automatizada de observabilidad financiera (SLA Gate)** sobre el dataset conciliado `reconciled_movements.parquet`. Evalúa en tiempo real 4 indicadores críticos y despacha alertas visuales en terminal (`RichConsoleAdapter`) junto con payloads listos para webhooks corporativos (**Slack Block Kit**, **Microsoft Teams Adaptive Cards** y **WhatsApp Cloud API** vía `MultiChannelWebhookAdapter`).
 
 ---
 
@@ -27,11 +28,12 @@ El módulo `finops_guardrails.py` actúa como una **compuerta automatizada de ob
 ## 3. Ejecución desde Terminal y CI/CD
 
 ```bash
-# Ejecución estándar (falla con exit code 1 únicamente ante violaciones CRITICAL)
-uv run python projects/proj-01-reconciliation/src/finops_guardrails.py
+# Ejecución estándar mediante el target canónico agnóstico (exit code 1 únicamente ante violaciones CRITICAL)
+make stack/monitor STRICT=false
 
-# Modo estricto (falla con exit code 1 también ante alertas WARNING)
-uv run python projects/proj-01-reconciliation/src/finops_guardrails.py --fail-on-warning
+# Modo estricto (falla con exit code 2 también ante alertas WARNING)
+make stack/monitor STRICT=true
+# (O vía entrypoint CLI en bin/: uv run python projects/proj-01-reconciliation/bin/monitor --fail-on-warning)
 
 # Ejecutar la suite de pruebas automatizadas del guardrail
 uv run pytest projects/proj-01-reconciliation/tests/test_finops_guardrails.py -v

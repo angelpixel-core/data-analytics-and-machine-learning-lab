@@ -6,9 +6,8 @@
 
 Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenciales e idempotentes** para clonar, configurar, limpiar ciclos previos, ejecutar, auditar visualmente y verificar de punta a punta el motor de conciliación bajo **Clean / Hexagonal Architecture (`src/reconciliation/`)**, su capa CLI (`Typer` + `bin/`), el contrato de automatización DX con `Makefile` (`make stack/{stage}`), su modelo contable en Excel, el dashboard interactivo de Análisis de Causa Raíz (RCA), la pirámide de pruebas automatizadas y el sistema de monitoreo FinOps y alertas de umbrales. Cada paso incluye su especificación técnica bajo el capó, las capturas reales del resultado y una **lectura traducida a lenguaje humano y de negocio** debajo de cada imagen.
 
-> ⚡ **Atajo Developer Experience (`Makefile` Agnóstico vs. Aliases de Retrocompatibilidad):**  
-> Puedes ejecutar **todos los pasos automatizables de una sola vez** corriendo `make stack/golden-path` en la raíz del repositorio, o invocar cada etapa mediante su comando canónico agnóstico (`make stack/setup`, `make stack/clean`, `make stack/ingest`, `make stack/transform`, `make stack/export`, `make stack/serve`, `make stack/monitor`, `make stack/check`).  
-> ⚠️ Los comandos `make stack/sync`, `make stack/generate`, `make stack/reconcile`, `make stack/excel`, `make stack/rca`, `make stack/guardrails` y `make stack/test` existen únicamente como **aliases de retrocompatibilidad (`BACKWARD-COMPATIBILITY-ALIAS / DEPRECATION-CANDIDATE`)** discriminados para futura remoción. Consulta la [Guía de Arquitectura Clean/Hexagonal, CLI y Makefile](006-hexagonal-architecture-cli-and-dx-guide.md) para el detalle completo.
+> ⚡ **Atajo Developer Experience (`Makefile` Agnóstico):**  
+> Puedes ejecutar **todos los pasos automatizables de una sola vez** corriendo `make stack/all` en la raíz del repositorio, o invocar cada etapa mediante su comando canónico agnóstico (`make stack/setup`, `make stack/clean`, `make stack/ingest`, `make stack/transform`, `make stack/export`, `make stack/serve`, `make stack/monitor`, `make stack/check`), consultando la ayuda detallada de cada etapa con `make stack/<stage>/help`. Consulta la [Guía de Arquitectura Clean/Hexagonal, CLI y Makefile](006-hexagonal-architecture-cli-and-dx-guide.md) para el detalle completo.
 
 ---
 
@@ -27,7 +26,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 11. [Paso 11: Validación de Reglas de Negocio con Especificaciones Ejecutables BDD (Gherkin)](#paso-11-validación-de-reglas-de-negocio-con-especificaciones-ejecutables-bdd-gherkin)
 12. [Paso 12: Ejecución Integral de la Pirámide de Pruebas Automatizadas (18 Tests + Rich)](#paso-12-ejecución-integral-de-la-pirámide-de-pruebas-automatizadas-18-tests--rich)
 13. [Paso 13: Auditoría de Entregables del Content Engine y Showcase (`deliverables/`)](#paso-13-auditoría-de-entregables-del-content-engine-y-showcase-deliverables)
-14. [Paso 14: Monitoreo Proactivo FinOps, SLA Guardrails y Despacho de Alertas (`finops_guardrails.py`)](#paso-14-monitoreo-proactivo-finops-sla-guardrails-y-despacho-de-alertas-finops_guardrailspy)
+14. [Paso 14: Monitoreo Proactivo FinOps, SLA Guardrails y Despacho de Alertas (`bin/monitor`)](#paso-14-monitoreo-proactivo-finops-sla-guardrails-y-despacho-de-alertas-binmonitor)
 
 ---
 
@@ -35,16 +34,17 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Objetivo Técnico:** Clonar el monorepo, crear un entorno virtual hermético sincronizado con el lockfile oficial y activar los Git Hooks versionados.
 * **Comandos:**
+
   ```bash
   # 1. Clonar el repositorio
   git clone <url-del-repositorio>
   cd data-analytics-and-machine-learning-lab
 
-  # 2. Sincronizar dependencias y activar .githooks con el target canónico agnóstico:
+  # 2. Sincronizar dependencias (sync) y activar .githooks con el target canónico agnóstico:
   make stack/setup
   # (Equivalente manual: uv sync --all-groups && git config core.hooksPath .githooks)
-  # (Alias legacy [BACKWARD-COMPATIBILITY-ALIAS]: make stack/sync)
   ```
+
 * **Bajo el capó:** `uv` lee el archivo `uv.lock` y `pyproject.toml`, crea el directorio `.venv/` aislado e instala las versiones exactas de las librerías analíticas (`duckdb`, `polars`, `openpyxl`, `marimo`, `altair`, `pytest`, `pytest-bdd`, `rich` y `ruff`) sin requerir compiladores locales ni interferir con la versión global de Python. A su vez, `git config core.hooksPath .githooks` enlaza los hooks del repositorio (`.githooks/pre-commit` y `.githooks/pre-push`) para auto-corregir con Ruff cualquier archivo antes de cada commit y ejecutar el linter, formatter y `pytest` antes de cada push.
 * **Evidencia Visual:**
   ![Evidencia Paso 1 — Sincronización con uv](assets/walkthrough/step-01-uv-sync.png)
@@ -56,6 +56,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Objetivo Técnico:** Comprobar que el espacio de trabajo cumple con los estándares estrictos de estilo de código (PEP 8, longitud $\le 100$ caracteres, formato canónico) y ejecutar los tests preliminares de arquitectura.
 * **Comandos:**
+
   ```bash
   # 1. Validar linter y formateador (o auto-reparar con --fix / ruff format .)
   uv run ruff check .
@@ -64,6 +65,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
   # 2. Ejecutar smoke test de la capa shared
   uv run pytest shared/tests/test_shared_smoke.py -v
   ```
+
 * **Bajo el capó:** Ruff analiza el AST completo de los módulos de Python en milisegundos comprobando imports no utilizados, convenciones de tipado estricto y formato canónico (idéntico al job `lint` en `.github/workflows/ci.yml`). Además, los hooks `.githooks/pre-commit` y `.githooks/pre-push` ejecutan automáticamente `uv run ruff check --fix` y `uv run ruff format` si detectan desvíos. Pytest comprueba que la estructura base de `shared/` (`generators`, `models`, `db`, `utils`) está inicializada correctamente.
 * **Evidencia Visual (Linter + Smoke Test):**
   ![Evidencia Paso 2A — Ruff Check & Format](assets/walkthrough/step-02a-ruff-check.png)
@@ -78,17 +80,19 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Objetivo Técnico:** Limpiar cualquier artefacto residual de corridas previas y producir 1,500 transacciones deterministas del libro contable interno (*Core Ledger*) y sus extractos correspondientes de *PayPal* y *Wise*, inyectando 6 anomalías de conciliación controladas.
 * **Comandos:**
+
   ```bash
   # 1. Limpieza idempotente de artefactos previos mediante Makefile agnóstico
   make stack/clean
 
-  # 2. Generar datasets sintéticos (Target canónico agnóstico | Alias legacy: make stack/generate)
+  # 2. Generar (generate) datasets sintéticos con el target canónico agnóstico:
   make stack/ingest SEED=42 TXS=1500
   # (O vía entrypoint CLI en bin/: uv run python projects/proj-01-reconciliation/bin/ingest)
 
   # 3. Verificar los 8 archivos generados en data/raw/
   ls -lh projects/proj-01-reconciliation/data/raw/
   ```
+
 * **Bajo el capó:**
   1. **Idempotencia y Limpieza Automática (`clean_previous=True`):** Antes de escribir nuevos datos, `export_reconciliation_datasets()` purga automáticamente cualquier archivo `.csv` o `.parquet` preexistente en `data/raw/` para evitar colisiones o datos huérfanos de ciclos anteriores.
   2. Fija la semilla aleatoria `seed=42` para garantizar 100% de reproducibilidad en cualquier máquina.
@@ -100,7 +104,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
   > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Aquí vemos cómo el simulador financiero fabrica los cuatro libros de datos que necesita toda conciliación real: nuestro libro contable interno (`core_ledger`), el extracto bancario de `PayPal`, el extracto de `Wise` y una "hoja de respuestas oficial" (`reconciliation_ground_truth`) que nos servirá más adelante para comprobar que nuestro motor no se equivoque en ni una sola operación.
 
   ![Evidencia Paso 3B — Archivos en data/raw/](assets/walkthrough/step-03b-raw-files-tree.png)
-  > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** En el listado de archivos vemos por qué guardamos cada tabla en dos formatos: **`.csv`** para que cualquier contador pueda abrirlo con doble clic en un visor de texto o planilla, y **`.parquet`** (que pesa menos de la mitad, p. ej. `20K` vs `44K` en ` paypal_statement`) para que el motor analítico DuckDB lo procese a máxima velocidad y conservando los tipos de datos exactos en centavos enteros.
+  > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** En el listado de archivos vemos por qué guardamos cada tabla en dos formatos: **`.csv`** para que cualquier contador pueda abrirlo con doble clic en un visor de texto o planilla, y **`.parquet`** (que pesa menos de la mitad, p. ej. `20K` vs `44K` en `paypal_statement`) para que el motor analítico DuckDB lo procese a máxima velocidad y conservando los tipos de datos exactos en centavos enteros.
 
 ---
 
@@ -108,13 +112,15 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Objetivo Técnico:** Verificar estadísticamente que las distribuciones de anomalías, la ausencia de nulos críticos y los contratos de datos Polars cumplen los requerimientos.
 * **Comando:**
+
   ```bash
   uv run pytest shared/tests/test_reconciliation_generator.py -v
   ```
+
 * **Bajo el capó:** Pytest ejecuta 3 pruebas unitarias aisladas (`@pytest.mark.unit`):
-  - `test_generator_determinism`: Valida que dos ejecuciones sucesivas con la misma semilla produzcan dataframes idénticos bit a bit.
-  - `test_minor_currency_units_are_integers`: Inspecciona que todos los importes monetarios sean números enteros estrictos (`Int64`), sin decimales flotantes.
-  - `test_ground_truth_contains_expected_anomalies`: Verifica que las categorías de anomalía se encuentren presentes en las proporciones esperadas.
+  * `test_generator_determinism`: Valida que dos ejecuciones sucesivas con la misma semilla produzcan dataframes idénticos bit a bit.
+  * `test_minor_currency_units_are_integers`: Inspecciona que todos los importes monetarios sean números enteros estrictos (`Int64`), sin decimales flotantes.
+  * `test_ground_truth_contains_expected_anomalies`: Verifica que las categorías de anomalía se encuentren presentes en las proporciones esperadas.
 * **Evidencia Visual:**
   ![Evidencia Paso 4 — Tests Unitarios del Generador](assets/walkthrough/step-04-generator-unit-tests.png)
   > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Antes de cruzar los pagos, auditamos la materia prima. Los **3 `PASSED` en verde** certifican tres reglas de oro financieras: (1) que los datos son 100% repetibles, (2) que ningún monto usa decimales aproximados que puedan inventar o perder centavos por redondeo, y (3) que están presentes todos los casos de fallo que ocurren en la vida real (retrasos, recargos de comisión, diferencias de cambio y pagos huérfanos).
@@ -125,20 +131,22 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Objetivo Técnico:** Ejecutar el caso de uso `RunReconciliationCommand` procesando los archivos Parquet en memoria con `DuckDBAdapter` y contrastar los resultados clasificados contra la verdad fundamental (*Ground Truth*).
 * **Comando:**
+
   ```bash
-  # Target canónico agnóstico (Alias legacy [BACKWARD-COMPATIBILITY-ALIAS]: make stack/reconcile)
+  # Conciliar (reconcile) movimientos con el target canónico agnóstico:
   make stack/transform
 
   # O invocando directamente el entrypoint CLI de bin/:
   uv run python projects/proj-01-reconciliation/bin/transform
   ```
+
 * **Bajo el capó:**
   1. DuckDB inicializa un contexto OLAP en memoria (`:memory:`) sin necesidad de levantar un servidor externo.
   2. Ejecuta la consulta declarativa `projects/proj-01-reconciliation/sql/reconcile_movements.sql`:
-     - **CTEs de Normalización:** Estandariza esquemas dispares de PayPal y Wise bajo una interfaz unificada.
-     - **`FULL OUTER JOIN`:** Realiza un pareo bidireccional sobre `transaction_reference`, aislando transacciones huérfanas en ambos extremos.
-     - **Clasificador Multicondicional:** Aplica las reglas de negocio para catalogar cada movimiento en una de las 6 categorías.
-     - **Window Functions:** Calcula en una sola pasada la varianza acumulada histórica por divisa (`running_variance_by_currency_cents`), el conteo acumulado de incidencias por pasarela y el ranking de severidad (`DENSE_RANK`).
+     * **CTEs de Normalización:** Estandariza esquemas dispares de PayPal y Wise bajo una interfaz unificada.
+     * **`FULL OUTER JOIN`:** Realiza un pareo bidireccional sobre `transaction_reference`, aislando transacciones huérfanas en ambos extremos.
+     * **Clasificador Multicondicional:** Aplica las reglas de negocio para catalogar cada movimiento en una de las 6 categorías.
+     * **Window Functions:** Calcula en una sola pasada la varianza acumulada histórica por divisa (`running_variance_by_currency_cents`), el conteo acumulado de incidencias por pasarela y el ranking de severidad (`DENSE_RANK`).
   3. Limpia cualquier `.parquet` previo en `data/processed/` y escribe `reconciled_movements.parquet`.
   4. Compara fila por fila `audit_status` vs `reconciliation_ground_truth.parquet`, logrando **1500/1500 (100.00% coincidencia)**.
 * **Evidencia Visual:**
@@ -151,6 +159,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Objetivo Técnico:** Realizar consultas interactivas ad-hoc sobre el archivo Parquet procesado para analizar la distribución agregada de varianzas monetarias y el ranking de severidad calculado con Window Functions.
 * **Comandos:**
+
   ```bash
   # 1. Distribución agregada por estado de auditoría
   uv run python -c "
@@ -182,6 +191,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
   ''').show()
   "
   ```
+
   > ℹ️ El paquete Python `duckdb` no incluye el ejecutable CLI independiente; por eso se invoca desde Python con `uv run python -c`. Alternativa: `brew install duckdb` y usar `duckdb -c "..."`.
 * **Bajo el capó:** DuckDB aprovecha su motor de ejecución vectorizado y *projection pushdown* para leer únicamente las columnas requeridas del archivo Parquet en disco, agregando métricas en milisegundos y renderizando tablas ASCII formateadas en consola.
 * **Evidencia Visual (Desglose por Estado + Ranking con Window Functions):**
@@ -197,18 +207,20 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Objetivo Técnico:** Ejecutar el caso de uso `ExportExcelAuditCommand` (`OpenPyXLAuditExporterAdapter`) para construir programáticamente el libro `.xlsx` interactivo con fórmulas vivas, tarjetas KPI y formato condicional semafórico.
 * **Comando:**
+
   ```bash
-  # Sub-target canónico agnóstico (Alias legacy [BACKWARD-COMPATIBILITY-ALIAS]: make stack/excel)
+  # Exportar el libro interactivo Excel (excel) con el sub-target canónico agnóstico:
   make stack/export/excel SAMPLE_SIZE=100
 
   # O invocando directamente el entrypoint CLI de bin/:
   uv run python projects/proj-01-reconciliation/bin/export --format excel --sample-size 100
   ```
+
 * **Bajo el capó:**
   1. Carga una muestra representativa de 100 transacciones con Polars.
   2. Utiliza `openpyxl` para construir y sobrescribir dos pestañas en `deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`:
-     - `Executive Summary`: 5 tarjetas KPI superiores con fórmulas dinámicas (`COUNTA`, `COUNTIF`, `SUM`) y la tabla de resumen `Audit Status Breakdown` con `SUMIF`.
-     - `Ledger Reconciliation`: Matriz detallada con fórmulas vivas de cruce (`H + I` para neto de proveedor, `E - H` para varianza) y fórmula anidada `IF` para cálculo reactivo del estado de auditoría.
+     * `Executive Summary`: 5 tarjetas KPI superiores con fórmulas dinámicas (`COUNTA`, `COUNTIF`, `SUM`) y la tabla de resumen `Audit Status Breakdown` con `SUMIF`.
+     * `Ledger Reconciliation`: Matriz detallada con fórmulas vivas de cruce (`H + I` para neto de proveedor, `E - H` para varianza) y fórmula anidada `IF` para cálculo reactivo del estado de auditoría.
   3. Aplica estilos tipográficos institucionales (Navy `#1F4E79`, formato contable `$#,##0.00;($#,##0.00);"-"`) y reglas de formato condicional semafórico.
 * **Evidencia Visual:**
   ![Evidencia Paso 7 — Generación del Modelo Excel](assets/walkthrough/step-07-excel-generator-run.png)
@@ -220,15 +232,17 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Objetivo Técnico:** Abrir y verificar visualmente en la aplicación de hoja de cálculo la reactividad de las fórmulas, la integridad de las tarjetas KPI y el semáforo de auditoría en ambas pestañas.
 * **Comando:**
+
   ```bash
   open projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx
   ```
+
 * **Bajo el capó:** El motor de cálculo de Microsoft Excel evalúa dinámicamente las fórmulas vivas:
-  - Celda **B5** (`Total Core Ledger Records`): `=COUNTA('Ledger Reconciliation'!A4:A103)` $\rightarrow$ evalúa a `100`.
-  - Celda **C5** (`Matched Records`): `=COUNTIF('Ledger Reconciliation'!L4:L103, "EXACT_MATCH")` $\rightarrow$ evalúa a `61`.
-  - Celda **D5** (`Discrepancy / Orphan Count`): `=B5-C5` $\rightarrow$ evalúa a `39` discrepancias.
-  - Celda **E5** (`Net Ledger Cash Movement`): `=SUM('Ledger Reconciliation'!E4:E103)` $\rightarrow$ flujo neto de efectivo, resaltado con fondo rosa pastel (`#FCE8E6`) y texto carmesí (`#C00000`) cuando representa salida neta de caja.
-  - Celda **F5** (`Net Reconciliation Variance`): `=SUM('Ledger Reconciliation'!K4:K103)` $\rightarrow$ varianza total acumulada entre el Ledger y las pasarelas.
+  * Celda **B5** (`Total Core Ledger Records`): `=COUNTA('Ledger Reconciliation'!A4:A103)` $\rightarrow$ evalúa a `100`.
+  * Celda **C5** (`Matched Records`): `=COUNTIF('Ledger Reconciliation'!L4:L103, "EXACT_MATCH")` $\rightarrow$ evalúa a `61`.
+  * Celda **D5** (`Discrepancy / Orphan Count`): `=B5-C5` $\rightarrow$ evalúa a `39` discrepancias.
+  * Celda **E5** (`Net Ledger Cash Movement`): `=SUM('Ledger Reconciliation'!E4:E103)` $\rightarrow$ flujo neto de efectivo, resaltado con fondo rosa pastel (`#FCE8E6`) y texto carmesí (`#C00000`) cuando representa salida neta de caja.
+  * Celda **F5** (`Net Reconciliation Variance`): `=SUM('Ledger Reconciliation'!K4:K103)` $\rightarrow$ varianza total acumulada entre el Ledger y las pasarelas.
   > 📘 Para una explicación detallada de cada columna (A–M), convenciones contables y playbooks de acción, consulta la [Guía del Modelo de Auditoría en Excel](002-excel-audit-guide.md) y el documento de [Preguntas de Negocio e Insights para el CFO](003-cfo-business-questions-and-insights.md).
 * **Evidencia Visual (Pestaña 1: Executive Summary + Pestaña 2: Ledger Reconciliation):**
   ![Evidencia Paso 8A — Pestaña Executive Summary en Excel](assets/walkthrough/step-08a-excel-executive-summary.png)
@@ -243,14 +257,16 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Objetivo Técnico:** Levantar la aplicación analítica interactiva de **Análisis de Causa Raíz (RCA)** en `http://localhost:2718/` construida con **Marimo**, **DuckDB** y **Altair** para trabajar bloque a bloque o filtrar dinámicamente por proveedor, divisa, estado de auditoría y umbral de varianza ("What-If").
 * **Comandos:**
+
   ```bash
-  # Target canónico agnóstico (Alias legacy [BACKWARD-COMPATIBILITY-ALIAS]: make stack/rca)
+  # Servir la aplicación interactiva de Root Cause Analysis (rca) con el target canónico agnóstico:
   make stack/serve PORT=2718
 
   # O invocando directamente el entrypoint CLI de bin/ o Marimo:
   uv run python projects/proj-01-reconciliation/bin/serve --port 2718
   uv run marimo edit projects/proj-01-reconciliation/notebooks/reconciliation_rca.py
   ```
+
 * **Bajo el capó:**
   1. Marimo construye un grafo acíclico dirigido (DAG) de **8 bloques funcionales (20 celdas reactivas)** en Python puro (`notebooks/reconciliation_rca.py`).
   2. Al cambiar cualquiera de los 4 controles interactivos (`provider_filter`, `status_filter`, `currency_filter`, `min_variance_slider`), DuckDB re-ejecuta en milisegundos las consultas SQL parametrizadas sobre `reconciled_movements.parquet`.
@@ -269,6 +285,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Objetivo Técnico:** Exportar el notebook de Marimo como un artefacto web estático autocontenido (`deliverables/showcase/rca_dashboard.html`) para el portafolio y auditar sus 4 módulos gráficos de causa raíz.
 * **Comandos:**
+
   ```bash
   # 1. Exportar el notebook a HTML estático mediante sub-target agnóstico:
   make stack/export/html
@@ -277,13 +294,14 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
   # 2. Abrir el reporte interactivo en el navegador predeterminado
   open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
   ```
+
 * **Bajo el capó:**
   1. El comando `marimo export html ... -f` ejecuta de principio a fin las 20 celdas del notebook validando que no existan excepciones, empaqueta las especificaciones interactivas Vega-Lite de **Altair** y sobrescribe limpiamente `deliverables/showcase/rca_dashboard.html` (~3 MB).
   2. El reporte incluye los **4 Módulos Analíticos de Causa Raíz**:
-     - **Módulo 1 (`FX_SLIPPAGE`):** Dispersión de tasas implícitas y fuga cambiaria agregada por par de divisas y pasarela.
-     - **Módulo 2 (`FEE_DRIFT`):** Histograma de comisión porcentual efectiva frente a la línea roja del umbral contractual del **5.0%**.
-     - **Módulo 3 (`SETTLEMENT_LAG`):** Distribución horaria de retrasos de liquidación (ventana de 24h a 72h).
-     - **Módulo 4 (`ORPHAN_LEDGER` / `ORPHAN_PROVIDER`):** Serie temporal y proporción de eventos huérfanos por pasarela.
+     * **Módulo 1 (`FX_SLIPPAGE`):** Dispersión de tasas implícitas y fuga cambiaria agregada por par de divisas y pasarela.
+     * **Módulo 2 (`FEE_DRIFT`):** Histograma de comisión porcentual efectiva frente a la línea roja del umbral contractual del **5.0%**.
+     * **Módulo 3 (`SETTLEMENT_LAG`):** Distribución horaria de retrasos de liquidación (ventana de 24h a 72h).
+     * **Módulo 4 (`ORPHAN_LEDGER` / `ORPHAN_PROVIDER`):** Serie temporal y proporción de eventos huérfanos por pasarela.
   3. Incorpora además una tabla paginada de anomalías y un botón de descarga de evidencias en CSV para auditoría interna.
 * **Evidencia Visual (Exportación CLI + Los 4 Módulos Gráficos del Dashboard RCA):**
   ![Evidencia Paso 10A — Exportación HTML de Marimo](assets/walkthrough/step-10a-marimo-html-export-cli.png)
@@ -291,10 +309,10 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
   ![Evidencia Paso 10B — Los 4 Módulos Analíticos en rca_dashboard.html](assets/walkthrough/step-10b-rca-charts-showcase.png)
   > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** En este mosaico vemos los **4 diagnósticos de causa raíz** juntos:
-  > - **Arriba a la izquierda (Módulo 1 — FX Slippage):** Cuántos dólares se desviaron por diferencias de tipo de cambio en cada moneda (`ARS`, `EUR`, `GBP`, `USD`) comparando PayPal vs Wise.
-  > - **Arriba a la derecha (Módulo 2 — Fee Drift):** La línea roja punteada marca el tope de comisión del **5.0%** firmado por contrato; todas las barras naranjas a la derecha de esa línea son cobros abusivos de comisión (entre 6.5% y 8%) que debemos reclamar.
-  > - **Abajo a la izquierda (Módulo 3 — Settlement Lag):** Muestra cómo los pagos normales (azul) se liquidan rápido (<1 hora), mientras que los demorados (violeta, a la derecha de la línea de 24h) se extienden hasta 72 horas por retenciones de fin de semana.
-  > - **Abajo a la derecha (Módulo 4 — Orphan Records):** Cuantifica las transacciones perdidas entre sistemas (`21` y `20` en nuestro libro sin reflejo bancario, y `19` y `11` cobradas en pasarela sin asiento contable).
+  > * **Arriba a la izquierda (Módulo 1 — FX Slippage):** Cuántos dólares se desviaron por diferencias de tipo de cambio en cada moneda (`ARS`, `EUR`, `GBP`, `USD`) comparando PayPal vs Wise.
+  > * **Arriba a la derecha (Módulo 2 — Fee Drift):** La línea roja punteada marca el tope de comisión del **5.0%** firmado por contrato; todas las barras naranjas a la derecha de esa línea son cobros abusivos de comisión (entre 6.5% y 8%) que debemos reclamar.
+  > * **Abajo a la izquierda (Módulo 3 — Settlement Lag):** Muestra cómo los pagos normales (azul) se liquidan rápido (<1 hora), mientras que los demorados (violeta, a la derecha de la línea de 24h) se extienden hasta 72 horas por retenciones de fin de semana.
+  > * **Abajo a la derecha (Módulo 4 — Orphan Records):** Cuantifica las transacciones perdidas entre sistemas (`21` y `20` en nuestro libro sin reflejo bancario, y `19` y `11` cobradas en pasarela sin asiento contable).
 
 ---
 
@@ -302,6 +320,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Objetivo Técnico:** Verificar que cada una de las 6 reglas de clasificación de anomalías financieras cumple exactamente con el lenguaje ubicuo acordado entre Ingeniería, Finanzas y Auditoría mediante **Behavior-Driven Development (`pytest-bdd`)**.
 * **Comandos:**
+
   ```bash
   # 1. Inspeccionar la especificación Gherkin en español
   head -n 28 projects/proj-01-reconciliation/tests/features/anomaly_detection_rules.feature
@@ -309,6 +328,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
   # 2. Ejecutar exclusivamente la capa de pruebas BDD
   uv run pytest -m bdd -v
   ```
+
 * **Bajo el capó:**
   1. El archivo `tests/features/anomaly_detection_rules.feature` documenta en sintaxis Gherkin (`Feature`, `Scenario Outline`, `Given`, `When`, `Then`) los 6 casos canónicos: `EXACT_MATCH` (crédito y débito), `FX_SLIPPAGE`, `FEE_DRIFT`, `SETTLEMENT_LAG` y `ORPHAN_LEDGER`.
   2. `tests/test_bdd_anomalies.py` inyecta cada escenario aislado en un entorno temporal de DuckDB ejecutando la consulta real `sql/reconcile_movements.sql`, garantizando que la documentación de negocio nunca se desfase del código productivo.
@@ -325,14 +345,16 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Objetivo Técnico:** Validar la pirámide completa de pruebas automatizadas del repositorio (Unit + Integration + BDD) y revisar el panel ejecutivo renderizado por el plugin personalizado de `Rich` en `conftest.py`.
 * **Comando:**
+
   ```bash
   uv run pytest -v
   ```
+
 * **Bajo el capó:** Pytest descubre y ejecuta los **18 casos de prueba** estructurados en 3 niveles:
-  - **Capa Unitaria (`unit` — 8 tests):** `test_reconciliation_generator.py` (3 tests), `test_finops_guardrails.py` (3 tests unitarios de SLA Gates), `test_shared_smoke.py` (1 test) y `test_reconciliation_smoke.py` (1 test).
-  - **Capa de Integración (`integration` — 4 tests):** `test_sql_reconciliation.py` (2 tests), `test_excel_audit.py` (1 test de fórmulas vivas y estilos contables) y `test_finops_guardrails.py` (1 test de exportación de payloads webhook).
-  - **Capa de Aceptación BDD (`bdd` — 6 tests):** `test_bdd_anomalies.py` validando las 6 variaciones del `Scenario Outline` en Gherkin.
-  - Al finalizar la sesión, el hook `pytest_terminal_summary` en `projects/proj-01-reconciliation/tests/conftest.py` imprime una tabla de salud ejecutiva con tiempos de ejecución y estado por nivel de la pirámide.
+  * **Capa Unitaria (`unit` — 8 tests):** `test_reconciliation_generator.py` (3 tests), `test_finops_guardrails.py` (3 tests unitarios de SLA Gates), `test_shared_smoke.py` (1 test) y `test_reconciliation_smoke.py` (1 test).
+  * **Capa de Integración (`integration` — 4 tests):** `test_sql_reconciliation.py` (2 tests), `test_excel_audit.py` (1 test de fórmulas vivas y estilos contables) y `test_finops_guardrails.py` (1 test de exportación de payloads webhook).
+  * **Capa de Aceptación BDD (`bdd` — 6 tests):** `test_bdd_anomalies.py` validando las 6 variaciones del `Scenario Outline` en Gherkin.
+  * Al finalizar la sesión, el hook `pytest_terminal_summary` en `projects/proj-01-reconciliation/tests/conftest.py` imprime una tabla de salud ejecutiva con tiempos de ejecución y estado por nivel de la pirámide.
 * **Evidencia Visual:**
   ![Evidencia Paso 12 — Pirámide Completa de 18 Tests con Resumen Rich](assets/walkthrough/step-12-full-test-pyramid-rich.png)
   > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Este es el certificado de calidad integral del software: las **18 pruebas automatizadas** divididas en sus 3 capas (8 Unitarias, 4 de Integración con DuckDB/Excel/FinOps y 6 de Reglas de Negocio BDD) pasan con **0 fallos en 1.07 segundos**, otorgando la calificación final **`EXCELLENT`** en el tablero de salud.
@@ -343,19 +365,21 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Objetivo Técnico:** Auditar la presencia e integridad de todos los artefactos finales del proyecto: tanto los entregables interactivos de ingeniería/finanzas (`Fintech_Reconciliation_Audit_Model.xlsx` y `rca_dashboard.html`) como los activos de divulgación del *Content Engine Pipeline*.
 * **Comando:**
+
   ```bash
   ls -R projects/proj-01-reconciliation/deliverables/
   ```
+
 * **Bajo el capó:** Verifica la estructura completa del directorio `deliverables/`:
-  - `deliverables/article.md`: Artículo técnico pilar de ~9 minutos para blog de ingeniería o CMS.
-  - `deliverables/showcase/`:
-    - `Fintech_Reconciliation_Audit_Model.xlsx`: Libro interactivo de auditoría financiera en Excel.
-    - `portfolio-showcase.md`: Ficha técnica de presentación para el CMS con matriz de KPIs y arquitectura Mermaid.
-    - `rca_dashboard.html`: Aplicación web estática autocontenida exportada desde Marimo con los 4 módulos interactivos de causa raíz en Altair.
-  - `deliverables/social-drafts/`:
-    - `01-linkedin/`: Publicación técnica (`post.md`) y carpeta `visual/` (`image.gif`, `image.jpg`, `prompt.md`).
-    - `02-x-carousel/`: Hilo de 6 tweets (`thread-and-slides.md`) y carpeta `visual/` (`image.gif`, `image.jpg`, `prompt.md`).
-    - `03-short-video/`: Guion de video vertical de 50s (`script.md`) y carpeta `visual/` (`prompt.md`).
+  * `deliverables/article.md`: Artículo técnico pilar de ~9 minutos para blog de ingeniería o CMS.
+  * `deliverables/showcase/`:
+    * `Fintech_Reconciliation_Audit_Model.xlsx`: Libro interactivo de auditoría financiera en Excel.
+    * `portfolio-showcase.md`: Ficha técnica de presentación para el CMS con matriz de KPIs y arquitectura Mermaid.
+    * `rca_dashboard.html`: Aplicación web estática autocontenida exportada desde Marimo con los 4 módulos interactivos de causa raíz en Altair.
+  * `deliverables/social-drafts/`:
+    * `01-linkedin/`: Publicación técnica (`post.md`) y carpeta `visual/` (`image.gif`, `image.jpg`, `prompt.md`).
+    * `02-x-carousel/`: Hilo de 6 tweets (`thread-and-slides.md`) y carpeta `visual/` (`image.gif`, `image.jpg`, `prompt.md`).
+    * `03-short-video/`: Guion de video vertical de 50s (`script.md`) y carpeta `visual/` (`prompt.md`).
 * **Evidencia Visual:**
   ![Evidencia Paso 13 — Árbol Completo de Entregables en deliverables/](assets/walkthrough/step-13-deliverables-tree.png)
   > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Aquí comprobamos que el proyecto no termina solo en código: la carpeta `deliverables/` reúne todos los productos listos para mostrar al mundo o entregar a dirección (el modelo de Excel descargable, la aplicación web interactiva `rca_dashboard.html`, el artículo técnico de arquitectura y las piezas gráficas para LinkedIn y X).
@@ -366,23 +390,25 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Objetivo Técnico:** Ejecutar el caso de uso `EvaluateFinOpsGuardrailsCommand` (`bin/monitor`) sobre el dataset conciliado para evaluar los **4 SLA Gates** (`config/finops_thresholds.json`), renderizar el tablero de incidente en terminal con `RichConsoleAdapter` y generar el payload multi-canal con `MultiChannelWebhookAdapter` para **Slack Block Kit**, **Microsoft Teams Adaptive Cards** y **WhatsApp Cloud API**.
 * **Comandos:**
+
   ```bash
-  # 1. Ejecutar el motor de monitoreo FinOps (Alias legacy [BACKWARD-COMPATIBILITY-ALIAS]: make stack/guardrails)
+  # 1. Evaluar los SLA guardrails FinOps con el target canónico agnóstico:
   make stack/monitor STRICT=false
   # (O vía entrypoint CLI en bin/: uv run python projects/proj-01-reconciliation/bin/monitor)
 
   # 2. Inspeccionar el payload JSON exportado para webhooks de Slack, Teams y WhatsApp
   head -n 38 projects/proj-01-reconciliation/data/processed/latest_alert_payload.json
   ```
+
 * **Bajo el capó:**
-  1. Valida con **Pydantic** (`FinOpsThresholds`) el contrato declarativo en `projects/proj-01-reconciliation/config/finops_thresholds.json`.
-  2. Ejecuta consultas vectorizadas en **DuckDB** sobre `reconciled_movements.parquet` para evaluar 4 reglas críticas:
-     - `SLA-01-STP-RATE`: Tasa de conciliación automática (umbral `WARNING < 80.0%`, `CRITICAL < 50.0%`).
-     - `SLA-02-NET-VARIANCE`: Exposición neta acumulada en dólares (`WARNING > $10,000 USD`, `CRITICAL > $50,000 USD`).
-     - `SLA-03-ORPHAN-SURGE`: Conteo total de `ORPHAN_LEDGER` y ráfaga horaria con `DATE_TRUNC('hour', ledger_timestamp)` para detectar caídas de webhooks.
-     - `SLA-04-FEE-DRIFT`: Proporción de transacciones que violan el tier contractual del 5.0% de comisión.
-  3. Imprime un panel de salud financiera y tabla de impacto con `Rich Console`, y persiste en `data/processed/latest_alert_payload.json` los bloques interactivos para **Slack** y **Microsoft Teams** con botones de acción directa (**"📊 Ver en Excel Audit Model"** y **"🎫 Abrir Ticket DLQ"**).
-  4. En CI/CD (`.github/workflows/ci.yml`), actúa como *Quality Gate* devolviendo `exit code 1` ante incidentes de severidad `CRITICAL` (o también `WARNING` si se invoca con `--fail-on-warning`).
+  1. Valida mediante `FinOpsThresholds.from_json_file()` el contrato declarativo en `projects/proj-01-reconciliation/config/finops_thresholds.json`.
+  2. Ejecuta consultas vectorizadas en **DuckDB** (`DuckDBAdapter.evaluate_guardrails()`) sobre `reconciled_movements.parquet` para evaluar 4 reglas críticas:
+     * `SLA-01-STP-RATE`: Tasa de conciliación automática (umbral `WARNING < 80.0%`, `CRITICAL < 50.0%`).
+     * `SLA-02-NET-VARIANCE`: Exposición neta acumulada en dólares (`WARNING > $10,000 USD`, `CRITICAL > $50,000 USD`).
+     * `SLA-03-ORPHAN-SURGE`: Conteo total de `ORPHAN_LEDGER` y ráfaga horaria con `DATE_TRUNC('hour', ledger_timestamp)` para detectar caídas de webhooks.
+     * `SLA-04-FEE-DRIFT`: Proporción de transacciones que violan el tier contractual del 5.0% de comisión.
+  3. Imprime un panel de salud financiera y tabla de impacto con `RichConsoleAdapter`, y persiste en `data/processed/latest_alert_payload.json` los bloques interactivos de `MultiChannelWebhookAdapter` para **Slack**, **Microsoft Teams** y **WhatsApp Cloud API** con botones de acción directa (**"📊 Ver en Excel Audit Model"** y **"🎫 Abrir Ticket DLQ"**).
+  4. En CI/CD (`.github/workflows/ci.yml`), actúa como *Quality Gate* devolviendo `exit code 1` ante incidentes de severidad `CRITICAL` (o `exit code 2` ante `WARNING` si se invoca con `--fail-on-warning`).
   > 📘 Consulta la [Guía de Monitoreo FinOps, Guardrails y Respuesta a Incidentes](005-finops-incident-response-and-guardrails.md) para el runbook completo de escalamiento.
 * **Evidencia Visual (Tablero Rich de SLA Gates + Payload JSON Slack/Teams):**
   ![Evidencia Paso 14A — Ejecución de FinOps Guardrails en Terminal](assets/walkthrough/step-14a-finops-guardrails-rich.png)
@@ -395,13 +421,10 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 ## 🧹 Anexo Operativo: Limpieza y Reinicio del Ciclo (`Clean Slate`)
 
-Aunque todos los scripts generadores del proyecto son **idempotentes y sobrescriben automáticamente** los archivos de ciclos anteriores (`export_reconciliation_datasets(clean_previous=True)`, `run_reconciliation()`, `build_audit_workbook()`, `marimo export html -f` y `run_finops_guardrails()`), puedes ejecutar el siguiente comando en cualquier momento para purgar todos los artefactos derivados antes de iniciar una demostración desde cero:
+Aunque todos los casos de uso y adaptadores del proyecto son **idempotentes y sobrescriben automáticamente** los archivos de ciclos anteriores (`GenerateSyntheticDataCommand(clean_previous=True)`, `RunReconciliationCommand(clean_previous=True)`, `ExportExcelAuditCommand()`, `marimo export html -f` y `EvaluateFinOpsGuardrailsCommand()`), puedes ejecutar `make stack/clean` en cualquier momento para purgar todos los artefactos derivados antes de iniciar una demostración desde cero:
 
 ```bash
-rm -f projects/proj-01-reconciliation/data/raw/*.{csv,parquet} \
-      projects/proj-01-reconciliation/data/processed/*.{parquet,json} \
-      projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx \
-      projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
+make stack/clean
 ```
 
 ---
@@ -409,11 +432,12 @@ rm -f projects/proj-01-reconciliation/data/raw/*.{csv,parquet} \
 ## 🎯 Conclusión del Recorrido
 
 Al completar los **14 pasos**, has validado la cadena de valor completa de un **Data Product de Grado de Ingeniería**:
+
 1. **Generación determinista e idempotente** con tipado estricto en *Minor Currency Units* (`BIGINT`).
 2. **Ingesta y transformación analítica OLAP** en memoria con DuckDB (CTEs, `FULL OUTER JOIN` y Window Functions).
 3. **Exposición dual para negocio y analítica:** Modelo financiero interactivo en Excel (`Fintech_Reconciliation_Audit_Model.xlsx`) y Dashboard Reactivo de Análisis de Causa Raíz en Marimo + Altair (`rca_dashboard.html`).
 4. **Calidad de software verificable:** Pirámide de 18 pruebas automatizadas combinando tests unitarios, pruebas de integración y especificaciones ejecutables BDD en Gherkin con 100% de precisión frente al Ground Truth.
-5. **Observabilidad FinOps y Alertas Proactivas:** Guardrails automatizados de umbrales SLA con despacho de payloads para Slack/Teams y compuerta en CI/CD.
+5. **Observabilidad FinOps y Alertas Proactivas:** Guardrails automatizados de umbrales SLA con despacho de payloads para Slack/Teams/WhatsApp y compuerta en CI/CD.
 6. **Empaquetado de contenido técnico** listo para exhibición en portafolio web y redes profesionales.
 
 ---
@@ -424,4 +448,4 @@ Al completar los **14 pasos**, has validado la cadena de valor completa de un **
 * **Paso 3:** [003 - Preguntas de Negocio e Insights para el CFO](003-cfo-business-questions-and-insights.md): Interpretación estratégica para el CFO, análisis de causa raíz de fugas de capital y playbook con SLAs.
 * **Paso 4:** [004 - Guía de Uso y Anatomía Bloque a Bloque del Dashboard RCA Interactivo](004-rca-dashboard-usage-guide.md): Especificación técnica, capturas de los 8 bloques en `http://localhost:2718/` y lectura operativa de negocio.
 * **Paso 5:** [005 - Guía de Monitoreo FinOps, Guardrails y Respuesta a Incidentes](005-finops-incident-response-and-guardrails.md): Matriz de los 4 SLA Gates, payloads de alerta y protocolo de escalamiento operativo.
-* **Paso 6:** [006 - Guía de Arquitectura Clean/Hexagonal, CLI (`Typer` + `bin/`) y `Makefile` Agnóstico (`make stack/...`)](006-hexagonal-architecture-cli-and-dx-guide.md): Especificación de las 4 capas hexagonales, componentes candidatos a `shared/` y contrato DX agnóstico vs aliases de retrocompatibilidad.
+* **Paso 6:** [006 - Guía de Arquitectura Clean/Hexagonal, CLI (`Typer` + `bin/`) y `Makefile` Agnóstico (`make stack/...`)](006-hexagonal-architecture-cli-and-dx-guide.md): Especificación de las 4 capas hexagonales, componentes candidatos a `shared/` y contrato DX agnóstico.

@@ -110,22 +110,20 @@ docker compose up -d
 El repositorio incluye un `Makefile` raíz con un mapa mental agnóstico de la tecnología (`make stack/{stage}`) que delega la implementación en cada proyecto (`PROJECT=proj-01-reconciliation` por defecto):
 
 ```bash
-# Ejecutar el Golden Path completo de punta a punta (clean -> ingest -> transform -> export -> monitor -> check)
-make stack/golden-path
+# Ejecutar el ciclo de vida completo de punta a punta (clean -> ingest -> transform -> export -> monitor -> check)
+make stack/all
 
-# O ejecutar cada etapa canónica de manera individual:
-make stack/setup              # Sincroniza uv sync y activa .githooks
-make stack/clean              # Limpia artefactos previos (sub-targets: /raw, /processed, /deliverables)
-make stack/ingest             # Genera los datos sintéticos (1,500 transacciones, SEED=42)
-make stack/transform          # Ejecuta el motor analítico DuckDB + validación Ground Truth (sub: /summary)
-make stack/export             # Exporta el modelo Excel (.xlsx) y el reporte RCA (.html) (sub: /excel, /html)
-make stack/serve              # Levanta el servidor interactivo Marimo RCA en http://localhost:2718
-make stack/monitor            # Ejecuta FinOps SLA Guardrails + payloads Slack/Teams/WhatsApp
-make stack/check              # Ejecuta Ruff Linter, Ruff Formatter y la pirámide de 18 pruebas Pytest
+# O ejecutar cada etapa canónica de manera individual (usa 'make stack/<stage>/help' para ver detalles):
+make stack/setup              # [sync]       Sincroniza uv sync y activa .githooks
+make stack/clean              # [clean]      Limpia artefactos previos (sub-targets: /raw, /processed, /deliverables)
+make stack/ingest             # [generate]   Genera los datos sintéticos (1,500 transacciones, SEED=42)
+make stack/transform          # [reconcile]  Ejecuta el motor analítico DuckDB + validación Ground Truth (sub: /summary)
+make stack/export             # [excel|html] Exporta el modelo Excel (.xlsx) y el reporte RCA (.html) (sub: /excel, /html)
+make stack/serve              # [rca]        Levanta el servidor interactivo Marimo RCA en http://localhost:2718
+make stack/monitor            # [guardrails] Ejecuta FinOps SLA Guardrails + payloads Slack/Teams/WhatsApp
+make stack/check              # [test|lint]  Ejecuta Ruff Linter, Ruff Formatter y la pirámide de 18 pruebas Pytest
 ```
 
-> ⚠️ **Nota sobre Aliases de Retrocompatibilidad (`BACKWARD-COMPATIBILITY-ALIAS`):** Los comandos `make stack/sync`, `make stack/generate`, `make stack/reconcile`, `make stack/excel`, `make stack/rca`, `make stack/guardrails` y `make stack/test` se mantienen activos pero están explícitamente etiquetados como **aliases de retrocompatibilidad candidatos a futura remoción** en favor de los verbos canónicos agnósticos anteriores.
->
 > 📖 Para una guía interactiva paso a paso de 14 etapas con explicaciones bajo el capó y 22 capturas reales de evidencia, consulta el [**Walkthrough / Golden Path del Proyecto 01**](projects/proj-01-reconciliation/docs/001-walkthrough.md) y la [**Guía de Arquitectura Clean/Hexagonal, CLI y Makefile**](projects/proj-01-reconciliation/docs/006-hexagonal-architecture-cli-and-dx-guide.md).
 
 ---

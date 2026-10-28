@@ -143,10 +143,12 @@ Esta hoja presenta la reconciliación línea por línea entre el sistema interno
 
 ## 5. Automatización y Regeneración del Modelo
 
-El libro interactivo se genera de forma 100% determinística y automatizada desde la terminal mediante el script:
+El libro interactivo se genera de forma 100% determinística y automatizada mediante el adaptador `OpenPyXLAuditExporterAdapter` (`ExportExcelAuditCommand`) desde la terminal:
 
 ```bash
-uv run python projects/proj-01-reconciliation/src/generate_excel_audit.py
+make stack/export/excel
+# O invocando directamente el entrypoint CLI:
+uv run python projects/proj-01-reconciliation/bin/export --format excel --sample-size 100
 ```
 
 ### Pruebas Automatizadas del Libro Excel:

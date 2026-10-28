@@ -22,7 +22,7 @@ reconciliation/docs/
 ### 1. [001 - Guía de Ejecución de Punta a Punta (Walkthrough / Golden Path en 14 Pasos)](001-walkthrough.md)
 
 * **Audiencia:** Ingenieros de datos, analistas de software y evaluadores técnicos.
-* **Propósito:** Proporcionar un camino dorado de **14 pasos secuenciales, idempotentes y reproducibles** para clonar el repositorio, instalar dependencias con `uv`, limpiar artefactos de ciclos previos, generar datasets sintéticos deterministas con Minor Currency Units, ejecutar el motor analítico DuckDB, realizar consultas ad-hoc desde terminal, auditar el libro interactivo de Excel, explorar y exportar el **Dashboard RCA en Marimo (`rca_dashboard.html`)**, validar la pirámide completa de 18 pruebas (`unit`, `integration`, `bdd`) con `pytest` y `Rich`, y ejecutar el **Motor de Monitoreo FinOps y Despacho de Alertas (`finops_guardrails.py`)**.
+* **Propósito:** Proporcionar un camino dorado de **14 pasos secuenciales, idempotentes y reproducibles** para clonar el repositorio, instalar dependencias con `uv` (`make stack/setup`), limpiar artefactos de ciclos previos (`make stack/clean`), generar datasets sintéticos deterministas con Minor Currency Units (`make stack/ingest`), ejecutar el motor analítico DuckDB (`make stack/transform`), realizar consultas ad-hoc desde terminal, auditar el libro interactivo de Excel (`make stack/export`), explorar y exportar el **Dashboard RCA en Marimo (`make stack/serve`)**, validar la pirámide completa de 18 pruebas (`unit`, `integration`, `bdd`) con `pytest` y `Rich` (`make stack/check`), y ejecutar el **Motor de Monitoreo FinOps y Despacho de Alertas (`make stack/monitor`)**.
 * **Elementos Clave:** Comandos reproducibles, explicaciones de bajo nivel ("Bajo el capó"), anexo de limpieza (`Clean Slate`) y **22 capturas de pantalla reales** embebidas desde `docs/assets/walkthrough/`.
 
 ### 2. [002 - Guía del Modelo de Auditoría Financiera en Excel](002-excel-audit-guide.md)
@@ -55,7 +55,7 @@ reconciliation/docs/
 ### 6. [006 - Guía de Arquitectura Clean/Hexagonal, CLI (`Typer` + `bin/`) y `Makefile` Agnóstico (`make stack/...`)](006-hexagonal-architecture-cli-and-dx-guide.md)
 
 * **Audiencia:** Arquitectos de Software, Staff Engineers, Desarrolladores y Evaluadores Técnicos.
-* **Propósito:** Especificar las 4 capas de la arquitectura hexagonal (`domain`, `application`, `infrastructure`, `interfaces/cli`) dentro de `src/reconciliation/`, los componentes marcados con `# INFO: [SHARED-CANDIDATE]` para futura extracción a `shared/`, los ejecutables de `bin/` y el contrato DX `make stack/{stage}` discriminando explícitamente los **aliases de retrocompatibilidad (`BACKWARD-COMPATIBILITY-ALIAS`)**.
+* **Propósito:** Especificar las 4 capas de la arquitectura hexagonal (`domain`, `application`, `infrastructure`, `interfaces/cli`) dentro de `src/reconciliation/`, los componentes marcados con `# INFO: [SHARED-CANDIDATE]` para futura extracción a `shared/`, los ejecutables de `bin/` y el contrato DX canónico `make stack/{stage}` (incluyendo `make stack/all` y `make stack/<stage>/help`).
 
 ---
 

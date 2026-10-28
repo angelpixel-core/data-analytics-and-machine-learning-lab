@@ -54,7 +54,7 @@ A diferencia de Jupyter (donde ejecutar celdas en desorden produce estado oculto
 - **Celdas del DAG:** Celdas 1 a 3 (`_()`, `_(Path, duckdb, mo)`, `_(header)`).
 - **Lógica de Ingeniería:**
   - Importa las librerías núcleo (`altair`, `duckdb`, `marimo`, `polars`).
-  - Verifica si existe `data/processed/reconciled_movements.parquet`; si no existe (por ejemplo, tras una limpieza de ciclo previo), invoca automáticamente `run_reconciliation()` para construirlo desde los datos crudos.
+  - Verifica si existe `data/processed/reconciled_movements.parquet`; si no existe (por ejemplo, tras una limpieza de ciclo previo), invoca automáticamente `build_container().run_reconciliation_handler.handle(RunReconciliationCommand(...))` para construirlo desde los datos crudos.
   - Inicializa una conexión analítica `duckdb.connect(database=":memory:")` y construye el banner institucional Markdown.
 
 #### 2. Captura Visual del Bloque (`http://localhost:2718/`)

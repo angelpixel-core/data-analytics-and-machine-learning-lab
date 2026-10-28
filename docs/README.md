@@ -49,7 +49,7 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
     *   Integración de controles en CI/CD.
 *   [**`008 - Refactorización Clean/Hexagonal Architecture, CLI Unificada (Typer + bin/) y Makefile Agnóstico`**](roadmap/008-clean-hexagonal-architecture-cli-and-dx-makefile.md):
     *   Separación en 4 anillos concéntricos (`domain`, `application`, `infrastructure`, `interfaces/cli`) dentro de `src/reconciliation/`.
-    *   Inyección de dependencias, ejecutables en `bin/` y contrato DX agnóstico `make stack/{stage}` con discriminación explícita de aliases de retrocompatibilidad (`BACKWARD-COMPATIBILITY-ALIAS`).
+    *   Inyección de dependencias, ejecutables en `bin/` y contrato DX agnóstico puro `make stack/{stage}` (`stack/all` y `stack/<stage>/help`).
 
 ---
 
@@ -58,7 +58,7 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
 Recorridos secuenciales paso a paso para ejecutar, probar y auditar los data products del laboratorio:
 
 *   [**`Proyecto 01: Conciliación Financiera (Golden Path en 14 Pasos)`**](../projects/proj-01-reconciliation/docs/001-walkthrough.md):
-    *   Guía de inicio a fin desde `uv sync`, generación sintética con Minor Units, ejecución del motor DuckDB, consultas ad-hoc CLI, inspección del modelo Excel, Dashboard RCA interactivo en Marimo (`rca_dashboard.html`), pirámide de 18 tests con `pytest-bdd` + `Rich` y motor de monitoreo FinOps (`finops_guardrails.py`).
+    *   Guía de inicio a fin desde `make stack/setup`, generación sintética con Minor Units (`make stack/ingest`), ejecución del motor DuckDB (`make stack/transform`), consultas ad-hoc CLI, inspección del modelo Excel (`make stack/export`), Dashboard RCA interactivo en Marimo (`make stack/serve`), pirámide de 18 tests (`make stack/check`) y motor de monitoreo FinOps (`make stack/monitor`).
 *   [**`Proyecto 01: Guía del Modelo de Auditoría Financiera en Excel`**](../projects/proj-01-reconciliation/docs/002-excel-audit-guide.md):
     *   Manual de interfaz, convención contable internacional (GAAP/IFRS), fórmulas dinámicas y matriz de resolución de anomalías.
 *   [**`Proyecto 01: Preguntas de Negocio e Insights para el CFO`**](../projects/proj-01-reconciliation/docs/003-cfo-business-questions-and-insights.md):
@@ -68,7 +68,7 @@ Recorridos secuenciales paso a paso para ejecutar, probar y auditar los data pro
 *   [**`Proyecto 01: Guía de Monitoreo FinOps, Guardrails y Respuesta a Incidentes`**](../projects/proj-01-reconciliation/docs/005-finops-incident-response-and-guardrails.md):
     *   Matriz de los 4 SLA Gates, payloads para Slack Block Kit / Teams Adaptive Cards / WhatsApp y protocolo de escalamiento operativo.
 *   [**`Proyecto 01: Guía de Arquitectura Clean/Hexagonal, CLI (Typer + bin/) y Makefile Agnóstico`**](../projects/proj-01-reconciliation/docs/006-hexagonal-architecture-cli-and-dx-guide.md):
-    *   Especificación de las 4 capas hexagonales (`domain`, `application`, `infrastructure`, `interfaces`), componentes candidatos a `shared/` y contrato `make stack/{stage}` vs aliases de retrocompatibilidad.
+    *   Especificación de las 4 capas hexagonales (`domain`, `application`, `infrastructure`, `interfaces`), componentes candidatos a `shared/` y contrato canónico `make stack/{stage}`.
 *   [**`Proyecto 01: Centro de Documentación`**](../projects/proj-01-reconciliation/docs/README.md):
     *   Índice estructurado y orden de lectura recomendado para el Proyecto 01.
 

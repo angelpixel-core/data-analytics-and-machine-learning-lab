@@ -15,7 +15,7 @@ La regla de dependencia se aplica de forma estricta de afuera hacia adentro: **`
 ```mermaid
 flowchart TB
     subgraph DX["🛠️ Developer Experience (Makefile & bin/)"]
-        MK_ROOT["Root Makefile<br/>make stack/{setup,clean,ingest,transform,export,serve,monitor,check}"]
+        MK_ROOT["Root Makefile<br/>make stack/{setup,clean,ingest,transform,export,serve,monitor,check,all}"]
         MK_PROJ["projects/proj-01-reconciliation/Makefile"]
         BIN["projects/proj-01-reconciliation/bin/*<br/>reconcile-cli | ingest | transform | export | serve | monitor"]
         MK_ROOT -->|Delega por PROJECT| MK_PROJ
@@ -64,11 +64,11 @@ flowchart TB
 ```
 
 ### 2.1. Anillo 1 — `domain/` (`src/reconciliation/domain/`)
-No importa ninguna librería externa (`duckdb`, `polars`, `openpyxl`, `pydantic` ni `rich`); utiliza exclusivamente la librería estándar de Python (`dataclasses`, `enum`, `datetime`, `typing`):
+No importa ninguna librería externa (`duckdb`, `polars`, `openpyxl`, `pydantic` ni `rich`); utiliza exclusivamente la librería estándar de Python (`dataclasses`, `enum`, `datetime`, `typing`, `json`):
 * **`value_objects.py`:**
   * `Money`: Value Object inmutable (`@dataclass(frozen=True)`) expresado en **Minor Currency Units** (`amount_cents: int`, `currency: Currency`) para erradicar errores de punto flotante IEEE 754.
   * `Currency`, `AuditStatus`, `ActionRequired`, `SeverityLevel`, `OverallHealthStatus`.
-* **`entities.py`:** Entidades y agregados del dominio (`LedgerEntry`, `PayPalStatementRow`, `WiseStatementRow`, `ReconciliationGroundTruth`, `ReconciliationMatch`, `AlertChannelsConfig`, `FinOpsThresholds`, `RuleEvaluation`, `GuardrailReport`).
+* **`entities.py`:** Entidades y agregados del dominio (`LedgerEntry`, `PayPalStatementRow`, `WiseStatementRow`, `ReconciliationGroundTruth`, `ReconciliationMatch`, `AlertChannelsConfig`, `FinOpsThresholds` con factory `from_json_file()`, `RuleEvaluation`, `GuardrailReport` con serializador nativo `to_dict()`).
 * **`events.py`:** Eventos de dominio inmutables (`ReconciliationCompletedEvent`, `SLABreachDetectedEvent`).
 * **`services.py`:** Servicios de dominio puros (`classify_audit_movement()` y `evaluate_sla_rules()`).
 
@@ -88,16 +88,16 @@ Orquesta los casos de uso mediante **Commands**, **Queries** y **Ports**:
   * `GetRCAAnalyticsQuery` / `GetRCAAnalyticsHandler`
 
 ### 2.3. Anillo 3 — `infrastructure/` (`src/reconciliation/infrastructure/`)
-Implementa los puertos de `application/ports/` con tecnologías concretas:
-* `persistence/duckdb_adapter.py` (`DuckDBAdapter`): Motor analítico OLAP en memoria.
+Implementa los puertos de `application/ports/` mediante clases adaptadoras puras (sin funciones procedimentales sueltas):
+* `persistence/duckdb_adapter.py` (`DuckDBAdapter`): Motor analítico OLAP en memoria (`reconcile()`, `evaluate_guardrails()`, `evaluate_guardrails_dataframe()`, `fetch_summary_by_status()`, `fetch_filtered_movements()`).
 * `persistence/parquet_storage_adapter.py` (`ParquetStorageAdapter`): Almacenamiento columnar idempotente.
 * `generators/synthetic_generator_adapter.py` (`SyntheticDataGeneratorAdapter`): Generador sintético determinista.
-* `exporters/openpyxl_excel_adapter.py` (`OpenPyXLAuditExporterAdapter`): Generador del libro `Fintech_Reconciliation_Audit_Model.xlsx`.
-* `notifications/webhook_notifier_adapter.py` (`MultiChannelWebhookAdapter`): Constructor y despachador de payloads para **Slack Block Kit**, **Microsoft Teams Adaptive Cards** y **WhatsApp Cloud API**.
-* `notifications/rich_console_adapter.py` (`RichConsoleAdapter`): Renderizador visual en terminal con `Rich`.
+* `exporters/openpyxl_excel_adapter.py` (`OpenPyXLAuditExporterAdapter`): Generador del libro `Fintech_Reconciliation_Audit_Model.xlsx` (`build_workbook()`, `export_workbook()`).
+* `notifications/webhook_notifier_adapter.py` (`MultiChannelWebhookAdapter`): Constructor y despachador de payloads (`build_payload()`, `notify()`) para **Slack Block Kit**, **Microsoft Teams Adaptive Cards** y **WhatsApp Cloud API**.
+* `notifications/rich_console_adapter.py` (`RichConsoleAdapter`): Renderizador visual en terminal con `Rich` (`render_report()`, `notify()`).
 
 ### 2.4. Anillo 4 — `interfaces/cli/` y `bin/`
-* `interfaces/cli/container.py` (`ReconciliationContainer`): Inyector de dependencias que conecta `infrastructure` con `application`.
+* `interfaces/cli/container.py` (`ReconciliationContainer`, `build_container()`): Inyector de dependencias que conecta `infrastructure` con `application`.
 * `interfaces/cli/app.py`: Aplicación `Typer` con subcomandos tipados (`ingest`, `reconcile`, `summary`, `export-excel`, `export-html`, `serve-rca`, `guardrails`).
 * `projects/proj-01-reconciliation/bin/`: Ejecutables POSIX (`reconcile-cli`, `ingest`, `transform`, `export`, `serve`, `monitor`) que delegan en la CLI.
 
@@ -119,34 +119,16 @@ Cada módulo de `domain/` e `infrastructure/` que posee semántica transversal p
 
 ## 4. Contrato DX Agnóstico con `Makefile` (`make stack/{stage}`)
 
-### 4.1. Comandos Canónicos Agnósticos (Recomendados)
+Estos targets representan el **mapa mental canónico y único del ciclo de vida de datos** en todo el laboratorio (`PROJECT ?= proj-01-reconciliation`). Cada etapa incluye además su propio sub-target de ayuda (`make stack/<stage>/help`) donde se detalla la semántica de dominio asociada (`sync`, `generate`, `reconcile`, `excel`, `rca`, `guardrails`, `test`, `golden-path`):
 
-Estos targets representan el **mapa mental estándar del ciclo de vida de datos** en todo el laboratorio (`PROJECT ?= proj-01-reconciliation`):
-
-| Comando Canónico | Sub-Targets Disponibles | Parámetros Configurables | Acción Encapsulada en `proj-01` |
-| :--- | :--- | :--- | :--- |
-| `make stack/setup` | — | — | Sincroniza entorno `uv sync --all-groups` y activa `.githooks`. |
-| `make stack/clean` | `stack/clean/raw`<br/>`stack/clean/processed`<br/>`stack/clean/deliverables` | `PROJECT` | Elimina de forma idempotente los artefactos generados en corridas previas. |
-| `make stack/ingest` | — | `SEED=42` `TXS=1500` | Ejecuta `bin/ingest` (`GenerateSyntheticDataCommand`). |
-| `make stack/transform` | `stack/transform/summary` | `VALIDATE=true` | Ejecuta `bin/transform` (`RunReconciliationCommand` + validación 100% vs Ground Truth). |
-| `make stack/export` | `stack/export/excel`<br/>`stack/export/html` | `FORMAT=all\|excel\|html`<br/>`SAMPLE_SIZE=100` | Ejecuta `bin/export` para generar `.xlsx` y/o `rca_dashboard.html`. |
-| `make stack/serve` | — | `PORT=2718` | Ejecuta `bin/serve` (levanta el servidor Marimo en `http://localhost:2718`). |
-| `make stack/monitor` | — | `STRICT=false` `CONFIG=...` | Ejecuta `bin/monitor` (`EvaluateFinOpsGuardrailsCommand` + webhooks). |
-| `make stack/check` | `stack/check/lint`<br/>`stack/check/format`<br/>`stack/check/unit`<br/>`stack/check/integration`<br/>`stack/check/bdd`<br/>`stack/check/test` | `SCOPE=all\|lint\|format\|test\|unit\|integration\|bdd` | Ejecuta el quality gate (`ruff check`, `ruff format --check` y `pytest`). |
-| `make stack/golden-path` | — | Todos los anteriores | Ejecuta la secuencia completa de 14 pasos (`clean → ingest → transform → export → monitor → check`). |
-
-### 4.2. Aliases de Retrocompatibilidad (`BACKWARD-COMPATIBILITY-ALIAS`)
-
-> [!WARNING]
-> **Aliases Marcados para Futura Depreciación / Remoción:** Los siguientes targets existen exclusivamente como **aliases de retrocompatibilidad (`BACKWARD-COMPATIBILITY-ALIAS [DEPRECATION-CANDIDATE]`)** hacia los targets canónicos agnósticos. Están claramente discriminados tanto en el `Makefile` como en la salida de terminal para facilitar su eventual eliminación cuando se decida retirarlos.
-
-| Alias de Retrocompatibilidad (`DEPRECATED-CANDIDATE`) | Redirige a (Target Canónico Agnóstico) | Estado |
-| :--- | :--- | :--- |
-| `make stack/sync` | `make stack/setup` | `BACKWARD-COMPATIBILITY-ALIAS` |
-| `make stack/generate` | `make stack/ingest` | `BACKWARD-COMPATIBILITY-ALIAS` |
-| `make stack/reconcile` | `make stack/transform` | `BACKWARD-COMPATIBILITY-ALIAS` |
-| `make stack/excel` | `make stack/export/excel` | `BACKWARD-COMPATIBILITY-ALIAS` |
-| `make stack/rca` | `make stack/serve` | `BACKWARD-COMPATIBILITY-ALIAS` |
-| `make stack/guardrails` | `make stack/monitor` | `BACKWARD-COMPATIBILITY-ALIAS` |
-| `make stack/test` | `make stack/check/test` | `BACKWARD-COMPATIBILITY-ALIAS` |
-
+| Comando Canónico | Palabra Clave en `help` | Sub-Targets Disponibles | Parámetros Configurables | Acción Encapsulada en `proj-01` |
+| :--- | :--- | :--- | :--- | :--- |
+| `make stack/setup` | `[sync]` | `stack/setup/help` | — | Sincroniza (`sync`) entorno `uv sync --all-groups` y activa `.githooks`. |
+| `make stack/clean` | `[clean]` | `stack/clean/raw`<br/>`stack/clean/processed`<br/>`stack/clean/deliverables`<br/>`stack/clean/help` | `PROJECT` | Limpia (`clean`) de forma idempotente los artefactos generados en corridas previas. |
+| `make stack/ingest` | `[generate]` | `stack/ingest/help` | `SEED=42` `TXS=1500` | Ejecuta `bin/ingest` (`GenerateSyntheticDataCommand`: genera `generate` datos sintéticos). |
+| `make stack/transform` | `[reconcile]` | `stack/transform/summary`<br/>`stack/transform/help` | `VALIDATE=true` | Ejecuta `bin/transform` (`RunReconciliationCommand`: concilia `reconcile` en DuckDB + valida 100% vs Ground Truth). |
+| `make stack/export` | `[excel\|html]` | `stack/export/excel`<br/>`stack/export/html`<br/>`stack/export/help` | `FORMAT=all\|excel\|html`<br/>`SAMPLE_SIZE=100` | Ejecuta `bin/export` para exportar el modelo `excel` (`.xlsx`) y/o reporte `html` (`rca_dashboard.html`). |
+| `make stack/serve` | `[rca]` | `stack/serve/help` | `PORT=2718` | Ejecuta `bin/serve` (sirve el dashboard interactivo `rca` en Marimo sobre `http://localhost:2718`). |
+| `make stack/monitor` | `[guardrails]` | `stack/monitor/help` | `STRICT=false` `CONFIG=...` | Ejecuta `bin/monitor` (`EvaluateFinOpsGuardrailsCommand`: evalúa SLA `guardrails` + webhooks). |
+| `make stack/check` | `[test\|lint]` | `stack/check/lint`<br/>`stack/check/format`<br/>`stack/check/unit`<br/>`stack/check/integration`<br/>`stack/check/bdd`<br/>`stack/check/test`<br/>`stack/check/help` | `SCOPE=all\|lint\|format\|test\|unit\|integration\|bdd` | Ejecuta el quality gate (`ruff check`, `ruff format --check` y la pirámide `test` en `pytest`). |
+| `make stack/all` | `[golden-path]` | `stack/all/help` | Todos los anteriores | Ejecuta el pipeline completo de punta a punta (`golden-path`: `clean → ingest → transform → export → monitor → check`). |
