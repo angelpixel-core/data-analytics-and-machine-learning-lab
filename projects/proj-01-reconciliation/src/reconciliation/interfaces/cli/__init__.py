@@ -4,8 +4,6 @@ from reconciliation.interfaces.cli.app import app, main
 from reconciliation.interfaces.cli.container import (
     ReconciliationContainer,
     build_container,
-    run_finops_guardrails,
-    run_reconciliation,
 )
 
 __all__ = [
@@ -13,6 +11,4 @@ __all__ = [
     "app",
     "build_container",
     "main",
-    "run_finops_guardrails",
-    "run_reconciliation",
 ]

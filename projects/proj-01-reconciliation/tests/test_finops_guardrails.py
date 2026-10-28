@@ -8,11 +8,11 @@ from pathlib import Path
 
 import polars as pl
 import pytest
-from reconciliation.application.commands.evaluate_finops_guardrails import load_thresholds
+from reconciliation.application.commands import EvaluateFinOpsGuardrailsCommand
 from reconciliation.domain.entities import FinOpsThresholds
-from reconciliation.infrastructure.notifications import build_alert_webhook_payload
-from reconciliation.infrastructure.persistence import evaluate_reconciliation_dataframe
-from reconciliation.interfaces.cli.container import run_finops_guardrails
+from reconciliation.infrastructure.notifications import MultiChannelWebhookAdapter
+from reconciliation.infrastructure.persistence import DuckDBAdapter
+from reconciliation.interfaces.cli.container import build_container
 
 
 def _make_synthetic_reconciled_df(
@@ -45,7 +45,7 @@ def _make_synthetic_reconciled_df(
 def test_load_thresholds_from_config_file() -> None:
     """Verifica que el archivo config/finops_thresholds.json se cargue en la entidad de dominio."""
     cfg_path = Path("projects/proj-01-reconciliation/config/finops_thresholds.json")
-    thresholds = load_thresholds(cfg_path)
+    thresholds = FinOpsThresholds.from_json_file(cfg_path)
 
     assert thresholds.min_stp_rate == 0.80
     assert thresholds.max_net_variance_usd == 10000.0
@@ -62,7 +62,7 @@ def test_guardrails_healthy_batch_passes_all_slas() -> None:
     df = _make_synthetic_reconciled_df(statuses=statuses)
     thresholds = FinOpsThresholds()
 
-    report = evaluate_reconciliation_dataframe(df, thresholds=thresholds)
+    report = DuckDBAdapter().evaluate_guardrails_dataframe(df, thresholds=thresholds)
 
     assert report.overall_status == "PASSED"
     assert report.stp_rate == 0.95
@@ -78,8 +78,8 @@ def test_guardrails_detect_warning_and_critical_breaches() -> None:
     variances = [0, 0, 0] + [1_200_000] * 6 + [50_000]
     df = _make_synthetic_reconciled_df(statuses=statuses, variances_cents=variances)
 
-    report = evaluate_reconciliation_dataframe(df, thresholds=FinOpsThresholds())
-    payload = build_alert_webhook_payload(report)
+    report = DuckDBAdapter().evaluate_guardrails_dataframe(df, thresholds=FinOpsThresholds())
+    payload = MultiChannelWebhookAdapter().build_payload(report)
 
     assert report.overall_status == "FAILED"
     rule_map = {r.rule_id: r for r in report.rules}
@@ -99,8 +99,9 @@ def test_guardrails_detect_warning_and_critical_breaches() -> None:
 def test_run_finops_guardrails_exports_webhook_payload() -> None:
     """Valida la ejecución sobre reconciled_movements.parquet y exportación JSON multi-canal."""
     base_dir = Path("projects/proj-01-reconciliation")
-    report, payload_path, exit_code = run_finops_guardrails(
-        base_dir=base_dir, fail_on_warning=False
+    container = build_container()
+    report, payload_path, exit_code = container.evaluate_guardrails_handler.handle(
+        EvaluateFinOpsGuardrailsCommand(base_dir=base_dir, fail_on_warning=False)
     )
 
     assert payload_path.exists()

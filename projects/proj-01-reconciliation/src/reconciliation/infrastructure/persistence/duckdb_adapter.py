@@ -17,81 +17,6 @@ from reconciliation.domain.entities import FinOpsThresholds, GuardrailReport
 from reconciliation.domain.services import evaluate_sla_rules
 
 
-def evaluate_reconciliation_dataframe(
-    df: pl.DataFrame,
-    thresholds: FinOpsThresholds | None = None,
-) -> GuardrailReport:
-    """Evalúa los 4 SLA Gates financieros sobre un DataFrame conciliado usando DuckDB."""
-    conn = duckdb.connect(database=":memory:")
-    conn.register("reconciled_view", df)
-
-    kpi_row = conn.execute(
-        """
-        SELECT
-            COUNT(*) AS total_records,
-            SUM(CASE WHEN audit_status = 'EXACT_MATCH' THEN 1 ELSE 0 END) AS exact_matches,
-            COALESCE(SUM(gross_variance_cents) / 100.0, 0.0) AS net_variance_usd,
-            COALESCE(SUM(ABS(gross_variance_cents)) / 100.0, 0.0) AS abs_exposure_usd,
-            SUM(CASE WHEN audit_status = 'ORPHAN_LEDGER' THEN 1 ELSE 0 END) AS orphan_ledger_count,
-            COALESCE(
-                SUM(
-                    CASE WHEN audit_status = 'ORPHAN_LEDGER'
-                    THEN ABS(gross_variance_cents) ELSE 0 END
-                ) / 100.0,
-                0.0
-            ) AS orphan_exposure_usd,
-            SUM(CASE WHEN audit_status = 'FEE_DRIFT' THEN 1 ELSE 0 END) AS fee_drift_count,
-            COALESCE(
-                SUM(
-                    CASE WHEN audit_status = 'FEE_DRIFT'
-                    THEN ABS(provider_fee_cents) ELSE 0 END
-                ) / 100.0,
-                0.0
-            ) AS fee_drift_exposure_usd
-        FROM reconciled_view
-        """
-    ).fetchone()
-
-    assert kpi_row is not None
-    total_records = int(kpi_row[0] or 0)
-    exact_matches = int(kpi_row[1] or 0)
-    net_variance_usd = float(kpi_row[2] or 0.0)
-    abs_exposure_usd = float(kpi_row[3] or 0.0)
-    orphan_ledger_count = int(kpi_row[4] or 0)
-    orphan_exposure_usd = float(kpi_row[5] or 0.0)
-    fee_drift_count = int(kpi_row[6] or 0)
-    fee_drift_exposure_usd = float(kpi_row[7] or 0.0)
-
-    surge_row = conn.execute(
-        """
-        SELECT COALESCE(MAX(hourly_cnt), 0)
-        FROM (
-            SELECT
-                DATE_TRUNC('hour', TRY_CAST(ledger_timestamp AS TIMESTAMP)) AS hr_bucket,
-                COUNT(*) AS hourly_cnt
-            FROM reconciled_view
-            WHERE audit_status = 'ORPHAN_LEDGER'
-              AND ledger_timestamp IS NOT NULL
-            GROUP BY 1
-        )
-        """
-    ).fetchone()
-    max_hourly_orphan_surge = int(surge_row[0] or 0) if surge_row else 0
-
-    return evaluate_sla_rules(
-        total_records=total_records,
-        exact_matches=exact_matches,
-        net_variance_usd=net_variance_usd,
-        abs_exposure_usd=abs_exposure_usd,
-        orphan_ledger_count=orphan_ledger_count,
-        orphan_exposure_usd=orphan_exposure_usd,
-        max_hourly_orphan_surge=max_hourly_orphan_surge,
-        fee_drift_count=fee_drift_count,
-        fee_drift_exposure_usd=fee_drift_exposure_usd,
-        thresholds=thresholds,
-    )
-
-
 class DuckDBAdapter:
     """Implementación concreta de `ReconciliationEnginePort` sobre DuckDB en memoria."""
 
@@ -107,7 +32,76 @@ class DuckDBAdapter:
         thresholds: FinOpsThresholds | None = None,
     ) -> GuardrailReport:
         """Calcula las métricas agregadas en DuckDB y evalúa las reglas de dominio."""
-        return evaluate_reconciliation_dataframe(dataframe, thresholds=thresholds)
+        conn = duckdb.connect(database=":memory:")
+        conn.register("reconciled_view", dataframe)
+
+        kpi_row = conn.execute(
+            """
+            SELECT
+                COUNT(*) AS total_records,
+                SUM(CASE WHEN audit_status = 'EXACT_MATCH' THEN 1 ELSE 0 END) AS exact_matches,
+                COALESCE(SUM(gross_variance_cents) / 100.0, 0.0) AS net_variance_usd,
+                COALESCE(SUM(ABS(gross_variance_cents)) / 100.0, 0.0) AS abs_exposure_usd,
+                SUM(
+                    CASE WHEN audit_status = 'ORPHAN_LEDGER' THEN 1 ELSE 0 END
+                ) AS orphan_ledger_count,
+                COALESCE(
+                    SUM(
+                        CASE WHEN audit_status = 'ORPHAN_LEDGER'
+                        THEN ABS(gross_variance_cents) ELSE 0 END
+                    ) / 100.0,
+                    0.0
+                ) AS orphan_exposure_usd,
+                SUM(CASE WHEN audit_status = 'FEE_DRIFT' THEN 1 ELSE 0 END) AS fee_drift_count,
+                COALESCE(
+                    SUM(
+                        CASE WHEN audit_status = 'FEE_DRIFT'
+                        THEN ABS(provider_fee_cents) ELSE 0 END
+                    ) / 100.0,
+                    0.0
+                ) AS fee_drift_exposure_usd
+            FROM reconciled_view
+            """
+        ).fetchone()
+
+        assert kpi_row is not None
+        total_records = int(kpi_row[0] or 0)
+        exact_matches = int(kpi_row[1] or 0)
+        net_variance_usd = float(kpi_row[2] or 0.0)
+        abs_exposure_usd = float(kpi_row[3] or 0.0)
+        orphan_ledger_count = int(kpi_row[4] or 0)
+        orphan_exposure_usd = float(kpi_row[5] or 0.0)
+        fee_drift_count = int(kpi_row[6] or 0)
+        fee_drift_exposure_usd = float(kpi_row[7] or 0.0)
+
+        surge_row = conn.execute(
+            """
+            SELECT COALESCE(MAX(hourly_cnt), 0)
+            FROM (
+                SELECT
+                    DATE_TRUNC('hour', TRY_CAST(ledger_timestamp AS TIMESTAMP)) AS hr_bucket,
+                    COUNT(*) AS hourly_cnt
+                FROM reconciled_view
+                WHERE audit_status = 'ORPHAN_LEDGER'
+                  AND ledger_timestamp IS NOT NULL
+                GROUP BY 1
+            )
+            """
+        ).fetchone()
+        max_hourly_orphan_surge = int(surge_row[0] or 0) if surge_row else 0
+
+        return evaluate_sla_rules(
+            total_records=total_records,
+            exact_matches=exact_matches,
+            net_variance_usd=net_variance_usd,
+            abs_exposure_usd=abs_exposure_usd,
+            orphan_ledger_count=orphan_ledger_count,
+            orphan_exposure_usd=orphan_exposure_usd,
+            max_hourly_orphan_surge=max_hourly_orphan_surge,
+            fee_drift_count=fee_drift_count,
+            fee_drift_exposure_usd=fee_drift_exposure_usd,
+            thresholds=thresholds,
+        )
 
     def query_status_breakdown(self, parquet_path: Path) -> list[dict[str, Any]]:
         """Retorna el desglose ejecutivo por `audit_status`."""

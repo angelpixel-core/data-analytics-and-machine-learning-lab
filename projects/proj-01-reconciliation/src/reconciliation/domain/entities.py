@@ -7,8 +7,10 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from reconciliation.domain.value_objects import OverallHealthStatus, SeverityLevel
@@ -156,6 +158,14 @@ class FinOpsThresholds:
             ),
         )
 
+    @classmethod
+    def from_json_file(cls, config_path: Path | None = None) -> FinOpsThresholds:
+        """Carga los umbrales FinOps desde un JSON o retorna la configuración por defecto."""
+        if config_path is not None and config_path.exists():
+            raw_data = json.loads(config_path.read_text(encoding="utf-8"))
+            return cls.from_dict(raw_data)
+        return cls()
+
 
 @dataclass(slots=True)
 class RuleEvaluation:
@@ -189,8 +199,8 @@ class GuardrailReport:
     fee_drift_volume_share: float
     rules: list[RuleEvaluation]
 
-    def model_dump(self) -> dict[str, Any]:
-        """Serializa el reporte a diccionario nativo (compatible con llamadas Pydantic legacy)."""
+    def to_dict(self) -> dict[str, Any]:
+        """Serializa el agregado de dominio a un diccionario primitivo."""
         data = asdict(self)
         data["overall_status"] = str(self.overall_status)
         for rule in data["rules"]:

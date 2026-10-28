@@ -31,9 +31,12 @@ def _(Path, duckdb, mo):
         src_dir = str(Path("projects/proj-01-reconciliation/src").resolve())
         if src_dir not in sys.path:
             sys.path.insert(0, src_dir)
-        from reconciliation.interfaces.cli.container import run_reconciliation
+        from reconciliation.application.commands import RunReconciliationCommand
+        from reconciliation.interfaces.cli.container import build_container
 
-        run_reconciliation(Path("projects/proj-01-reconciliation"))
+        build_container().run_reconciliation_handler.handle(
+            RunReconciliationCommand(base_dir=Path("projects/proj-01-reconciliation"))
+        )
 
     conn = duckdb.connect(database=":memory:")
 

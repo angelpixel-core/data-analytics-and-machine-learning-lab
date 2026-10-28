@@ -3,22 +3,17 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Any
 
 from reconciliation.application.commands import (
-    EvaluateFinOpsGuardrailsCommand,
     EvaluateFinOpsGuardrailsHandler,
     ExportExcelAuditHandler,
     GenerateSyntheticDataHandler,
-    RunReconciliationCommand,
     RunReconciliationHandler,
 )
 from reconciliation.application.queries import (
     GetRCAAnalyticsHandler,
     GetReconciliationSummaryHandler,
 )
-from reconciliation.domain.entities import GuardrailReport
 from reconciliation.infrastructure.exporters import OpenPyXLAuditExporterAdapter
 from reconciliation.infrastructure.generators import SyntheticDataGeneratorAdapter
 from reconciliation.infrastructure.notifications import (
@@ -87,26 +82,4 @@ def build_container() -> ReconciliationContainer:
         evaluate_guardrails_handler=evaluate_guardrails_handler,
         summary_query_handler=summary_query_handler,
         rca_query_handler=rca_query_handler,
-    )
-
-
-def run_reconciliation(base_dir: Path) -> Any:
-    """Helper de alto nivel que ejecuta `RunReconciliationCommand` con el contenedor por defecto."""
-    container = build_container()
-    return container.run_reconciliation_handler.handle(RunReconciliationCommand(base_dir=base_dir))
-
-
-def run_finops_guardrails(
-    base_dir: Path,
-    config_path: Path | None = None,
-    fail_on_warning: bool = False,
-) -> tuple[GuardrailReport, Path, int]:
-    """Helper de alto nivel que ejecuta `EvaluateFinOpsGuardrailsCommand`."""
-    container = build_container()
-    return container.evaluate_guardrails_handler.handle(
-        EvaluateFinOpsGuardrailsCommand(
-            base_dir=base_dir,
-            config_path=config_path,
-            fail_on_warning=fail_on_warning,
-        )
     )

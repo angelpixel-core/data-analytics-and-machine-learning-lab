@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -15,14 +14,6 @@ from reconciliation.application.ports.notifications import AlertNotifierPort
 from reconciliation.application.ports.repositories import ReconciliationStoragePort
 from reconciliation.domain.entities import FinOpsThresholds, GuardrailReport
 from reconciliation.domain.value_objects import OverallHealthStatus
-
-
-def load_thresholds(config_path: Path | None = None) -> FinOpsThresholds:
-    """Carga los umbrales FinOps desde archivo JSON o retorna los valores por defecto."""
-    if config_path is not None and config_path.exists():
-        raw_data = json.loads(config_path.read_text(encoding="utf-8"))
-        return FinOpsThresholds.from_dict(raw_data)
-    return FinOpsThresholds()
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,7 +54,7 @@ class EvaluateFinOpsGuardrailsHandler:
             self._reconciliation_handler.handle(RunReconciliationCommand(base_dir=command.base_dir))
 
         df = self._storage.load_reconciled_dataset(parquet_path)
-        thresholds = load_thresholds(default_cfg_path)
+        thresholds = FinOpsThresholds.from_json_file(default_cfg_path)
         report = self._engine.evaluate_guardrails_dataframe(df, thresholds=thresholds)
 
         self._webhook_notifier.notify(

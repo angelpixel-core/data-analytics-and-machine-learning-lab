@@ -4,17 +4,21 @@ from pathlib import Path
 
 import polars as pl
 import pytest
+from reconciliation.application.commands import RunReconciliationCommand
 from reconciliation.application.queries import (
     GetRCAAnalyticsQuery,
     GetReconciliationSummaryQuery,
 )
-from reconciliation.interfaces.cli.container import build_container, run_reconciliation
+from reconciliation.interfaces.cli.container import build_container
 
 
 @pytest.mark.integration
 def test_reconciliation_output_schema():
     project_root = Path("projects/proj-01-reconciliation")
-    df = run_reconciliation(project_root)
+    container = build_container()
+    df = container.run_reconciliation_handler.handle(
+        RunReconciliationCommand(base_dir=project_root)
+    )
 
     expected_cols = {
         "transaction_reference",
@@ -47,7 +51,10 @@ def test_reconciliation_output_schema():
 @pytest.mark.integration
 def test_ground_truth_accuracy_and_application_queries():
     project_root = Path("projects/proj-01-reconciliation")
-    df = run_reconciliation(project_root)
+    container = build_container()
+    df = container.run_reconciliation_handler.handle(
+        RunReconciliationCommand(base_dir=project_root)
+    )
 
     gt_path = project_root / "data/raw/reconciliation_ground_truth.parquet"
     assert gt_path.exists()
@@ -67,7 +74,6 @@ def test_ground_truth_accuracy_and_application_queries():
     assert matches == total
 
     # Verificar Query Handlers de la capa Application
-    container = build_container()
     parquet_path = project_root / "data/processed/reconciled_movements.parquet"
     summary_rows = container.summary_query_handler.handle(
         GetReconciliationSummaryQuery(parquet_path=parquet_path)
