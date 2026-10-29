@@ -36,7 +36,9 @@ def classify_audit_movement(
     lag_hours: float,
 ) -> tuple[str, str]:
     """Clasificación determinista de un movimiento financiero y su acción operativa."""
-    if provider == "NONE" or gross_cents == 0:
+    if ledger_amount_cents == 0:
+        status = AuditStatus.ORPHAN_PROVIDER.value
+    elif provider == "NONE" or gross_cents == 0:
         status = AuditStatus.ORPHAN_LEDGER.value
     else:
         gross_variance_cents = abs(ledger_amount_cents) - abs(gross_cents)

@@ -1,4 +1,4 @@
-"""Pruebas de integración para el motor analítico SQL (DuckDB), Queries y CLI."""
+"""Integration tests for DuckDB analytical SQL engine, Queries, and Ground Truth accuracy."""
 
 from pathlib import Path
 
@@ -15,7 +15,8 @@ from reconciliation.interfaces.cli.container import build_container
 
 @pytest.mark.integration
 def test_reconciliation_output_schema():
-    project_root = Path("projects/proj-01-reconciliation")
+    """Valida que DuckDB ejecute el FULL OUTER JOIN y proyecte todas las columnas de contrato."""
+    project_root = Path(__file__).resolve().parents[2]
     container = build_container()
     df = container.run_reconciliation_handler.handle(
         RunReconciliationCommand(base_dir=project_root)
@@ -51,7 +52,8 @@ def test_reconciliation_output_schema():
 
 @pytest.mark.integration
 def test_ground_truth_accuracy_and_application_queries():
-    project_root = Path("projects/proj-01-reconciliation")
+    """Valida 100% de coincidencia contra Ground Truth y ejecución de Application Query Handlers."""
+    project_root = Path(__file__).resolve().parents[2]
     container = build_container()
     df = container.run_reconciliation_handler.handle(
         RunReconciliationCommand(base_dir=project_root)

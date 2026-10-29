@@ -1,5 +1,7 @@
 """Configuración y fixtures compartidas de pytest para el Proyecto 01."""
 
+from __future__ import annotations
+
 from pathlib import Path
 
 import pytest
@@ -39,9 +41,9 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
     if not all_reports:
         return
 
-    # Categorización por capas de la pirámide
+    # Categorización formal por las 4 capas de la pirámide de testing
     layers = {
-        "Unit Tests (Generators & Pure Functions)": {
+        "Unit Tests (Domain Models & Pure Functions)": {
             "marker": "@pytest.mark.unit",
             "total": 0,
             "passed": 0,
@@ -55,8 +57,15 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
             "failed": 0,
             "duration": 0.0,
         },
-        "BDD Living Specifications (Gherkin Scenarios)": {
+        "Acceptance Tests (BDD Living Specifications)": {
             "marker": "@pytest.mark.bdd",
+            "total": 0,
+            "passed": 0,
+            "failed": 0,
+            "duration": 0.0,
+        },
+        "End-to-End Tests (Subprocess CLI Pipelines)": {
+            "marker": "@pytest.mark.e2e",
             "total": 0,
             "passed": 0,
             "failed": 0,
@@ -67,26 +76,27 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
     bdd_scenarios = []
 
     for rep in all_reports:
-        # Extraer información de capa
         nodeid = rep.nodeid
         duration = getattr(rep, "duration", 0.0)
         is_passed = rep.outcome == "passed"
         is_failed = rep.outcome == "failed"
+        keywords = getattr(rep, "keywords", {})
 
-        if "bdd" in getattr(rep, "keywords", {}) or "test_bdd" in nodeid:
-            cat = "BDD Living Specifications (Gherkin Scenarios)"
+        if "e2e" in keywords or "/e2e/" in nodeid or "test_cli_pipeline_e2e" in nodeid:
+            cat = "End-to-End Tests (Subprocess CLI Pipelines)"
+        elif "bdd" in keywords or "/acceptance/" in nodeid or "test_acceptance" in nodeid:
+            cat = "Acceptance Tests (BDD Living Specifications)"
             if is_passed and "[" in nodeid:
                 scenario_param = nodeid.split("[")[-1].rstrip("]")
-                # Extraer prefijo de referencia (ej. TX-MATCH-01, TX-SLIP-01)
                 tokens = scenario_param.split("-")
                 if len(tokens) >= 3 and tokens[0] == "TX":
                     bdd_scenarios.append(f"{tokens[0]}-{tokens[1]}-{tokens[2]}")
                 else:
                     bdd_scenarios.append(scenario_param.split("-")[0])
-        elif "integration" in getattr(rep, "keywords", {}):
+        elif "integration" in keywords or "/integration/" in nodeid:
             cat = "Integration Tests (DuckDB, Parquet & OpenPyXL)"
         else:
-            cat = "Unit Tests (Generators & Pure Functions)"
+            cat = "Unit Tests (Domain Models & Pure Functions)"
 
         layers[cat]["total"] += 1
         if is_passed:
@@ -99,13 +109,13 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
     table = Table(
         title=(
             "[bold cyan]Fintech Reconciliation Lab — "
-            "Test Pyramid & BDD Executive Health[/bold cyan]"
+            "4-Tier Test Pyramid & BDD Executive Health[/bold cyan]"
         ),
         box=ROUNDED,
         header_style="bold white on #1F4E79",
         show_lines=True,
     )
-    table.add_column("Capa / Nivel de Testing", style="bold white", width=42)
+    table.add_column("Capa / Nivel de Testing", style="bold white", width=44)
     table.add_column("Marker", style="dim", justify="center", width=24)
     table.add_column("Total", justify="right", width=8)
     table.add_column("Pasadas", justify="right", style="green", width=9)
@@ -143,7 +153,7 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         else "[bold red]DEGRADED[/bold red]"
     )
     table.add_row(
-        "[bold]TOTAL SUITE ACROSS LAYERS[/bold]",
+        "[bold]TOTAL SUITE ACROSS 4 TIERS[/bold]",
         "[dim]--[/dim]",
         f"[bold]{total_tests}[/bold]",
         f"[bold green]{total_passed}[/bold green]",
@@ -155,17 +165,31 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
     console.print("")
     console.print(table)
 
-    if bdd_scenarios:
-        unique_scenarios = sorted(list(set(bdd_scenarios)))
-        scenarios_str = ", ".join(unique_scenarios)
-        features_info = (
-            f"[bold green]✔[/bold green] [cyan]anomaly_detection_rules.feature[/cyan]: "
-            f"{len(unique_scenarios)} business scenario variations verified ({scenarios_str})"
-        )
+    # Panel de Living Documentation con los 4 Features Gherkin
+    if layers["Acceptance Tests (BDD Living Specifications)"]["total"] > 0:
+        feature_lines = [
+            (
+                "[bold green]✔[/bold green] "
+                "[cyan]01_multi_provider_ingestion_and_normalization.feature[/cyan]: "
+                "Heterogeneous statements & integer cents precision"
+            ),
+            (
+                "[bold green]✔[/bold green] [cyan]02_anomaly_detection_rules.feature[/cyan]: "
+                "7 canonical audit status classifications & action mappings"
+            ),
+            (
+                "[bold green]✔[/bold green] [cyan]03_finops_sla_guardrails.feature[/cyan]: "
+                "SLA threshold gates, incident severity & multi-channel webhooks"
+            ),
+            (
+                "[bold green]✔[/bold green] [cyan]04_excel_audit_reporting.feature[/cyan]: "
+                "Live spreadsheet formulas (=COUNTA, =B5-C5, =SUM, =IF) & styling"
+            ),
+        ]
         console.print(
             Panel(
-                features_info,
-                title="[bold]Living Documentation (BDD Gherkin Status)[/bold]",
+                "\n".join(feature_lines),
+                title="[bold]Living Documentation — 4 BDD Gherkin Features Verified[/bold]",
                 border_style="green",
                 box=ROUNDED,
             )

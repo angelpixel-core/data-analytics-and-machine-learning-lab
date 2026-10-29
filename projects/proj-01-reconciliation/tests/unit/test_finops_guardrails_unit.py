@@ -1,18 +1,15 @@
-"""Suite de pruebas para el motor de monitoreo FinOps (SLA Guardrails) en Clean Architecture."""
+"""Unit tests for FinOps SLA Guardrails rules and threshold evaluation in memory."""
 
 from __future__ import annotations
 
-import json
 from datetime import datetime
 from pathlib import Path
 
 import polars as pl
 import pytest
-from reconciliation.application.commands import EvaluateFinOpsGuardrailsCommand
 from reconciliation.domain.entities import FinOpsThresholds
 from reconciliation.infrastructure.notifications import MultiChannelWebhookAdapter
 from reconciliation.infrastructure.persistence import DuckDBAdapter
-from reconciliation.interfaces.cli.container import build_container
 
 
 def _make_synthetic_reconciled_df(
@@ -44,7 +41,8 @@ def _make_synthetic_reconciled_df(
 @pytest.mark.reconciliation
 def test_load_thresholds_from_config_file() -> None:
     """Verifica que el archivo config/finops_thresholds.json se cargue en la entidad de dominio."""
-    cfg_path = Path("projects/proj-01-reconciliation/config/finops_thresholds.json")
+    proj_root = Path(__file__).resolve().parents[2]
+    cfg_path = proj_root / "config" / "finops_thresholds.json"
     thresholds = FinOpsThresholds.from_json_file(cfg_path)
 
     assert thresholds.min_stp_rate == 0.80
@@ -92,23 +90,3 @@ def test_guardrails_detect_warning_and_critical_breaches() -> None:
     assert isinstance(slack_payload, dict)
     assert "<!channel>" in str(slack_payload["text"])
     assert "whatsapp_cloud_template" in payload
-
-
-@pytest.mark.integration
-@pytest.mark.reconciliation
-def test_run_finops_guardrails_exports_webhook_payload() -> None:
-    """Valida la ejecución sobre reconciled_movements.parquet y exportación JSON multi-canal."""
-    base_dir = Path("projects/proj-01-reconciliation")
-    container = build_container()
-    report, payload_path, exit_code = container.evaluate_guardrails_handler.handle(
-        EvaluateFinOpsGuardrailsCommand(base_dir=base_dir, fail_on_warning=False)
-    )
-
-    assert payload_path.exists()
-    data = json.loads(payload_path.read_text(encoding="utf-8"))
-    assert "slack_block_kit" in data
-    assert "teams_adaptive_card" in data
-    assert "whatsapp_cloud_template" in data
-    assert data["metadata"]["overall_status"] == report.overall_status
-    assert report.total_records >= 1500
-    assert exit_code == 0

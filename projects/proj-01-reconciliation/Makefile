@@ -26,6 +26,8 @@ STRICT_FLAG  := $(if $(filter true 1 yes,$(STRICT)),--fail-on-warning,)
 	stack/export stack/export/excel stack/export/html stack/export/help \
 	stack/serve stack/serve/help \
 	stack/monitor stack/monitor/help \
+	stack/test stack/test/unit stack/test/integration stack/test/acceptance stack/test/e2e stack/test/help \
+	stack/check stack/check/lint stack/check/format stack/check/test stack/check/help \
 	stack/all stack/all/help
 
 help:
@@ -40,7 +42,9 @@ help:
 	@echo "  stack/export/html        [html]        Exports static rca_dashboard.html"
 	@echo "  stack/serve              [rca]         Serves interactive Root Cause Analysis (rca) Marimo app on http://localhost:$(PORT)"
 	@echo "  stack/monitor            [guardrails]  Evaluates FinOps SLA guardrails + multi-channel webhooks (STRICT=$(STRICT))"
-	@echo "  stack/all                [golden-path] Runs project pipeline (clean -> ingest -> transform -> export -> monitor)"
+	@echo "  stack/test               [test]        Runs project 4-tier testing pyramid (sub: /unit, /integration, /acceptance, /e2e)"
+	@echo "  stack/check              [lint|test]   Runs project quality gate (lint, format, and test pyramid)"
+	@echo "  stack/all                [golden-path] Runs project pipeline (clean -> ingest -> transform -> export -> monitor -> test)"
 
 stack/clean: stack/clean/raw stack/clean/processed stack/clean/deliverables
 	@echo "🧹 [proj-01] Limpieza integral de artefactos completada."
@@ -122,8 +126,43 @@ stack/monitor:
 stack/monitor/help:
 	@echo "🛡️  [proj-01 stack/monitor] Evaluates FinOps SLA guardrails (guardrails) and dispatches webhooks."
 
-stack/all: stack/clean stack/ingest stack/transform stack/transform/summary stack/export stack/monitor
-	@echo "🏆 [proj-01 stack/all] Pipeline completo del proyecto ejecutado exitosamente."
+# ------------------------------------------------------------------------------
+# TESTING PYRAMID & QUALITY GATES (proj-01)
+# ------------------------------------------------------------------------------
+
+stack/test:
+	cd "$(REPO_ROOT)" && $(UV) run pytest "$(PROJ_DIR)/tests" -v
+
+stack/test/unit:
+	cd "$(REPO_ROOT)" && $(UV) run pytest "$(PROJ_DIR)/tests/unit" -m unit -v
+
+stack/test/integration:
+	cd "$(REPO_ROOT)" && $(UV) run pytest "$(PROJ_DIR)/tests/integration" -m integration -v
+
+stack/test/acceptance:
+	cd "$(REPO_ROOT)" && $(UV) run pytest "$(PROJ_DIR)/tests/acceptance" -m bdd -v
+
+stack/test/e2e:
+	cd "$(REPO_ROOT)" && $(UV) run pytest "$(PROJ_DIR)/tests/e2e" -m e2e -v
+
+stack/test/help:
+	@echo "🧪 [proj-01 stack/test] Runs 4-tier testing pyramid: /unit, /integration, /acceptance, or /e2e."
+
+stack/check: stack/check/lint stack/check/format stack/test
+
+stack/check/lint:
+	cd "$(REPO_ROOT)" && $(UV) run ruff check "$(PROJ_DIR)"
+
+stack/check/format:
+	cd "$(REPO_ROOT)" && $(UV) run ruff format --check "$(PROJ_DIR)"
+
+stack/check/test: stack/test
+
+stack/check/help:
+	@echo "✅ [proj-01 stack/check] Executes lint, format, and complete 4-tier testing pyramid."
+
+stack/all: stack/clean stack/ingest stack/transform stack/transform/summary stack/export stack/monitor stack/test
+	@echo "🏆 [proj-01 stack/all] Pipeline y suite de calidad de proj-01 ejecutados exitosamente."
 
 stack/all/help:
 	@echo "🏆 [proj-01 stack/all] Runs complete project lifecycle (golden-path): clean -> ingest -> transform -> export -> monitor."

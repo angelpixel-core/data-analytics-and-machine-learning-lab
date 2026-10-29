@@ -1,4 +1,4 @@
-"""Pruebas de integración para el adaptador y caso de uso del modelo de auditoría en Excel."""
+"""Integration tests for Excel audit model generation, OpenPyXL formatting, and live formulas."""
 
 from pathlib import Path
 
@@ -10,8 +10,10 @@ from reconciliation.interfaces.cli.container import build_container
 
 @pytest.mark.integration
 def test_build_audit_workbook(tmp_path: Path):
+    """Valida el modelo Excel con fórmulas vivas y formato condicional institucional."""
+    project_root = Path(__file__).resolve().parents[2]
     container = build_container()
-    raw_dir = Path("projects/proj-01-reconciliation/data/raw")
+    raw_dir = project_root / "data" / "raw"
     out_file = tmp_path / "test_audit_model.xlsx"
 
     result_path = container.export_excel_handler.handle(

@@ -39,7 +39,7 @@ Para comprender e interactuar a fondo con este proyecto, se recomienda familiari
 - [x] **Excel Audit Model:** Modelo interactivo con `COUNTA`, `COUNTIF`, `SUMIF`, `IF` anidado, tarjetas KPI y reglas de formato condicional de auditoría (`ExportExcelAuditCommand`, `OpenPyXLAuditExporterAdapter`, `docs/showcase/Fintech_Reconciliation_Audit_Model.xlsx`).
 - [x] **Interactive RCA Dashboard (Marimo + DuckDB + Altair):** Aplicación reactiva para Análisis de Causa Raíz con filtros "What-If", 6 tarjetas KPI, 4 módulos gráficos y exportación estática autocontenida (`src/reconciliation/interfaces/web/marimo/reconciliation_rca.py`, `docs/showcase/rca_dashboard.html`).
 - [x] **FinOps Threshold Monitoring & Alerting Guardrails:** Motor de evaluación de SLAs financieros (`EvaluateFinOpsGuardrailsCommand`, `config/finops_thresholds.json`) con reporte semafórico `RichConsoleAdapter` y despacho de payloads JSON vía `MultiChannelWebhookAdapter` para **Slack Block Kit**, **Microsoft Teams Adaptive Cards** y **WhatsApp Cloud API** (`data/processed/latest_alert_payload.json`).
-- [x] **Pirámide de Testing Automatizado & Especificación Viva BDD:** 18 pruebas automatizadas (`unit`, `integration`, `bdd`) con escenarios Gherkin en español y reportero visual Rich (`tests/features/anomaly_detection_rules.feature`, `tests/test_bdd_anomalies.py`, `tests/test_finops_guardrails.py`, `tests/conftest.py`).
+- [x] **Pirámide de Testing Automatizado de 4 Niveles & Living Documentation BDD:** Suite integral de 40 pruebas automatizadas organizadas en 4 capas estrictas (`unit`, `integration`, `acceptance`, `e2e`) con 4 especificaciones Gherkin exhaustivas como documentación viva auditable y reportero visual Rich en terminal (`tests/conftest.py`, `docs/007-testing-strategy-and-quality-pyramid.md`).
 - [x] **Showcase & Publicaciones Técnicas (`docs/`):**
   - [x] `docs/showcase/`: Libro interactivo de auditoría en Excel (`Fintech_Reconciliation_Audit_Model.xlsx`), aplicación estática de causa raíz (`rca_dashboard.html`) y resumen técnico para CMS (`portfolio-showcase.md`).
   - [x] `docs/publications/article.md`: Post técnico pilar de arquitectura de conciliación financiera (CMS-ready).
@@ -52,6 +52,7 @@ Para comprender e interactuar a fondo con este proyecto, se recomienda familiari
   - [x] `docs/004-rca-dashboard-usage-guide.md`: Guía operativa bloque a bloque del dashboard interactivo de Análisis de Causa Raíz en Marimo.
   - [x] `docs/005-finops-incident-response-and-guardrails.md`: Protocolo de escalamiento y monitoreo continuo de umbrales FinOps.
   - [x] `docs/006-architecture-and-solution-design.md`: Especificación de Arquitectura de Sistemas, Bounded Contexts, Diagramas C4/Data Flow y Blueprint de Solución Animado.
+  - [x] `docs/007-testing-strategy-and-quality-pyramid.md`: Guía canónica de testing en datos, benchmark de herramientas de la industria y pirámide de 4 niveles.
 
 ---
 
@@ -162,20 +163,41 @@ make stack/monitor STRICT=false
 ```
 > 📘 Consulta la [Guía de Monitoreo FinOps y Respuesta a Incidentes](docs/005-finops-incident-response-and-guardrails.md) para el runbook de escalamiento por severidad (`INFO`, `WARNING`, `CRITICAL`).
 
-### 7. Ejecución del Quality Gate y Pirámide de Pruebas (Unit + Integration + BDD)
+### 7. Ejecución de la Pirámide de Calidad de 4 Niveles y Quality Gate
+
+El proyecto implementa una **Pirámide de Testing Automatizado de 4 Niveles** (40 tests en total) con **BDD Living Documentation** y pruebas de subproceso de caja negra:
+
+```text
+                           ▲
+                          / \
+                         / E2E \       Nivel 4: Subprocess Black-Box Pipelines (5 tests)
+                        /-------\      make stack/test/e2e
+                       /   BDD   \     Nivel 3: Acceptance & Living Documentation (18 tests)
+                      /-----------\    make stack/test/acceptance
+                     / Integration \   Nivel 2: Storage, DuckDB & OpenPyXL (4 tests)
+                    /---------------\  make stack/test/integration
+                   /   Unit Tests    \ Nivel 1: Domain Models & Money Invariants (13 tests)
+                  /-------------------\ make stack/test/unit
+```
+
 ```bash
-# Ejecutar únicamente los escenarios ejecutables BDD (Gherkin)
-make stack/check/bdd
+# 1. Ejecutar capas específicas de la pirámide de testing:
+make stack/test/unit          # Nivel 1: Modelos puros, Money e invariantes matemáticas (<0.2s)
+make stack/test/integration   # Nivel 2: Motores DuckDB, Parquet y generador Excel OpenPyXL (~1.4s)
+make stack/test/acceptance    # Nivel 3: 4 Features Gherkin BDD (contratos de negocio y SLA) (~0.8s)
+make stack/test/e2e           # Nivel 4: Ejecución real de binarios en bin/ por subproceso (~3.9s)
 
-# Ejecutar la suite completa de 18 tests con reporte visual Rich (test)
-make stack/check/test
+# 2. Ejecutar la suite completa de 40 tests con reporte visual Rich:
+make stack/test
 
-# Ejecutar el Quality Gate completo (Ruff Linter + Ruff Formatter + Pytest)
+# 3. Ejecutar el Quality Gate estático y dinámico (Ruff linter + Ruff formatter + 40 tests):
 make stack/check
 
-# O ejecutar todo el pipeline de principio a fin (golden-path):
+# 4. O ejecutar todo el pipeline de principio a fin (golden-path):
 make stack/all
 ```
+
+> 📘 Consulta la [**Estrategia de Testing y Pirámide de Calidad de 4 Niveles**](docs/007-testing-strategy-and-quality-pyramid.md) para la comparativa metodológica contra software tradicional, benchmark de herramientas de la industria (Great Expectations, dbt tests, SodaCL, AWS Deequ, Evidently AI) y auditoría formal de los 4 features BDD.
 
 ---
 

@@ -16,7 +16,8 @@ reconciliation/docs/
 ├── 003-cfo-business-questions-and-insights.md # Paso 3: Preguntas de negocio e insights para el CFO
 ├── 004-rca-dashboard-usage-guide.md           # Paso 4: Guía de uso del dashboard RCA interactivo (Marimo)
 ├── 005-finops-incident-response-and-guardrails.md # Paso 5: Monitoreo FinOps, Guardrails y Respuesta a Incidentes
-└── 006-architecture-and-solution-design.md     # Paso 6: Arquitectura de Sistemas, Bounded Contexts y Blueprint
+├── 006-architecture-and-solution-design.md     # Paso 6: Arquitectura de Sistemas, Bounded Contexts y Blueprint
+└── 007-testing-strategy-and-quality-pyramid.md # Paso 7: Estrategia de Testing y Pirámide de Calidad de 4 Niveles
 ```
 
 ### 1. [001 - Guía de Ejecución de Punta a Punta (Walkthrough / Golden Path en 14 Pasos)](001-walkthrough.md)
@@ -57,6 +58,11 @@ reconciliation/docs/
 * **Audiencia:** Solutions Architects, Staff Engineers, Tech Leads, Desarrolladores Frontend/Fullstack y Evaluadores Técnicos.
 * **Propósito:** Especificar el Bounded Context formal `Financial Reconciliation & Settlement Audit`, el Ubiquitous Language, la arquitectura hexagonal en 4 capas concéntricas con diagramas Mermaid (C4 Component y Data Flow Sequence), la especificación interactiva del Blueprint Animado fotograma por fotograma (para frontend SVG/Canvas/React) y el contrato DX desacoplado en `bin/` y `Makefile`.
 
+### 7. [007 - Estrategia de Testing y Pirámide de Calidad de 4 Niveles](007-testing-strategy-and-quality-pyramid.md)
+
+* **Audiencia:** QA Engineers, Data Engineers, FinOps Auditors, Tech Leads y Evaluadores Técnicos.
+* **Propósito:** Documentar la pirámide de calidad de 4 niveles (`unit`, `integration`, `acceptance/bdd`, `e2e`), el contraste metodológico entre el testing tradicional de software y el testing en Data Analytics & ML, el benchmark de herramientas de calidad (Great Expectations, dbt tests, SodaCL, AWS Deequ, Evidently AI vs. DuckDB + Pytest-BDD), la especificación de los 4 features Gherkin como Living Documentation para auditoría externa y la guía operativa de comandos Makefile.
+
 ---
 
 ## 🔗 Relación con los Componentes del Proyecto
@@ -71,14 +77,15 @@ reconciliation/docs/
 | **Adaptador Excel (OpenPyXL)** | [`../src/reconciliation/infrastructure/exporters/openpyxl_excel_adapter.py`](../src/reconciliation/infrastructure/exporters/openpyxl_excel_adapter.py) | Generador programático del archivo `.xlsx` con fórmulas dinámicas y Polars. |
 | **Modelo Excel Descargable** | [`showcase/Fintech_Reconciliation_Audit_Model.xlsx`](showcase/Fintech_Reconciliation_Audit_Model.xlsx) | Entregable interactivo de auditoría para showcase. |
 | **Preguntas de Negocio (CFO)** | [`003-cfo-business-questions-and-insights.md`](003-cfo-business-questions-and-insights.md) | Análisis de impacto de negocio, causa raíz y playbook con SLAs para el CFO. |
-| **Especificación BDD (Gherkin)** | [`../tests/features/anomaly_detection_rules.feature`](../tests/features/anomaly_detection_rules.feature) | Documentación viva de reglas de detección de anomalías y lenguaje ubicuo. |
+| **Especificación BDD (Gherkin)** | [`../tests/acceptance/features/`](../tests/acceptance/features/) | 4 Features Gherkin como Living Documentation: Ingestión, 7 Anomalías, SLAs y Excel. |
 | **Dashboard RCA (Marimo)** | [`../src/reconciliation/interfaces/web/marimo/reconciliation_rca.py`](../src/reconciliation/interfaces/web/marimo/reconciliation_rca.py) | Notebook reactivo con DuckDB y Altair para análisis de causa raíz. |
 | **Reporte RCA Estático** | [`showcase/rca_dashboard.html`](showcase/rca_dashboard.html) | Exportación HTML del dashboard para showcase. |
 | **Adaptador Webhooks FinOps** | [`../src/reconciliation/infrastructure/notifications/webhook_notifier_adapter.py`](../src/reconciliation/infrastructure/notifications/webhook_notifier_adapter.py) | Despachador multi-canal (Slack Block Kit, Teams Adaptive Cards y WhatsApp). |
 | **Umbrales FinOps (SLAs)** | [`../config/finops_thresholds.json`](../config/finops_thresholds.json) | Configuración declarativa de umbrales de STP, varianza, huérfanos y fees. |
 | **Guía de Incidentes FinOps** | [`005-finops-incident-response-and-guardrails.md`](005-finops-incident-response-and-guardrails.md) | Runbook operativo y protocolo de respuesta ante violaciones de SLA. |
 | **Blueprint de Arquitectura** | [`006-architecture-and-solution-design.md`](006-architecture-and-solution-design.md) | Bounded Contexts, Diagramas C4/Data Flow, Blueprint Animado y DX. |
-| **Suite de Pruebas Piramidal** | [`../tests/`](../tests/) | Pruebas organizadas por capas (`unit`, `integration`, `bdd`) con reportero visual Rich. |
+| **Estrategia y Pirámide de Testing** | [`007-testing-strategy-and-quality-pyramid.md`](007-testing-strategy-and-quality-pyramid.md) | Metodología de testing en datos, benchmark de herramientas y pirámide de 4 niveles. |
+| **Suite de Pruebas Piramidal** | [`../tests/`](../tests/) | Pruebas organizadas por capas (`unit`, `integration`, `acceptance`, `e2e`) con reporter Rich. |
 | **Artículo Técnico Madre** | [`publications/article.md`](publications/article.md) | Publicación técnica en profundidad (~9 min) para CMS y blog. |
 
 ---

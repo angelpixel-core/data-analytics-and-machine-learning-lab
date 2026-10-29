@@ -55,6 +55,10 @@ markers = [
     "bdd: Behavior-Driven Development specifications and ubiquitous language",
     "reconciliation: Tests specific to financial reconciliation domain",
     "e2e: End-to-end full reconciliation pipeline tests",
+    "finops: FinOps SLA guardrails and threshold monitoring",
+    "excel_reporting: Excel institutional audit report generation",
+    "ingestion: Raw statement ingestion and normalization",
+    "anomaly_detection: Anomaly classification rules",
 ]
 
 [tool.mutmut]
