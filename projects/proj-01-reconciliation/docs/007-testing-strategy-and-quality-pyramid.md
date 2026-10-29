@@ -228,3 +228,4 @@ Al finalizar la ejecución de las pruebas, el hook `pytest_terminal_summary` con
 2. **Cero Cálculos con Floats:** Cualquier aserción que involucre dinero debe expresarse en céntimos (`int`) o usando el objeto de valor `Money`.
 3. **Black-box para E2E:** Los tests E2E deben invocar los scripts de `bin/` usando `subprocess`, garantizando que las interfaces CLI, variables de entorno y códigos de salida se comporten idénticamente en producción.
 4. **BDD como Contrato Vinculante:** Cualquier cambio en las reglas de auditoría financiera debe comenzar con la actualización de los archivos `.feature`, asegurando la trazabilidad del requerimiento de negocio a la implementación técnica.
+

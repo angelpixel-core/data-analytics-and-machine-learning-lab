@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from openpyxl import load_workbook
-from reconciliation.application.commands import ExportExcelAuditCommand
+from reconciliation.audit_reporting import ExportExcelAuditCommand
 from reconciliation.interfaces.cli.container import build_container
 
 

@@ -7,9 +7,8 @@ from pathlib import Path
 
 import polars as pl
 import pytest
-from reconciliation.domain.entities import FinOpsThresholds
-from reconciliation.infrastructure.notifications import MultiChannelWebhookAdapter
-from reconciliation.infrastructure.persistence import DuckDBAdapter
+from reconciliation.finops_monitoring import FinOpsThresholds, MultiChannelWebhookAdapter
+from reconciliation.reconciliation_engine import DuckDBAdapter
 
 
 def _make_synthetic_reconciled_df(

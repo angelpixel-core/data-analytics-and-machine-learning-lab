@@ -1,7 +1,7 @@
 """Unit tests for domain Value Objects (Money, Currency, AuditStatus)."""
 
 import pytest
-from reconciliation.domain.value_objects import AuditStatus, Currency, Money, ProviderName
+from reconciliation.shared_kernel import AuditStatus, Currency, Money, ProviderName
 
 
 @pytest.mark.unit

@@ -69,18 +69,18 @@ reconciliation/docs/
 
 | Recurso | Ruta en el Repositorio | Descripción Técnica |
 | :--- | :--- | :--- |
-| **Paquete Clean/Hexagonal** | [`../src/reconciliation/`](../src/reconciliation/) | Capas `domain/`, `application/`, `infrastructure/` e `interfaces/cli/`. |
+| **Paquete Vertical Slice** | [`../src/reconciliation/`](../src/reconciliation/) | 4 Slices (`reconciliation_engine`, `finops_monitoring`, `audit_reporting`, `rca_analytics`) y `shared_kernel`. |
 | **Entrypoints CLI (`bin/`)** | [`../bin/`](../bin/) | Ejecutables `reconcile-cli`, `ingest`, `transform`, `export`, `serve` y `monitor`. |
 | **Makefile de Proyecto** | [`../Makefile`](../Makefile) | Implementación encapsulada del contrato agnóstico `make stack/{stage}`. |
-| **Pipeline SQL Analítico** | [`../src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql`](../src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql) | Motor de conciliación OLAP en DuckDB con CTEs y Window Functions. |
-| **Adaptador DuckDB OLAP** | [`../src/reconciliation/infrastructure/persistence/duckdb_adapter.py`](../src/reconciliation/infrastructure/persistence/duckdb_adapter.py) | Ejecución in-memory de SQL, métricas SLA y consultas RCA sobre Parquet. |
-| **Adaptador Excel (OpenPyXL)** | [`../src/reconciliation/infrastructure/exporters/openpyxl_excel_adapter.py`](../src/reconciliation/infrastructure/exporters/openpyxl_excel_adapter.py) | Generador programático del archivo `.xlsx` con fórmulas dinámicas y Polars. |
+| **Pipeline SQL Analítico** | [`../src/reconciliation/reconciliation_engine/infrastructure/persistence/sql/reconcile_movements.sql`](../src/reconciliation/reconciliation_engine/infrastructure/persistence/sql/reconcile_movements.sql) | Motor de conciliación OLAP en DuckDB con CTEs y Window Functions. |
+| **Adaptador DuckDB OLAP** | [`../src/reconciliation/reconciliation_engine/infrastructure/persistence/duckdb_adapter.py`](../src/reconciliation/reconciliation_engine/infrastructure/persistence/duckdb_adapter.py) | Ejecución in-memory de SQL, métricas SLA y consultas RCA sobre Parquet. |
+| **Adaptador Excel (OpenPyXL)** | [`../src/reconciliation/audit_reporting/infrastructure/exporters/openpyxl_excel_adapter.py`](../src/reconciliation/audit_reporting/infrastructure/exporters/openpyxl_excel_adapter.py) | Generador programático del archivo `.xlsx` con fórmulas dinámicas y Polars. |
 | **Modelo Excel Descargable** | [`showcase/Fintech_Reconciliation_Audit_Model.xlsx`](showcase/Fintech_Reconciliation_Audit_Model.xlsx) | Entregable interactivo de auditoría para showcase. |
 | **Preguntas de Negocio (CFO)** | [`003-cfo-business-questions-and-insights.md`](003-cfo-business-questions-and-insights.md) | Análisis de impacto de negocio, causa raíz y playbook con SLAs para el CFO. |
 | **Especificación BDD (Gherkin)** | [`../tests/acceptance/features/`](../tests/acceptance/features/) | 4 Features Gherkin como Living Documentation: Ingestión, 7 Anomalías, SLAs y Excel. |
-| **Dashboard RCA (Marimo)** | [`../src/reconciliation/interfaces/web/marimo/reconciliation_rca.py`](../src/reconciliation/interfaces/web/marimo/reconciliation_rca.py) | Notebook reactivo con DuckDB y Altair para análisis de causa raíz. |
+| **Dashboard RCA (Marimo)** | [`../src/reconciliation/rca_analytics/interfaces/web/marimo/reconciliation_rca.py`](../src/reconciliation/rca_analytics/interfaces/web/marimo/reconciliation_rca.py) | Notebook reactivo con DuckDB y Altair para análisis de causa raíz. |
 | **Reporte RCA Estático** | [`showcase/rca_dashboard.html`](showcase/rca_dashboard.html) | Exportación HTML del dashboard para showcase. |
-| **Adaptador Webhooks FinOps** | [`../src/reconciliation/infrastructure/notifications/webhook_notifier_adapter.py`](../src/reconciliation/infrastructure/notifications/webhook_notifier_adapter.py) | Despachador multi-canal (Slack Block Kit, Teams Adaptive Cards y WhatsApp). |
+| **Adaptador Webhooks FinOps** | [`../src/reconciliation/finops_monitoring/infrastructure/notifications/webhook_notifier_adapter.py`](../src/reconciliation/finops_monitoring/infrastructure/notifications/webhook_notifier_adapter.py) | Despachador multi-canal (Slack Block Kit, Teams Adaptive Cards y WhatsApp). |
 | **Umbrales FinOps (SLAs)** | [`../config/finops_thresholds.json`](../config/finops_thresholds.json) | Configuración declarativa de umbrales de STP, varianza, huérfanos y fees. |
 | **Guía de Incidentes FinOps** | [`005-finops-incident-response-and-guardrails.md`](005-finops-incident-response-and-guardrails.md) | Runbook operativo y protocolo de respuesta ante violaciones de SLA. |
 | **Blueprint de Arquitectura** | [`006-architecture-and-solution-design.md`](006-architecture-and-solution-design.md) | Bounded Contexts, Diagramas C4/Data Flow, Blueprint Animado y DX. |

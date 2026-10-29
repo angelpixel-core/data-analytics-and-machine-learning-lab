@@ -10,17 +10,15 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from reconciliation.application.commands import (
-    EvaluateFinOpsGuardrailsCommand,
-    ExportExcelAuditCommand,
+from reconciliation.audit_reporting import ExportExcelAuditCommand
+from reconciliation.finops_monitoring import EvaluateFinOpsGuardrailsCommand
+from reconciliation.interfaces.cli.container import build_container
+from reconciliation.reconciliation_engine import (
     GenerateSyntheticDataCommand,
-    RunReconciliationCommand,
-)
-from reconciliation.application.queries import (
     GetReconciliationSummaryQuery,
     GetTopVariancesByCurrencyQuery,
+    RunReconciliationCommand,
 )
-from reconciliation.interfaces.cli.container import build_container
 
 app = typer.Typer(
     name="reconcile-cli",
@@ -240,7 +238,11 @@ def cmd_export_html(
     ),
 ) -> None:
     """Exporta el Dashboard RCA de Marimo como reporte HTML estático autocontenido."""
-    notebook_path = base_dir / "src/reconciliation/interfaces/web/marimo/reconciliation_rca.py"
+    primary_nb = (
+        base_dir / "src/reconciliation/rca_analytics/interfaces/web/marimo/reconciliation_rca.py"
+    )
+    legacy_nb = base_dir / "src/reconciliation/interfaces/web/marimo/reconciliation_rca.py"
+    notebook_path = primary_nb if primary_nb.exists() else legacy_nb
     target_html = output_file or (base_dir / "docs/showcase/rca_dashboard.html")
     target_html.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
@@ -273,7 +275,11 @@ def cmd_serve_rca(
     ),
 ) -> None:
     """Inicia el servidor interactivo de Marimo para el Dashboard RCA (http://localhost:2718)."""
-    notebook_path = base_dir / "src/reconciliation/interfaces/web/marimo/reconciliation_rca.py"
+    primary_nb = (
+        base_dir / "src/reconciliation/rca_analytics/interfaces/web/marimo/reconciliation_rca.py"
+    )
+    legacy_nb = base_dir / "src/reconciliation/interfaces/web/marimo/reconciliation_rca.py"
+    notebook_path = primary_nb if primary_nb.exists() else legacy_nb
     cmd = [
         sys.executable,
         "-m",

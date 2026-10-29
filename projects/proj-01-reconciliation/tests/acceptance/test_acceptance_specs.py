@@ -14,15 +14,17 @@ from pathlib import Path
 import pytest
 from openpyxl import load_workbook
 from pytest_bdd import given, parsers, scenarios, then, when
-from reconciliation.domain.entities import FinOpsThresholds
-from reconciliation.domain.services import (
-    ACTION_MAPPINGS,
-    classify_audit_movement,
+from reconciliation.audit_reporting import OpenPyXLAuditExporterAdapter
+from reconciliation.finops_monitoring import (
+    FinOpsThresholds,
+    MultiChannelWebhookAdapter,
     evaluate_sla_rules,
 )
-from reconciliation.domain.value_objects import Currency, Money
-from reconciliation.infrastructure.exporters import OpenPyXLAuditExporterAdapter
-from reconciliation.infrastructure.notifications import MultiChannelWebhookAdapter
+from reconciliation.reconciliation_engine import (
+    ACTION_MAPPINGS,
+    classify_audit_movement,
+)
+from reconciliation.shared_kernel import Currency, Money
 
 scenarios(
     "features/01_multi_provider_ingestion_and_normalization.feature",

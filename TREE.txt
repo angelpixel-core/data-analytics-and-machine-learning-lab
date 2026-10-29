@@ -14,7 +14,8 @@
 │   │   ├── 008-clean-hexagonal-architecture-cli-and-dx-makefile.md
 │   │   ├── 009-architecture-and-solution-design-blueprint.md
 │   │   ├── 010-project-directory-refactoring-and-clean-root.md
-│   │   └── 011-testing-architecture-and-quality-pyramid.md
+│   │   ├── 011-testing-architecture-and-quality-pyramid.md
+│   │   └── 012-src-vertical-slices-modularization.md
 │   └── README.md
 ├── projects
 │   ├── proj-01-reconciliation
@@ -85,4 +86,4 @@
 ├── pyproject.toml
 └── uv.lock
 
-35 directories, 51 files
+35 directories, 52 files

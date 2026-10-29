@@ -4,13 +4,13 @@ from pathlib import Path
 
 import polars as pl
 import pytest
-from reconciliation.application.commands import RunReconciliationCommand
-from reconciliation.application.queries import (
-    GetRCAAnalyticsQuery,
+from reconciliation.interfaces.cli.container import build_container
+from reconciliation.rca_analytics import GetRCAAnalyticsQuery
+from reconciliation.reconciliation_engine import (
     GetReconciliationSummaryQuery,
     GetTopVariancesByCurrencyQuery,
+    RunReconciliationCommand,
 )
-from reconciliation.interfaces.cli.container import build_container
 
 
 @pytest.mark.integration

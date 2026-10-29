@@ -201,7 +201,7 @@ make stack/all
 
 ---
 
-## 📂 Estructura del Proyecto (Clean / Hexagonal Architecture)
+## 📂 Estructura del Proyecto (Vertical Slice Architecture)
 
 ```text
 proj-01-reconciliation/
@@ -228,6 +228,7 @@ proj-01-reconciliation/
 │   ├── 004-rca-dashboard-usage-guide.md           # Guía bloque a bloque del dashboard RCA (http://localhost:2718)
 │   ├── 005-finops-incident-response-and-guardrails.md # Runbook de monitoreo FinOps y alertas SLA
 │   ├── 006-architecture-and-solution-design.md   # Arquitectura de Sistemas, Bounded Contexts y Blueprint de Solución
+│   ├── 007-testing-strategy-and-quality-pyramid.md# Estrategia de Testing y Pirámide de Calidad de 4 Niveles
 │   ├── assets/
 │   │   └── walkthrough/                           # Capturas reales de evidencia CLI, Excel, Marimo (:2718) y HTML
 │   ├── publications/                              # Material editorial y difusión
@@ -238,22 +239,31 @@ proj-01-reconciliation/
 │       ├── portfolio-showcase.md                  # Ficha técnica y métricas para CMS
 │       └── rca_dashboard.html                     # Reporte interactivo estático del Dashboard RCA
 ├── src/
-│   └── reconciliation/                            # Paquete Clean / Hexagonal Architecture
-│       ├── domain/                                # Anillo 1: Value Objects (Money), Entidades, Eventos y Servicios puros
-│       ├── application/                           # Anillo 2: Commands, Queries y Ports (Interfaces/Protocols)
-│       ├── infrastructure/                        # Anillo 3: Adaptadores (DuckDB, Parquet, OpenPyXL, Webhooks, Rich)
-│       │   └── persistence/sql/                   # Pipeline analítico OLAP (reconcile_movements.sql)
-│       └── interfaces/                            # Anillo 4: Adaptadores Primarios (Driving)
-│           ├── cli/                               # Typer CLI (app.py) e Inyección de Dependencias (container.py)
-│           └── web/marimo/                        # Dashboard reactivo RCA (reconciliation_rca.py y layouts)
+│   └── reconciliation/                            # Paquete Vertical Slice Architecture
+│       ├── shared_kernel/                         # Value Objects transversales (Money, Currency, AuditStatus, DomainEvent)
+│       ├── reconciliation_engine/                 # Slice 1: Motor OLAP DuckDB, Ingesta, Summary y Rankings
+│       │   ├── domain/                            # Entidades (LedgerEntry, Statements, GroundTruth), eventos y servicios
+│       │   ├── application/                       # Commands (generate, reconcile) y Queries (summary, ranking)
+│       │   └── infrastructure/                    # Adaptadores DuckDB, Parquet y SQL analítico
+│       ├── finops_monitoring/                     # Slice 2: Guardrails SLA, severidades y alertas multicanal
+│       │   ├── domain/                            # FinOpsThresholds, RuleEvaluation, GuardrailReport y reglas SLA
+│       │   ├── application/                       # EvaluateFinOpsGuardrailsCommand & Handler
+│       │   └── infrastructure/                    # Adaptadores Rich Console y Webhooks (Slack/Teams/WhatsApp)
+│       ├── audit_reporting/                       # Slice 3: Modelo y Reportes de Auditoría Excel
+│       │   ├── application/                       # ExportExcelAuditCommand & Handler
+│       │   └── infrastructure/                    # OpenPyXLAuditExporterAdapter
+│       ├── rca_analytics/                         # Slice 4: Investigación de Causa Raíz (RCA) & Marimo
+│       │   ├── application/                       # GetRCAAnalyticsQuery & Handler
+│       │   └── interfaces/web/marimo/             # Aplicación reactiva Marimo (reconciliation_rca.py)
+│       └── interfaces/                            # Ensamblaje y Driving Adapters
+│           └── cli/                               # Typer CLI unificada (app.py) e Inyección (container.py)
 └── tests/
-    ├── conftest.py                                # Fixtures compartidos y reportero visual Rich
-    ├── features/
-    │   └── anomaly_detection_rules.feature        # Especificación ejecutable Gherkin en español
-    ├── test_bdd_anomalies.py                      # Step definitions BDD contra servicios de dominio
-    ├── test_excel_audit.py                        # Validación de fórmulas vivas y celdas KPI
-    ├── test_finops_guardrails.py                  # Pruebas unitarias e integración de SLA Guardrails
-    ├── test_reconciliation_smoke.py               # Validación de estructura hexagonal y Value Objects
-    └── test_sql_reconciliation.py                 # Test de precisión (100% vs Ground Truth) y Queries
+    ├── conftest.py                                # Reportero visual Rich y fixtures compartidas
+    ├── unit/                                      # Nivel 1: Modelos de dominio puros e invariantes Money
+    ├── integration/                               # Nivel 2: DuckDB SQL, Parquet y OpenPyXL Excel
+    ├── acceptance/                                # Nivel 3: Living Documentation BDD (4 Features Gherkin)
+    │   ├── features/                              # 01 Ingestión, 02 Anomalías, 03 FinOps SLA, 04 Excel
+    │   └── test_acceptance_specs.py               # Step definitions de pytest-bdd
+    └── e2e/                                       # Nivel 4: Subprocesos de caja negra sobre ejecutables CLI en bin/
 ```
 ```

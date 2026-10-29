@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
-from reconciliation.application.commands import EvaluateFinOpsGuardrailsCommand
+from reconciliation.finops_monitoring import EvaluateFinOpsGuardrailsCommand
 from reconciliation.interfaces.cli.container import build_container
 
 

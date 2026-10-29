@@ -87,61 +87,107 @@
 │   └── README.md
 ├── src
 │   └── reconciliation
-│       ├── application
-│       │   ├── commands
-│       │   │   ├── __init__.py
-│       │   │   ├── evaluate_finops_guardrails.py
-│       │   │   ├── export_excel_audit.py
-│       │   │   ├── generate_synthetic_data.py
-│       │   │   └── run_reconciliation.py
-│       │   ├── ports
-│       │   │   ├── __init__.py
-│       │   │   ├── engines.py
-│       │   │   ├── notifications.py
-│       │   │   └── repositories.py
-│       │   ├── queries
-│       │   │   ├── __init__.py
-│       │   │   ├── get_rca_analytics.py
-│       │   │   └── get_reconciliation_summary.py
+│       ├── audit_reporting
+│       │   ├── application
+│       │   │   ├── commands
+│       │   │   │   ├── __init__.py
+│       │   │   │   └── export_excel_audit.py
+│       │   │   ├── ports
+│       │   │   │   ├── __init__.py
+│       │   │   │   └── excel_exporter.py
+│       │   │   └── __init__.py
+│       │   ├── infrastructure
+│       │   │   ├── exporters
+│       │   │   │   ├── __init__.py
+│       │   │   │   └── openpyxl_excel_adapter.py
+│       │   │   └── __init__.py
 │       │   └── __init__.py
-│       ├── domain
-│       │   ├── __init__.py
-│       │   ├── entities.py
-│       │   ├── events.py
-│       │   ├── services.py
-│       │   └── value_objects.py
-│       ├── infrastructure
-│       │   ├── exporters
+│       ├── finops_monitoring
+│       │   ├── application
+│       │   │   ├── commands
+│       │   │   │   ├── __init__.py
+│       │   │   │   └── evaluate_guardrails.py
+│       │   │   ├── ports
+│       │   │   │   ├── __init__.py
+│       │   │   │   └── notifiers.py
+│       │   │   └── __init__.py
+│       │   ├── domain
 │       │   │   ├── __init__.py
-│       │   │   └── openpyxl_excel_adapter.py
-│       │   ├── generators
-│       │   │   ├── __init__.py
-│       │   │   └── synthetic_generator_adapter.py
-│       │   ├── notifications
-│       │   │   ├── __init__.py
-│       │   │   ├── rich_console_adapter.py
-│       │   │   └── webhook_notifier_adapter.py
-│       │   ├── persistence
-│       │   │   ├── sql
-│       │   │   │   └── reconcile_movements.sql
-│       │   │   ├── __init__.py
-│       │   │   ├── duckdb_adapter.py
-│       │   │   └── parquet_storage_adapter.py
+│       │   │   ├── entities.py
+│       │   │   ├── events.py
+│       │   │   ├── services.py
+│       │   │   └── value_objects.py
+│       │   ├── infrastructure
+│       │   │   ├── notifications
+│       │   │   │   ├── __init__.py
+│       │   │   │   ├── rich_console_adapter.py
+│       │   │   │   └── webhook_notifier_adapter.py
+│       │   │   └── __init__.py
 │       │   └── __init__.py
 │       ├── interfaces
 │       │   ├── cli
 │       │   │   ├── __init__.py
 │       │   │   ├── app.py
 │       │   │   └── container.py
-│       │   ├── web
-│       │   │   └── marimo
-│       │   │       ├── __marimo__
-│       │   │       │   └── session
-│       │   │       │       └── reconciliation_rca.py.json
-│       │   │       ├── layouts
-│       │   │       │   ├── reconciliation_rca.grid.json
-│       │   │       │   └── reconciliation_rca.slides.json
-│       │   │       └── reconciliation_rca.py
+│       │   └── __init__.py
+│       ├── rca_analytics
+│       │   ├── application
+│       │   │   ├── queries
+│       │   │   │   ├── __init__.py
+│       │   │   │   └── rca_analytics_query.py
+│       │   │   └── __init__.py
+│       │   ├── interfaces
+│       │   │   ├── web
+│       │   │   │   ├── marimo
+│       │   │   │   │   ├── __marimo__
+│       │   │   │   │   │   └── session
+│       │   │   │   │   │       └── reconciliation_rca.py.json
+│       │   │   │   │   ├── layouts
+│       │   │   │   │   │   ├── reconciliation_rca.grid.json
+│       │   │   │   │   │   └── reconciliation_rca.slides.json
+│       │   │   │   │   ├── __init__.py
+│       │   │   │   │   └── reconciliation_rca.py
+│       │   │   │   └── __init__.py
+│       │   │   └── __init__.py
+│       │   └── __init__.py
+│       ├── reconciliation_engine
+│       │   ├── application
+│       │   │   ├── commands
+│       │   │   │   ├── __init__.py
+│       │   │   │   ├── generate_synthetic_data.py
+│       │   │   │   └── run_reconciliation.py
+│       │   │   ├── ports
+│       │   │   │   ├── __init__.py
+│       │   │   │   ├── engines.py
+│       │   │   │   ├── generators.py
+│       │   │   │   └── storage.py
+│       │   │   ├── queries
+│       │   │   │   ├── __init__.py
+│       │   │   │   ├── ranking_query.py
+│       │   │   │   └── summary_query.py
+│       │   │   └── __init__.py
+│       │   ├── domain
+│       │   │   ├── __init__.py
+│       │   │   ├── entities.py
+│       │   │   ├── events.py
+│       │   │   └── services.py
+│       │   ├── infrastructure
+│       │   │   ├── generators
+│       │   │   │   ├── __init__.py
+│       │   │   │   └── synthetic_generator_adapter.py
+│       │   │   ├── persistence
+│       │   │   │   ├── sql
+│       │   │   │   │   └── reconcile_movements.sql
+│       │   │   │   ├── __init__.py
+│       │   │   │   ├── duckdb_adapter.py
+│       │   │   │   └── parquet_storage_adapter.py
+│       │   │   └── __init__.py
+│       │   └── __init__.py
+│       ├── shared_kernel
+│       │   ├── domain
+│       │   │   ├── __init__.py
+│       │   │   ├── events.py
+│       │   │   └── value_objects.py
 │       │   └── __init__.py
 │       └── __init__.py
 ├── tests
@@ -171,4 +217,4 @@
 ├── README.md
 └── TREE.txt
 
-44 directories, 128 files
+62 directories, 156 files
