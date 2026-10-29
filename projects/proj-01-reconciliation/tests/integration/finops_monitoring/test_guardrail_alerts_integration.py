@@ -14,7 +14,7 @@ from reconciliation.interfaces.cli.container import build_container
 @pytest.mark.reconciliation
 def test_run_finops_guardrails_exports_webhook_payload() -> None:
     """Valida la ejecución sobre reconciled_movements.parquet y exportación JSON multi-canal."""
-    proj_root = Path(__file__).resolve().parents[2]
+    proj_root = Path(__file__).resolve().parents[3]
     processed_parquet = proj_root / "data" / "processed" / "reconciled_movements.parquet"
     if not processed_parquet.exists():
         pytest.skip("reconciled_movements.parquet no existe aún; requiere ejecución previa.")

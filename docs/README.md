@@ -50,6 +50,11 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
 *   [**`008 - Refactorización Clean/Hexagonal Architecture, CLI Unificada (Typer + bin/) y Makefile Agnóstico`**](roadmap/008-clean-hexagonal-architecture-cli-and-dx-makefile.md):
     *   Separación en 4 anillos concéntricos (`domain`, `application`, `infrastructure`, `interfaces/cli`) dentro de `src/reconciliation/`.
     *   Inyección de dependencias, ejecutables en `bin/` y contrato DX agnóstico puro `make stack/{stage}` (`stack/all` y `stack/<stage>/help`).
+*   [**`012 - Refactorización a Vertical Slice Architecture en src/reconciliation`**](roadmap/012-src-vertical-slices-modularization.md):
+    *   Modularización por capacidad de negocio (`shared_kernel`, `reconciliation_engine`, `finops_monitoring`, `audit_reporting`, `rca_analytics`).
+*   [**`013 - Modularización de Tests por Vertical Slices en la Pirámide de Calidad`**](roadmap/013-tests-vertical-slices-modularization.md):
+    *   Reorganización bajo el patrón "Pyramid Outer, Vertical Slice Inner" (`unit/`, `integration/`, `acceptance/step_defs/`, `e2e/`).
+    *   Desacoplamiento de BDD en 4 step definitions independientes y test de integración para RCA DuckDB (41 tests).
 
 ---
 

@@ -8,7 +8,7 @@ import pytest
 @pytest.mark.unit
 def test_reconciliation_hexagonal_structure():
     """Verifica que los 4 slices verticales, shared_kernel y tests existan."""
-    proj_root = Path(__file__).resolve().parents[2]
+    proj_root = Path(__file__).resolve().parents[3]
     pkg_root = proj_root / "src" / "reconciliation"
 
     # Shared Kernel

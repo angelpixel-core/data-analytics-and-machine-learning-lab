@@ -143,3 +143,4 @@ windowed_metrics AS (
 SELECT *
 FROM windowed_metrics
 ORDER BY COALESCE(ledger_timestamp, provider_timestamp) ASC;
+

@@ -1,24 +1,32 @@
 .
+├── Makefile
+├── README.md
+├── TREE.txt
+├── compose.yml
 ├── docs
+│   ├── README.md
 │   ├── architecture
 │   │   └── lab-specification.md
 │   ├── cheatsheets
-│   ├── roadmap
-│   │   ├── 001-git-workflow-and-proj01-plan.md
-│   │   ├── 002-excel-audit-model-plan.md
-│   │   ├── 003-duckdb-sql-reconciliation-engine.md
-│   │   ├── 004-excel-audit-model-guide-and-fixes.md
-│   │   ├── 005-test-pyramid-bdd-and-mutation-strategy.md
-│   │   ├── 006-interactive-root-cause-analysis-dashboard.md
-│   │   ├── 007-finops-threshold-monitoring-and-alerting.md
-│   │   ├── 008-clean-hexagonal-architecture-cli-and-dx-makefile.md
-│   │   ├── 009-architecture-and-solution-design-blueprint.md
-│   │   ├── 010-project-directory-refactoring-and-clean-root.md
-│   │   ├── 011-testing-architecture-and-quality-pyramid.md
-│   │   └── 012-src-vertical-slices-modularization.md
-│   └── README.md
+│   └── roadmap
+│       ├── 001-git-workflow-and-proj01-plan.md
+│       ├── 002-excel-audit-model-plan.md
+│       ├── 003-duckdb-sql-reconciliation-engine.md
+│       ├── 004-excel-audit-model-guide-and-fixes.md
+│       ├── 005-test-pyramid-bdd-and-mutation-strategy.md
+│       ├── 006-interactive-root-cause-analysis-dashboard.md
+│       ├── 007-finops-threshold-monitoring-and-alerting.md
+│       ├── 008-clean-hexagonal-architecture-cli-and-dx-makefile.md
+│       ├── 009-architecture-and-solution-design-blueprint.md
+│       ├── 010-project-directory-refactoring-and-clean-root.md
+│       ├── 011-testing-architecture-and-quality-pyramid.md
+│       ├── 012-src-vertical-slices-modularization.md
+│       └── 013-tests-vertical-slices-modularization.md
 ├── projects
 │   ├── proj-01-reconciliation
+│   │   ├── Makefile
+│   │   ├── README.md
+│   │   ├── TREE.txt
 │   │   ├── bin
 │   │   │   ├── export
 │   │   │   ├── ingest
@@ -32,9 +40,6 @@
 │   │   │   ├── processed
 │   │   │   └── raw
 │   │   ├── docs
-│   │   │   ├── assets
-│   │   │   ├── publications
-│   │   │   ├── showcase
 │   │   │   ├── 001-walkthrough.md
 │   │   │   ├── 002-excel-audit-guide.md
 │   │   │   ├── 003-cfo-business-questions-and-insights.md
@@ -42,48 +47,44 @@
 │   │   │   ├── 005-finops-incident-response-and-guardrails.md
 │   │   │   ├── 006-architecture-and-solution-design.md
 │   │   │   ├── 007-testing-strategy-and-quality-pyramid.md
-│   │   │   └── README.md
+│   │   │   ├── README.md
+│   │   │   ├── assets
+│   │   │   ├── publications
+│   │   │   └── showcase
 │   │   ├── src
 │   │   │   └── reconciliation
-│   │   ├── tests
-│   │   │   ├── acceptance
-│   │   │   ├── e2e
-│   │   │   ├── integration
-│   │   │   ├── unit
-│   │   │   └── conftest.py
-│   │   ├── Makefile
-│   │   ├── README.md
-│   │   └── TREE.txt
+│   │   └── tests
+│   │       ├── acceptance
+│   │       ├── conftest.py
+│   │       ├── e2e
+│   │       ├── integration
+│   │       └── unit
 │   ├── proj-02-trading-anomaly
 │   │   └── README.md
 │   ├── proj-03-credit-scoring
 │   │   └── README.md
 │   └── proj-04-messaging-bi
 │       └── README.md
+├── pyproject.toml
 ├── shared
+│   ├── __init__.py
 │   ├── db
 │   │   └── __init__.py
 │   ├── docker
 │   │   └── init-scripts
 │   ├── generators
+│   │   ├── __init__.py
 │   │   ├── models
-│   │   │   ├── statements
 │   │   │   ├── __init__.py
 │   │   │   ├── ground_truth.py
-│   │   │   └── ledger.py
-│   │   ├── __init__.py
+│   │   │   ├── ledger.py
+│   │   │   └── statements
 │   │   └── reconciliation_generator.py
 │   ├── tests
 │   │   ├── test_reconciliation_generator.py
 │   │   └── test_shared_smoke.py
-│   ├── utils
-│   │   └── __init__.py
-│   └── __init__.py
-├── Makefile
-├── README.md
-├── TREE.txt
-├── compose.yml
-├── pyproject.toml
+│   └── utils
+│       └── __init__.py
 └── uv.lock
 
-35 directories, 52 files
+35 directories, 53 files

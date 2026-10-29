@@ -40,7 +40,7 @@ def _make_synthetic_reconciled_df(
 @pytest.mark.reconciliation
 def test_load_thresholds_from_config_file() -> None:
     """Verifica que el archivo config/finops_thresholds.json se cargue en la entidad de dominio."""
-    proj_root = Path(__file__).resolve().parents[2]
+    proj_root = Path(__file__).resolve().parents[3]
     cfg_path = proj_root / "config" / "finops_thresholds.json"
     thresholds = FinOpsThresholds.from_json_file(cfg_path)
 

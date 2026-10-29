@@ -165,7 +165,7 @@ make stack/monitor STRICT=false
 
 ### 7. Ejecución de la Pirámide de Calidad de 4 Niveles y Quality Gate
 
-El proyecto implementa una **Pirámide de Testing Automatizado de 4 Niveles** (40 tests en total) con **BDD Living Documentation** y pruebas de subproceso de caja negra:
+El proyecto implementa una **Pirámide de Testing Automatizado de 4 Niveles** (41 tests en total) con **BDD Living Documentation** y pruebas de subproceso de caja negra:
 
 ```text
                            ▲
@@ -174,7 +174,7 @@ El proyecto implementa una **Pirámide de Testing Automatizado de 4 Niveles** (4
                         /-------\      make stack/test/e2e
                        /   BDD   \     Nivel 3: Acceptance & Living Documentation (18 tests)
                       /-----------\    make stack/test/acceptance
-                     / Integration \   Nivel 2: Storage, DuckDB & OpenPyXL (4 tests)
+                     / Integration \   Nivel 2: Storage, DuckDB, OpenPyXL & RCA (5 tests)
                     /---------------\  make stack/test/integration
                    /   Unit Tests    \ Nivel 1: Domain Models & Money Invariants (13 tests)
                   /-------------------\ make stack/test/unit
@@ -183,14 +183,14 @@ El proyecto implementa una **Pirámide de Testing Automatizado de 4 Niveles** (4
 ```bash
 # 1. Ejecutar capas específicas de la pirámide de testing:
 make stack/test/unit          # Nivel 1: Modelos puros, Money e invariantes matemáticas (<0.2s)
-make stack/test/integration   # Nivel 2: Motores DuckDB, Parquet y generador Excel OpenPyXL (~1.4s)
-make stack/test/acceptance    # Nivel 3: 4 Features Gherkin BDD (contratos de negocio y SLA) (~0.8s)
+make stack/test/integration   # Nivel 2: Motores DuckDB, Parquet, OpenPyXL y RCA (~1.1s)
+make stack/test/acceptance    # Nivel 3: 4 Features Gherkin BDD (contratos de negocio y SLA) (~0.6s)
 make stack/test/e2e           # Nivel 4: Ejecución real de binarios en bin/ por subproceso (~3.9s)
 
-# 2. Ejecutar la suite completa de 40 tests con reporte visual Rich:
+# 2. Ejecutar la suite completa de 41 tests con reporte visual Rich:
 make stack/test
 
-# 3. Ejecutar el Quality Gate estático y dinámico (Ruff linter + Ruff formatter + 40 tests):
+# 3. Ejecutar el Quality Gate estático y dinámico (Ruff linter + Ruff formatter + 41 tests):
 make stack/check
 
 # 4. O ejecutar todo el pipeline de principio a fin (golden-path):
@@ -260,10 +260,17 @@ proj-01-reconciliation/
 └── tests/
     ├── conftest.py                                # Reportero visual Rich y fixtures compartidas
     ├── unit/                                      # Nivel 1: Modelos de dominio puros e invariantes Money
-    ├── integration/                               # Nivel 2: DuckDB SQL, Parquet y OpenPyXL Excel
+    │   ├── shared_kernel/                         # Value Objects (Money, Currency, AuditStatus)
+    │   ├── reconciliation_engine/                 # Entidades y arquitectura hexagonal
+    │   └── finops_monitoring/                     # Reglas de SLA, severidades y thresholds
+    ├── integration/                               # Nivel 2: Adaptadores I/O (DuckDB, Parquet, OpenPyXL, RCA)
+    │   ├── reconciliation_engine/                 # DuckDB OLAP, validación Ground Truth y SQL
+    │   ├── finops_monitoring/                     # Alertas webhook y monitor de guardrails
+    │   ├── audit_reporting/                       # Generador Excel OpenPyXL con fórmulas vivas
+    │   └── rca_analytics/                         # Consultas analíticas forenses de RCA
     ├── acceptance/                                # Nivel 3: Living Documentation BDD (4 Features Gherkin)
     │   ├── features/                              # 01 Ingestión, 02 Anomalías, 03 FinOps SLA, 04 Excel
-    │   └── test_acceptance_specs.py               # Step definitions de pytest-bdd
+    │   └── step_defs/                             # Step definitions modulares (test_01..04_steps.py)
     └── e2e/                                       # Nivel 4: Subprocesos de caja negra sobre ejecutables CLI en bin/
 ```
 ```

@@ -11,7 +11,7 @@ from reconciliation.interfaces.cli.container import build_container
 @pytest.mark.integration
 def test_build_audit_workbook(tmp_path: Path):
     """Valida el modelo Excel con fórmulas vivas y formato condicional institucional."""
-    project_root = Path(__file__).resolve().parents[2]
+    project_root = Path(__file__).resolve().parents[3]
     container = build_container()
     raw_dir = project_root / "data" / "raw"
     out_file = tmp_path / "test_audit_model.xlsx"

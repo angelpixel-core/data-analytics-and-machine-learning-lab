@@ -5,7 +5,6 @@ from pathlib import Path
 import polars as pl
 import pytest
 from reconciliation.interfaces.cli.container import build_container
-from reconciliation.rca_analytics import GetRCAAnalyticsQuery
 from reconciliation.reconciliation_engine import (
     GetReconciliationSummaryQuery,
     GetTopVariancesByCurrencyQuery,
@@ -16,7 +15,7 @@ from reconciliation.reconciliation_engine import (
 @pytest.mark.integration
 def test_reconciliation_output_schema():
     """Valida que DuckDB ejecute el FULL OUTER JOIN y proyecte todas las columnas de contrato."""
-    project_root = Path(__file__).resolve().parents[2]
+    project_root = Path(__file__).resolve().parents[3]
     container = build_container()
     df = container.run_reconciliation_handler.handle(
         RunReconciliationCommand(base_dir=project_root)
@@ -53,7 +52,7 @@ def test_reconciliation_output_schema():
 @pytest.mark.integration
 def test_ground_truth_accuracy_and_application_queries():
     """Valida 100% de coincidencia contra Ground Truth y ejecución de Application Query Handlers."""
-    project_root = Path(__file__).resolve().parents[2]
+    project_root = Path(__file__).resolve().parents[3]
     container = build_container()
     df = container.run_reconciliation_handler.handle(
         RunReconciliationCommand(base_dir=project_root)
@@ -88,14 +87,3 @@ def test_ground_truth_accuracy_and_application_queries():
     )
     assert len(ranking_rows) == 8
     assert all(int(r["variance_rank_in_currency"]) <= 2 for r in ranking_rows)
-
-    rca_df = container.rca_query_handler.handle(
-        GetRCAAnalyticsQuery(
-            parquet_path=parquet_path,
-            provider="PAYPAL",
-            statuses=["FX_SLIPPAGE", "FEE_DRIFT"],
-            min_abs_variance_usd=1.0,
-        )
-    )
-    assert rca_df.height > 0
-    assert set(rca_df["provider"].unique().to_list()) == {"PAYPAL"}

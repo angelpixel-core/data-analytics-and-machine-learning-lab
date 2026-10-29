@@ -1,4 +1,7 @@
-.
+projects/proj-01-reconciliation
+├── Makefile
+├── README.md
+├── TREE.txt
 ├── bin
 │   ├── export
 │   ├── ingest
@@ -22,6 +25,14 @@
 │       ├── wise_statement.csv
 │       └── wise_statement.parquet
 ├── docs
+│   ├── 001-walkthrough.md
+│   ├── 002-excel-audit-guide.md
+│   ├── 003-cfo-business-questions-and-insights.md
+│   ├── 004-rca-dashboard-usage-guide.md
+│   ├── 005-finops-incident-response-and-guardrails.md
+│   ├── 006-architecture-and-solution-design.md
+│   ├── 007-testing-strategy-and-quality-pyramid.md
+│   ├── README.md
 │   ├── assets
 │   │   └── walkthrough
 │   │       ├── rca-html-01-header-filters-kpis.png
@@ -54,104 +65,99 @@
 │   │       ├── step-14a-finops-guardrails-rich.png
 │   │       └── step-14b-finops-webhook-payload.png
 │   ├── publications
-│   │   ├── social-drafts
-│   │   │   ├── 01-linkedin
-│   │   │   │   ├── visual
-│   │   │   │   │   ├── image.gif
-│   │   │   │   │   ├── image.jpg
-│   │   │   │   │   └── prompt.md
-│   │   │   │   └── post.md
-│   │   │   ├── 02-x-carousel
-│   │   │   │   ├── visual
-│   │   │   │   │   ├── image.gif
-│   │   │   │   │   ├── image.jpg
-│   │   │   │   │   └── prompt.md
-│   │   │   │   └── thread-and-slides.md
-│   │   │   └── 03-short-video
-│   │   │       ├── visual
-│   │   │       │   ├── gif.gif
-│   │   │       │   └── prompt.md
-│   │   │       └── script.md
-│   │   └── article.md
-│   ├── showcase
-│   │   ├── Fintech_Reconciliation_Audit_Model.xlsx
-│   │   ├── portfolio-showcase.md
-│   │   └── rca_dashboard.html
-│   ├── 001-walkthrough.md
-│   ├── 002-excel-audit-guide.md
-│   ├── 003-cfo-business-questions-and-insights.md
-│   ├── 004-rca-dashboard-usage-guide.md
-│   ├── 005-finops-incident-response-and-guardrails.md
-│   ├── 006-architecture-and-solution-design.md
-│   ├── 007-testing-strategy-and-quality-pyramid.md
-│   └── README.md
+│   │   ├── article.md
+│   │   └── social-drafts
+│   │       ├── 01-linkedin
+│   │       │   ├── post.md
+│   │       │   └── visual
+│   │       │       ├── image.gif
+│   │       │       ├── image.jpg
+│   │       │       └── prompt.md
+│   │       ├── 02-x-carousel
+│   │       │   ├── thread-and-slides.md
+│   │       │   └── visual
+│   │       │       ├── image.gif
+│   │       │       ├── image.jpg
+│   │       │       └── prompt.md
+│   │       └── 03-short-video
+│   │           ├── script.md
+│   │           └── visual
+│   │               ├── gif.gif
+│   │               └── prompt.md
+│   └── showcase
+│       ├── Fintech_Reconciliation_Audit_Model.xlsx
+│       ├── portfolio-showcase.md
+│       └── rca_dashboard.html
 ├── src
 │   └── reconciliation
+│       ├── __init__.py
 │       ├── audit_reporting
+│       │   ├── __init__.py
 │       │   ├── application
+│       │   │   ├── __init__.py
 │       │   │   ├── commands
 │       │   │   │   ├── __init__.py
 │       │   │   │   └── export_excel_audit.py
-│       │   │   ├── ports
-│       │   │   │   ├── __init__.py
-│       │   │   │   └── excel_exporter.py
-│       │   │   └── __init__.py
-│       │   ├── infrastructure
-│       │   │   ├── exporters
-│       │   │   │   ├── __init__.py
-│       │   │   │   └── openpyxl_excel_adapter.py
-│       │   │   └── __init__.py
-│       │   └── __init__.py
+│       │   │   └── ports
+│       │   │       ├── __init__.py
+│       │   │       └── excel_exporter.py
+│       │   └── infrastructure
+│       │       ├── __init__.py
+│       │       └── exporters
+│       │           ├── __init__.py
+│       │           └── openpyxl_excel_adapter.py
 │       ├── finops_monitoring
+│       │   ├── __init__.py
 │       │   ├── application
+│       │   │   ├── __init__.py
 │       │   │   ├── commands
 │       │   │   │   ├── __init__.py
 │       │   │   │   └── evaluate_guardrails.py
-│       │   │   ├── ports
-│       │   │   │   ├── __init__.py
-│       │   │   │   └── notifiers.py
-│       │   │   └── __init__.py
+│       │   │   └── ports
+│       │   │       ├── __init__.py
+│       │   │       └── notifiers.py
 │       │   ├── domain
 │       │   │   ├── __init__.py
 │       │   │   ├── entities.py
 │       │   │   ├── events.py
 │       │   │   ├── services.py
 │       │   │   └── value_objects.py
-│       │   ├── infrastructure
-│       │   │   ├── notifications
-│       │   │   │   ├── __init__.py
-│       │   │   │   ├── rich_console_adapter.py
-│       │   │   │   └── webhook_notifier_adapter.py
-│       │   │   └── __init__.py
-│       │   └── __init__.py
+│       │   └── infrastructure
+│       │       ├── __init__.py
+│       │       └── notifications
+│       │           ├── __init__.py
+│       │           ├── rich_console_adapter.py
+│       │           └── webhook_notifier_adapter.py
 │       ├── interfaces
-│       │   ├── cli
-│       │   │   ├── __init__.py
-│       │   │   ├── app.py
-│       │   │   └── container.py
-│       │   └── __init__.py
+│       │   ├── __init__.py
+│       │   └── cli
+│       │       ├── __init__.py
+│       │       ├── app.py
+│       │       └── container.py
 │       ├── rca_analytics
+│       │   ├── __init__.py
 │       │   ├── application
-│       │   │   ├── queries
-│       │   │   │   ├── __init__.py
-│       │   │   │   └── rca_analytics_query.py
-│       │   │   └── __init__.py
-│       │   ├── interfaces
-│       │   │   ├── web
-│       │   │   │   ├── marimo
-│       │   │   │   │   ├── __marimo__
-│       │   │   │   │   │   └── session
-│       │   │   │   │   │       └── reconciliation_rca.py.json
-│       │   │   │   │   ├── layouts
-│       │   │   │   │   │   ├── reconciliation_rca.grid.json
-│       │   │   │   │   │   └── reconciliation_rca.slides.json
-│       │   │   │   │   ├── __init__.py
-│       │   │   │   │   └── reconciliation_rca.py
-│       │   │   │   └── __init__.py
-│       │   │   └── __init__.py
-│       │   └── __init__.py
+│       │   │   ├── __init__.py
+│       │   │   └── queries
+│       │   │       ├── __init__.py
+│       │   │       └── rca_analytics_query.py
+│       │   └── interfaces
+│       │       ├── __init__.py
+│       │       └── web
+│       │           ├── __init__.py
+│       │           └── marimo
+│       │               ├── __init__.py
+│       │               ├── __marimo__
+│       │               │   └── session
+│       │               │       └── reconciliation_rca.py.json
+│       │               ├── layouts
+│       │               │   ├── reconciliation_rca.grid.json
+│       │               │   └── reconciliation_rca.slides.json
+│       │               └── reconciliation_rca.py
 │       ├── reconciliation_engine
+│       │   ├── __init__.py
 │       │   ├── application
+│       │   │   ├── __init__.py
 │       │   │   ├── commands
 │       │   │   │   ├── __init__.py
 │       │   │   │   ├── generate_synthetic_data.py
@@ -161,60 +167,75 @@
 │       │   │   │   ├── engines.py
 │       │   │   │   ├── generators.py
 │       │   │   │   └── storage.py
-│       │   │   ├── queries
-│       │   │   │   ├── __init__.py
-│       │   │   │   ├── ranking_query.py
-│       │   │   │   └── summary_query.py
-│       │   │   └── __init__.py
+│       │   │   └── queries
+│       │   │       ├── __init__.py
+│       │   │       ├── ranking_query.py
+│       │   │       └── summary_query.py
 │       │   ├── domain
 │       │   │   ├── __init__.py
 │       │   │   ├── entities.py
 │       │   │   ├── events.py
 │       │   │   └── services.py
-│       │   ├── infrastructure
-│       │   │   ├── generators
-│       │   │   │   ├── __init__.py
-│       │   │   │   └── synthetic_generator_adapter.py
-│       │   │   ├── persistence
-│       │   │   │   ├── sql
-│       │   │   │   │   └── reconcile_movements.sql
-│       │   │   │   ├── __init__.py
-│       │   │   │   ├── duckdb_adapter.py
-│       │   │   │   └── parquet_storage_adapter.py
-│       │   │   └── __init__.py
-│       │   └── __init__.py
-│       ├── shared_kernel
-│       │   ├── domain
-│       │   │   ├── __init__.py
-│       │   │   ├── events.py
-│       │   │   └── value_objects.py
-│       │   └── __init__.py
-│       └── __init__.py
-├── tests
-│   ├── acceptance
-│   │   ├── features
-│   │   │   ├── 01_multi_provider_ingestion_and_normalization.feature
-│   │   │   ├── 02_anomaly_detection_rules.feature
-│   │   │   ├── 03_finops_sla_guardrails.feature
-│   │   │   └── 04_excel_audit_reporting.feature
-│   │   ├── __init__.py
-│   │   └── test_acceptance_specs.py
-│   ├── e2e
-│   │   ├── __init__.py
-│   │   └── test_cli_pipeline_e2e.py
-│   ├── integration
-│   │   ├── __init__.py
-│   │   ├── test_excel_audit.py
-│   │   ├── test_finops_guardrails_integration.py
-│   │   └── test_sql_reconciliation.py
-│   ├── unit
-│   │   ├── __init__.py
-│   │   ├── test_domain_money.py
-│   │   ├── test_finops_guardrails_unit.py
-│   │   └── test_reconciliation_smoke.py
-│   └── conftest.py
-├── Makefile
-├── README.md
-└── TREE.txt
+│       │   └── infrastructure
+│       │       ├── __init__.py
+│       │       ├── generators
+│       │       │   ├── __init__.py
+│       │       │   └── synthetic_generator_adapter.py
+│       │       └── persistence
+│       │           ├── __init__.py
+│       │           ├── duckdb_adapter.py
+│       │           ├── parquet_storage_adapter.py
+│       │           └── sql
+│       │               └── reconcile_movements.sql
+│       └── shared_kernel
+│           ├── __init__.py
+│           └── domain
+│               ├── __init__.py
+│               ├── events.py
+│               └── value_objects.py
+└── tests
+    ├── acceptance
+    │   ├── __init__.py
+    │   ├── features
+    │   │   ├── 01_multi_provider_ingestion_and_normalization.feature
+    │   │   ├── 02_anomaly_detection_rules.feature
+    │   │   ├── 03_finops_sla_guardrails.feature
+    │   │   └── 04_excel_audit_reporting.feature
+    │   └── step_defs
+    │       ├── __init__.py
+    │       ├── conftest.py
+    │       ├── test_01_ingestion_steps.py
+    │       ├── test_02_anomaly_steps.py
+    │       ├── test_03_finops_guardrails_steps.py
+    │       └── test_04_excel_audit_steps.py
+    ├── conftest.py
+    ├── e2e
+    │   ├── __init__.py
+    │   └── test_cli_pipeline_e2e.py
+    ├── integration
+    │   ├── __init__.py
+    │   ├── audit_reporting
+    │   │   ├── __init__.py
+    │   │   └── test_excel_audit.py
+    │   ├── finops_monitoring
+    │   │   ├── __init__.py
+    │   │   └── test_guardrail_alerts_integration.py
+    │   ├── rca_analytics
+    │   │   ├── __init__.py
+    │   │   └── test_rca_queries_integration.py
+    │   └── reconciliation_engine
+    │       ├── __init__.py
+    │       └── test_duckdb_sql_reconciliation.py
+    └── unit
+        ├── __init__.py
+        ├── finops_monitoring
+        │   ├── __init__.py
+        │   └── test_guardrail_rules.py
+        ├── reconciliation_engine
+        │   ├── __init__.py
+        │   └── test_reconciliation_domain.py
+        └── shared_kernel
+            ├── __init__.py
+            └── test_money_value_objects.py
 
-62 directories, 156 files
+70 directories, 169 files
