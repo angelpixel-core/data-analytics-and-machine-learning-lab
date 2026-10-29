@@ -69,12 +69,20 @@
 │   │       ├── 01-linkedin
 │   │       │   ├── post.md
 │   │       │   └── visual
+│   │       │       ├── image.gif
+│   │       │       ├── image.jpg
+│   │       │       └── prompt.md
 │   │       ├── 02-x-carousel
 │   │       │   ├── thread-and-slides.md
 │   │       │   └── visual
+│   │       │       ├── image.gif
+│   │       │       ├── image.jpg
+│   │       │       └── prompt.md
 │   │       └── 03-short-video
 │   │           ├── script.md
 │   │           └── visual
+│   │               ├── gif.gif
+│   │               └── prompt.md
 │   └── showcase
 │       ├── Fintech_Reconciliation_Audit_Model.xlsx
 │       ├── portfolio-showcase.md
@@ -98,8 +106,7 @@
 │       │   └── queries
 │       │       ├── __init__.py
 │       │       ├── get_rca_analytics.py
-│       │       ├── get_reconciliation_summary.py
-│       │       └── get_top_variances_by_currency.py
+│       │       └── get_reconciliation_summary.py
 │       ├── domain
 │       │   ├── __init__.py
 │       │   ├── entities.py
@@ -132,6 +139,9 @@
 │           │   └── container.py
 │           └── web
 │               └── marimo
+│                   ├── __marimo__
+│                   │   └── session
+│                   │       └── reconciliation_rca.py.json
 │                   ├── layouts
 │                   │   ├── reconciliation_rca.grid.json
 │                   │   └── reconciliation_rca.slides.json
@@ -145,3 +155,5 @@
     ├── test_finops_guardrails.py
     ├── test_reconciliation_smoke.py
     └── test_sql_reconciliation.py
+
+40 directories, 117 files

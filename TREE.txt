@@ -107,6 +107,7 @@
 │   │   │   │       └── 03-short-video
 │   │   │   │           ├── script.md
 │   │   │   │           └── visual
+│   │   │   │               ├── gif.gif
 │   │   │   │               └── prompt.md
 │   │   │   └── showcase
 │   │   │       ├── Fintech_Reconciliation_Audit_Model.xlsx
