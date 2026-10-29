@@ -89,6 +89,12 @@
 │   │   │       │   ├── block-07-orphan-diagnostics-module.png
 │   │   │       │   └── block-08-table-and-csv-export.png
 │   │   │       └── walkthrough
+│   │   │           ├── rca-html-01-header-filters-kpis.png
+│   │   │           ├── rca-html-02-module1-fx-slippage.png
+│   │   │           ├── rca-html-03-module2-fee-drift.png
+│   │   │           ├── rca-html-04-module3-settlement-lag.png
+│   │   │           ├── rca-html-05-module4-orphan-diagnostics.png
+│   │   │           ├── rca-html-06-table-and-csv-export.png
 │   │   │           ├── step-01-uv-sync.png
 │   │   │           ├── step-02a-ruff-check.png
 │   │   │           ├── step-02b-smoke-test.png

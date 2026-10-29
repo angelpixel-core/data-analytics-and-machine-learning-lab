@@ -21,21 +21,30 @@
 ### 1.1 Levantar el Servidor Interactivo en `http://localhost:2718/`
 
 ```bash
-# Modo Edición (recomendado para trabajar bloque a bloque e inspeccionar las celdas SQL/Python)
-uv run marimo edit projects/proj-01-reconciliation/notebooks/reconciliation_rca.py
+# Mediante el target canónico agnóstico del Makefile:
+make stack/serve PORT=2718
 
-# Modo Aplicación (vista limpia de solo lectura para presentaciones ejecutivas)
-uv run marimo run projects/proj-01-reconciliation/notebooks/reconciliation_rca.py
+# O invocando directamente Marimo en modo Edición (para trabajar bloque a bloque) o Aplicación:
+uv run marimo edit projects/proj-01-reconciliation/notebooks/reconciliation_rca.py --port 2718
+uv run marimo run projects/proj-01-reconciliation/notebooks/reconciliation_rca.py --port 2718
 ```
 
 ### 1.2 Exportar como Aplicación Web Estática (`rca_dashboard.html`)
 
 ```bash
+# Mediante el sub-target canónico agnóstico:
+make stack/export/html
+
+# O invocando directamente Marimo export:
 uv run python -m marimo export html \
   projects/proj-01-reconciliation/notebooks/reconciliation_rca.py \
   -o projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html \
   --no-include-code -f
 ```
+
+> ℹ️ **Diferencia entre el Servidor Reactivo (`http://localhost:2718`) y el Reporte HTML Estático (`rca_dashboard.html`):**
+> - **En `http://localhost:2718/` (`make stack/serve`):** Hay un proceso Python + DuckDB activo en segundo plano; al cambiar un filtro desplegable o mover el slider, DuckDB vuelve a ejecutar el SQL parametrizado en vivo.
+> - **En `rca_dashboard.html` (`open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html`):** Es un archivo HTML estático autocontenido que **no requiere ningún *live server* para visualizarse**. Oculta las celdas de código (`--no-include-code`), mantiene la interactividad Vega-Lite de los gráficos Altair (tooltips, zoom/pan) y muestra la instantánea global de las **1,500 transacciones** (los recortes individuales de esta vista limpia exportada también están disponibles en `docs/assets/walkthrough/rca-html-01..06.png`).
 
 ---
 

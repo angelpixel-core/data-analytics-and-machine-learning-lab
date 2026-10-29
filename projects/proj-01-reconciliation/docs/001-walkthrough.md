@@ -253,13 +253,13 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
   > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** En la consola vemos el encendido del servidor local de **Marimo** en `http://localhost:2718`, confirmando que las 20 celdas del notebook y las 1,518 filas del dataset se cargaron en apenas 12 milisegundos listos para responder en el navegador.
 
   ![Evidencia Paso 9B — Controles Interactivos y 6 KPI Cards del Dashboard RCA](assets/walkthrough/step-09b-rca-kpi-and-filters.png)
-  > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Esta es la parte superior de la aplicación web en `http://localhost:2718/`. Arriba el analista tiene los **4 filtros interactivos** (Proveedor, Divisa, Estado y un deslizador de Varianza Mínima en dólares para hacer simulaciones *"What-If"*), e inmediatamente debajo las **6 tarjetas de impacto financiero** que cambian en vivo cada vez que se mueve un filtro, mostrando la tasa de automatización STP, la cantidad de anomalías y la exposición máxima individual.
+  > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Esta es la parte superior de la aplicación web. Arriba el analista tiene los **4 filtros interactivos** (`Proveedor de Pago`, `Estado de Auditoría`, `Divisa Operativa` y el deslizador de `Varianza Mínima Absoluta (USD)` para hacer simulaciones *"What-If"*), e inmediatamente debajo las **6 tarjetas de impacto financiero**: sobre **`1,500`** registros seleccionados, una **Tasa STP Reactiva del `70.5%` (`1,057` cuadradas)**, **`443` anomalías/discrepancias**, una **Varianza Neta Filtrada de `$3,591.44 USD`**, una **Exposición Máxima Individual de `$3,473.55 USD`** y **`SETTLEMENT_LAG`** como anomalía dominante.
 
 ---
 
 ### Paso 10: Exportación Reproducible y Showcase del Dashboard Estático (`rca_dashboard.html`)
 
-* **Objetivo Técnico:** Exportar el notebook de Marimo como un artefacto web estático autocontenido (`deliverables/showcase/rca_dashboard.html`) para el portafolio y auditar sus 4 módulos gráficos de causa raíz.
+* **Objetivo Técnico:** Exportar el notebook de Marimo como un artefacto web estático autocontenido (`deliverables/showcase/rca_dashboard.html`) para el portafolio y auditar sus 4 módulos gráficos de causa raíz junto con la tabla de anomalías y exportador CSV.
 * **Comandos:**
 
   ```bash
@@ -267,28 +267,31 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
   make stack/export/html
   # (O vía entrypoint CLI de bin/: uv run python projects/proj-01-reconciliation/bin/export --format html)
 
-  # 2. Abrir el reporte interactivo en el navegador predeterminado
+  # 2. Abrir el reporte exportado directamente en el navegador (no requiere live server)
   open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
   ```
 
 * **Bajo el capó:**
-  1. El comando `marimo export html ... -f` ejecuta de principio a fin las 20 celdas del notebook validando que no existan excepciones, empaqueta las especificaciones interactivas Vega-Lite de **Altair** y sobrescribe limpiamente `deliverables/showcase/rca_dashboard.html` (~3 MB).
-  2. El reporte incluye los **4 Módulos Analíticos de Causa Raíz**:
-     * **Módulo 1 (`FX_SLIPPAGE`):** Dispersión de tasas implícitas y fuga cambiaria agregada por par de divisas y pasarela.
-     * **Módulo 2 (`FEE_DRIFT`):** Histograma de comisión porcentual efectiva frente a la línea roja del umbral contractual del **5.0%**.
-     * **Módulo 3 (`SETTLEMENT_LAG`):** Distribución horaria de retrasos de liquidación (ventana de 24h a 72h).
-     * **Módulo 4 (`ORPHAN_LEDGER` / `ORPHAN_PROVIDER`):** Serie temporal y proporción de eventos huérfanos por pasarela.
-  3. Incorpora además una tabla paginada de anomalías y un botón de descarga de evidencias en CSV para auditoría interna.
-* **Evidencia Visual (Exportación CLI + Los 4 Módulos Gráficos del Dashboard RCA):**
+  1. El comando `marimo export html ... --no-include-code -f` ejecuta de principio a fin las 20 celdas del notebook validando que no existan excepciones, oculta el código Python para presentar una interfaz ejecutiva limpia, empaqueta las especificaciones Vega-Lite de **Altair** y sobrescribe `deliverables/showcase/rca_dashboard.html` (~3 MB).
+  2. **¿Por qué no requiere *live server* para abrirse?** A diferencia de `make stack/serve` (`http://localhost:2718`, donde un kernel Python + DuckDB vivo recalcula el SQL al cambiar los dropdowns), `rca_dashboard.html` empaqueta la instantánea completa de los resultados (`1,500` registros) y los gráficos interactivos Vega-Lite en el propio archivo HTML para que pueda abrirse con doble clic (`file://`) o alojarse en cualquier CDN estático.
+  3. El reporte incluye los **4 Módulos Analíticos de Causa Raíz** y el **Exportador de Evidencias CSV**:
+     * **Módulo 1 (`FX_SLIPPAGE`):** Dispersión de tasas implícitas y fuga cambiaria agregada (`$1,700.87 USD` sobre `98` transacciones).
+     * **Módulo 2 (`FEE_DRIFT`):** Histograma de comisión porcentual efectiva frente a la línea roja del umbral contractual del **5.0%** (`120` transacciones sobre `1,459` calculables).
+     * **Módulo 3 (`SETTLEMENT_LAG`):** Distribución horaria de retrasos de liquidación frente al **SLA de 72h** con detección de fin de semana (`mediana 0.5h` y `470` transacciones en fin de semana / feriado).
+     * **Módulo 4 (`ORPHAN_LEDGER` / `ORPHAN_PROVIDER`):** Serie temporal diaria y anillo por proveedor (`80` transacciones huérfanas con exposición neta de `$1,890.57 USD`).
+* **Evidencia Visual (Exportación CLI + Los 4 Módulos Gráficos y Tabla de Anomalías en `rca_dashboard.html`):**
   ![Evidencia Paso 10A — Exportación HTML de Marimo](assets/walkthrough/step-10a-marimo-html-export-cli.png)
   > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Aquí vemos cómo todo el dashboard interactivo se empaqueta en un único archivo portátil `rca_dashboard.html` de `2.9 MB`. Esto permite enviarle el reporte por correo o subirlo al portafolio web para que un director o reclutador pueda explorar los gráficos en su navegador sin tener que instalar Python ni bases de datos.
 
-  ![Evidencia Paso 10B — Los 4 Módulos Analíticos en rca_dashboard.html](assets/walkthrough/step-10b-rca-charts-showcase.png)
-  > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** En este mosaico vemos los **4 diagnósticos de causa raíz** juntos:
-  > * **Arriba a la izquierda (Módulo 1 — FX Slippage):** Cuántos dólares se desviaron por diferencias de tipo de cambio en cada moneda (`ARS`, `EUR`, `GBP`, `USD`) comparando PayPal vs Wise.
-  > * **Arriba a la derecha (Módulo 2 — Fee Drift):** La línea roja punteada marca el tope de comisión del **5.0%** firmado por contrato; todas las barras naranjas a la derecha de esa línea son cobros abusivos de comisión (entre 6.5% y 8%) que debemos reclamar.
-  > * **Abajo a la izquierda (Módulo 3 — Settlement Lag):** Muestra cómo los pagos normales (azul) se liquidan rápido (<1 hora), mientras que los demorados (violeta, a la derecha de la línea de 24h) se extienden hasta 72 horas por retenciones de fin de semana.
-  > * **Abajo a la derecha (Módulo 4 — Orphan Records):** Cuantifica las transacciones perdidas entre sistemas (`21` y `20` en nuestro libro sin reflejo bancario, y `19` y `11` cobradas en pasarela sin asiento contable).
+  ![Evidencia Paso 10B — Los 4 Módulos Analíticos Reales en rca_dashboard.html](assets/walkthrough/step-10b-rca-charts-showcase.png)
+  > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** En este mosaico real capturado desde `rca_dashboard.html` vemos los **4 diagnósticos de causa raíz** juntos (cuyos recortes individuales en alta resolución se encuentran en `assets/walkthrough/rca-html-02..05`):
+  > * **Arriba a la izquierda (Módulo 1 — FX Slippage):** Muestra la dispersión de tasa cambiaria implícita vs. varianza en dólares, cuantificando **`$1,700.87 USD` de fuga agregada sobre `98` transacciones** con deslizamiento cambiario entre PayPal y Wise.
+  > * **Arriba a la derecha (Módulo 2 — Fee Drift):** La línea roja punteada marca el tope de comisión del **5.0%** firmado por contrato; a la derecha de esa línea identificamos **`120` transacciones** (entre 6.5% y 8.0% de comisión) sobre **`1,459` registros con fee calculable**.
+  > * **Abajo a la izquierda (Módulo 3 — Settlement Lag):** Muestra una **mediana de retraso de `0.5h`** frente a la línea roja de **`SLA 72h`**, distinguiendo en color naranja las **`470` transacciones que caen en fin de semana / feriado** (cuello de botella bancario).
+  > * **Abajo a la derecha (Módulo 4 — Orphan Diagnostics):** Serie temporal diaria y anillo de distribución por proveedor que contabiliza **`80` transacciones huérfanas detectadas** con una **exposición neta de `$1,890.57 USD`**.
+
+  ![Evidencia Paso 10C — Tabla de Anomalías Filtradas y Exportador CSV en rca_dashboard.html](assets/walkthrough/rca-html-06-table-and-csv-export.png)
+  > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Al final de `rca_dashboard.html` se presenta la **Tabla de Anomalías Filtradas (`443` registros, mostrando los `200` de mayor impacto encabezados por `TX-101285` con `$3,473.55 USD`)** y el botón **`⬇️ Descargar 443 anomalías filtradas (.csv)`** para entregar la evidencia lista al equipo de Compliance y Tesorería.
 
 ---
 

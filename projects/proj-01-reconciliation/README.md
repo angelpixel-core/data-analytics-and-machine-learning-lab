@@ -111,28 +111,49 @@ open projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliatio
 
 ### 5. Dashboard Interactivo de Análisis de Causa Raíz (Marimo) y Exportación HTML
 ```bash
-# Levanta el servidor interactivo de Root Cause Analysis (rca) en http://localhost:2718
+# 1. Modo Servidor Reactivo en vivo en http://localhost:2718 (con motor DuckDB + Python activo)
 make stack/serve PORT=2718
 
-# Exportar como reporte HTML estático autocontenido (o usar 'make stack/export' para Excel + HTML)
+# 2. Exportar como aplicación web estática autocontenida (o usar 'make stack/export' para Excel + HTML)
 make stack/export/html
 
+# 3. Abrir el reporte exportado directamente en el navegador (no requiere servidor activo)
 open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
 ```
 
-**Evidencia Visual (`http://localhost:2718/` — Edición Reactiva de Bloques y Tarjetas KPI):**
+> ℹ️ **Servidor Reactivo (`http://localhost:2718`) vs. Reporte HTML Estático (`rca_dashboard.html`):**
+> - **Con `make stack/serve` (`http://localhost:2718/`):** Marimo levanta un servidor con un kernel Python + DuckDB en vivo; al cambiar cualquier filtro desplegable o el deslizador de varianza, DuckDB recalcula las consultas SQL y redibuja las tarjetas y gráficos en milisegundos.
+> - **Al abrir `rca_dashboard.html` directamente (`open ...` sin live server):** El archivo es un **reporte web estático autocontenido** (`--no-include-code`) listo para compartir o alojar en un portafolio estático. No necesita servidor para visualizarse: conserva los gráficos interactivos Vega-Lite/Altair (con tooltips al pasar el cursor) y la instantánea global de las **1,500 transacciones** (mostrando las primeras 15 de 200 filas en la vista previa de la tabla).
+
+**Evidencia Visual 5.1 (`http://localhost:2718/` — Modo Edición Reactiva de Bloques y Celda SQL + KPIs):**
 
 ![Edición interactiva en Marimo http://localhost:2718 y tarjetas KPI del RCA Dashboard](docs/assets/rca-blocks/block-03-sql-and-kpi-cards.png)
 
-> 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** En la mitad superior observamos la celda viva de código en `http://localhost:2718/` donde el motor **DuckDB** aplica en milisegundos los filtros del usuario sobre el archivo Parquet conciliado; inmediatamente debajo se renderizan las **6 tarjetas de signos vitales de Tesorería**: de las **1,500 transacciones** auditadas, el **70.47% (`1,057` pagos)** se conciliaron automáticamente sin intervención humana (*STP Rate*), mientras que existen **443 discrepancias** que generan un descuadre neto de **$3,591.44 USD** (con una exposición máxima individual de **$3,495.55 USD** y una demora mediana de liquidación de **0.4 horas**).
+> 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** En la mitad superior observamos la celda viva de código en `http://localhost:2718/` donde el motor **DuckDB** aplica en milisegundos los filtros del usuario sobre el archivo Parquet conciliado; inmediatamente debajo se renderizan las **6 tarjetas de signos vitales de Tesorería** sobre las **1,500 transacciones** auditadas.
 
-**Evidencia Visual (4 Módulos Diagnósticos de Causa Raíz en `rca_dashboard.html`):**
+**Evidencia Visual 5.2 (`rca_dashboard.html` — Cabecera Institucional, Filtros Reactivos y 6 KPI Cards de Impacto Financiero):**
 
-![Módulos diagnósticos del RCA Dashboard: FX Slippage, Fee Drift, Settlement Lag y Huérfanos](docs/assets/walkthrough/step-10b-rca-charts-showcase.png)
+![Cabecera, filtros reactivos y 6 tarjetas KPI en rca_dashboard.html](docs/assets/walkthrough/rca-html-01-header-filters-kpis.png)
 
-> 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Esta vista consolida los **4 módulos visuales de investigación forense** del reporte exportado (`rca_dashboard.html`): **(1) FX Slippage** aislando la pérdida cambiaria de **$360.21 USD** en `111` operaciones cross-border; **(2) Fee Drift** marcando con una línea roja el límite contractual del **5.0%** violado en `119` cobros por recargos ocultos de pasarela; **(3) Settlement Lag** evidenciando las `142` operaciones retenidas más de 24h por corte bancario o fin de semana; y **(4) Diagnóstico de Huérfanos** separando los **$9,424.98 USD** en cobros pendientes de liquidar (`ORPHAN_LEDGER`) frente a los **-$6,193.75 USD** cobrados sin asiento interno (`ORPHAN_PROVIDER`).
+> 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Esta es la vista superior del reporte exportado `rca_dashboard.html` abierto directamente en el navegador. Muestra la botonera de **Filtros Reactivos de Investigación** (`Proveedor de Pago`, `Estado de Auditoría`, `Divisa Operativa` y `Varianza Mínima Absoluta`) seguida del **Resumen Ejecutivo**: de las **1,500 transacciones**, el **70.5% (`1,057` de `1,500`)** cuadraron automáticamente sin intervención humana (*Tasa STP Reactiva*), mientras que existen **443 anomalías/discrepancias** que acumulan una **varianza neta filtrada de `$3,591.44 USD`**, con una **exposición máxima individual de `$3,473.55 USD`** y siendo **`SETTLEMENT_LAG`** la anomalía más frecuente del lote.
 
-> 📘 Consulta la [**Guía de Uso del Dashboard RCA Interactivo (Desglose Bloque a Bloque en `http://localhost:2718/`)**](docs/004-rca-dashboard-usage-guide.md) para revisar la especificación técnica, la captura individual y la interpretación de negocio de cada uno de los **8 bloques** que componen `notebooks/reconciliation_rca.py`.
+**Evidencia Visual 5.3 (`rca_dashboard.html` — Mosaico de los 4 Módulos Diagnósticos de Causa Raíz en Altair):**
+
+![Módulos diagnósticos reales del RCA Dashboard en rca_dashboard.html: FX Slippage, Fee Drift, Settlement Lag y Huérfanos](docs/assets/walkthrough/step-10b-rca-charts-showcase.png)
+
+> 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Esta vista consolida los **4 módulos visuales de investigación forense** tal como se renderizan en `rca_dashboard.html` (y cuyos recortes individuales en alta resolución también están disponibles en `docs/assets/walkthrough/rca-html-02..05`):
+> 1. **🔀 Módulo 1 · Deslizamiento Cambiario (`FX Slippage` — arriba izq.):** Gráfico de dispersión de tasa cambiaria implícita vs. varianza absoluta en dólares, cuantificando una **fuga agregada de `$1,700.87 USD` sobre `98` transacciones** con deslizamiento cambiario entre PayPal y Wise.
+> 2. **💸 Módulo 2 · Auditoría de Tarifas (`Fee Drift` — arriba der.):** Histograma de comisión relativa donde la línea vertical roja marca el **`Umbral 5%`** contractual; identifica exactamente **`120` transacciones** que superan el tope del **5.0%** (en la franja del 6.5% al 8.0%) sobre un total de **`1,459` registros con fee calculable**.
+> 3. **⏱️ Módulo 3 · Cuello de Botella Operativo (`Settlement Lag` — abajo izq.):** Distribución de horas de retraso en liquidación frente a la línea roja de **`SLA 72h`**, revelando una **mediana de retraso de `0.5h`** pero advirtiendo que **`470` transacciones caen en fin de semana / feriado** (barras naranjas), explicando los cuellos de botella de acreditación bancaria.
+> 4. **👻 Módulo 4 · Diagnóstico de Pérdida de Eventos (`Orphan Ledger / Provider` — abajo der.):** Serie temporal diaria y gráfico de anillo por proveedor que aísla las **`80` transacciones huérfanas detectadas** con una **exposición neta de `$1,890.57 USD`**, distinguiendo entre cobros sin confirmación de pasarela (`ORPHAN_LEDGER`) y cobros sin asiento interno (`ORPHAN_PROVIDER`).
+
+**Evidencia Visual 5.4 (`rca_dashboard.html` — Tabla de Anomalías Filtradas y Exportador CSV para Compliance):**
+
+![Tabla de Anomalías Filtradas y Exportador CSV en rca_dashboard.html](docs/assets/walkthrough/rca-html-06-table-and-csv-export.png)
+
+> 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** En el cierre del reporte `rca_dashboard.html` vemos la **Tabla de Anomalías Filtradas (`443` registros, mostrando `200` ordenados de mayor a menor varianza, encabezados por `TX-101285` con `$3,473.55 USD` y `TX-100171` con `$3,451.75 USD`)** junto con el bloque **📥 Exportador de Evidencias para Compliance**, cuyo botón **`⬇️ Descargar 443 anomalías filtradas (.csv)`** permite al auditor descargar al instante la planilla de respaldo para reclamos bancarios o ajustes contables.
+
+> 📘 Consulta la [**Guía de Uso del Dashboard RCA Interactivo (Desglose Bloque a Bloque en `http://localhost:2718/` y `rca_dashboard.html`)**](docs/004-rca-dashboard-usage-guide.md) para revisar la especificación técnica, la captura individual y la interpretación de negocio de cada uno de los **8 bloques** que componen `notebooks/reconciliation_rca.py`.
 
 ### 6. Monitoreo FinOps de Umbrales y Despacho de Alertas (SLA Guardrails)
 ```bash
