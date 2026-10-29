@@ -124,7 +124,7 @@ make stack/monitor            # [guardrails] Ejecuta FinOps SLA Guardrails + pay
 make stack/check              # [test|lint]  Ejecuta Ruff Linter, Ruff Formatter y la pirámide de 18 pruebas Pytest
 ```
 
-> 📖 Para una guía interactiva paso a paso de 14 etapas con explicaciones bajo el capó y 22 capturas reales de evidencia, consulta el [**Walkthrough / Golden Path del Proyecto 01**](projects/proj-01-reconciliation/docs/001-walkthrough.md) y la [**Guía de Arquitectura Clean/Hexagonal, CLI y Makefile**](projects/proj-01-reconciliation/docs/006-hexagonal-architecture-cli-and-dx-guide.md).
+> 📖 Para una guía interactiva paso a paso de 14 etapas con explicaciones bajo el capó y 22 capturas reales de evidencia, consulta el [**Walkthrough / Golden Path del Proyecto 01**](projects/proj-01-reconciliation/docs/001-walkthrough.md) y la [**Guía de Arquitectura de Sistemas, Bounded Contexts y Blueprint de Solución**](projects/proj-01-reconciliation/docs/006-architecture-and-solution-design.md).
 
 ---
 

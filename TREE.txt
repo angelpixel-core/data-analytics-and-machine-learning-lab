@@ -19,7 +19,8 @@
 │       ├── 005-test-pyramid-bdd-and-mutation-strategy.md
 │       ├── 006-interactive-root-cause-analysis-dashboard.md
 │       ├── 007-finops-threshold-monitoring-and-alerting.md
-│       └── 008-clean-hexagonal-architecture-cli-and-dx-makefile.md
+│       ├── 008-clean-hexagonal-architecture-cli-and-dx-makefile.md
+│       └── 009-architecture-and-solution-design-blueprint.md
 
 ├── projects
 │   ├── proj-01-reconciliation
@@ -77,7 +78,7 @@
 │   │   │   ├── 003-cfo-business-questions-and-insights.md
 │   │   │   ├── 004-rca-dashboard-usage-guide.md
 │   │   │   ├── 005-finops-incident-response-and-guardrails.md
-│   │   │   ├── 006-hexagonal-architecture-cli-and-dx-guide.md
+│   │   │   ├── 006-architecture-and-solution-design.md
 │   │   │   └── assets
 │   │   │       └── walkthrough
 │   │   │           ├── rca-html-01-header-filters-kpis.png
@@ -111,6 +112,9 @@
 │   │   │           └── step-14b-finops-webhook-payload.png
 
 │   │   ├── notebooks
+│   │   │   ├── layouts
+│   │   │   │   ├── reconciliation_rca.grid.json
+│   │   │   │   └── reconciliation_rca.slides.json
 │   │   │   └── reconciliation_rca.py
 │   │   ├── sql
 │   │   │   └── reconcile_movements.sql

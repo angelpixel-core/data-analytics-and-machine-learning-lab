@@ -67,8 +67,8 @@ Recorridos secuenciales paso a paso para ejecutar, probar y auditar los data pro
     *   Manual de ejecución interactiva y exportación estática (`rca_dashboard.html`) de los 4 módulos analíticos en Altair.
 *   [**`Proyecto 01: Guía de Monitoreo FinOps, Guardrails y Respuesta a Incidentes`**](../projects/proj-01-reconciliation/docs/005-finops-incident-response-and-guardrails.md):
     *   Matriz de los 4 SLA Gates, payloads para Slack Block Kit / Teams Adaptive Cards / WhatsApp y protocolo de escalamiento operativo.
-*   [**`Proyecto 01: Guía de Arquitectura Clean/Hexagonal, CLI (Typer + bin/) y Makefile Agnóstico`**](../projects/proj-01-reconciliation/docs/006-hexagonal-architecture-cli-and-dx-guide.md):
-    *   Especificación de las 4 capas hexagonales (`domain`, `application`, `infrastructure`, `interfaces`), componentes candidatos a `shared/` y contrato canónico `make stack/{stage}`.
+*   [**`Proyecto 01: Arquitectura de Sistemas, Bounded Contexts y Blueprint de Solución`**](../projects/proj-01-reconciliation/docs/006-architecture-and-solution-design.md):
+    *   Bounded Context formal `Financial Reconciliation & Settlement Audit`, diagramas C4 y Data Flow, Blueprint animado para frontend CMS y especificación DX.
 *   [**`Proyecto 01: Centro de Documentación`**](../projects/proj-01-reconciliation/docs/README.md):
     *   Índice estructurado y orden de lectura recomendado para el Proyecto 01.
 

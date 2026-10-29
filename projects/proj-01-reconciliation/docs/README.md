@@ -16,7 +16,7 @@ reconciliation/docs/
 ├── 003-cfo-business-questions-and-insights.md # Paso 3: Preguntas de negocio e insights para el CFO
 ├── 004-rca-dashboard-usage-guide.md           # Paso 4: Guía de uso del dashboard RCA interactivo (Marimo)
 ├── 005-finops-incident-response-and-guardrails.md # Paso 5: Monitoreo FinOps, Guardrails y Respuesta a Incidentes
-└── 006-hexagonal-architecture-cli-and-dx-guide.md # Paso 6: Arquitectura Clean/Hexagonal, CLI (Typer+bin/) y Makefile
+└── 006-architecture-and-solution-design.md     # Paso 6: Arquitectura de Sistemas, Bounded Contexts y Blueprint
 ```
 
 ### 1. [001 - Guía de Ejecución de Punta a Punta (Walkthrough / Golden Path en 14 Pasos)](001-walkthrough.md)
@@ -52,10 +52,10 @@ reconciliation/docs/
 * **Audiencia:** Ingenieros de Confiabilidad Financiera (FinOps), Tesorería, Plataforma y DevOps.
 * **Propósito:** Documentar los 4 SLA Gates automatizados (`finops_thresholds.json`), el caso de uso `EvaluateFinOpsGuardrailsCommand`, el despachador de alertas multi-canal (Rich Console, Slack Block Kit, Teams Adaptive Cards y WhatsApp Cloud API) y el protocolo de escalamiento por severidad (`INFO`, `WARNING`, `CRITICAL`).
 
-### 6. [006 - Guía de Arquitectura Clean/Hexagonal, CLI (`Typer` + `bin/`) y `Makefile` Agnóstico (`make stack/...`)](006-hexagonal-architecture-cli-and-dx-guide.md)
+### 6. [006 - Arquitectura de Sistemas, Bounded Contexts y Blueprint de Solución](006-architecture-and-solution-design.md)
 
-* **Audiencia:** Arquitectos de Software, Staff Engineers, Desarrolladores y Evaluadores Técnicos.
-* **Propósito:** Especificar las 4 capas de la arquitectura hexagonal (`domain`, `application`, `infrastructure`, `interfaces/cli`) dentro de `src/reconciliation/`, los componentes marcados con `# INFO: [SHARED-CANDIDATE]` para futura extracción a `shared/`, los ejecutables de `bin/` y el contrato DX canónico `make stack/{stage}` (incluyendo `make stack/all` y `make stack/<stage>/help`).
+* **Audiencia:** Solutions Architects, Staff Engineers, Tech Leads, Desarrolladores Frontend/Fullstack y Evaluadores Técnicos.
+* **Propósito:** Especificar el Bounded Context formal `Financial Reconciliation & Settlement Audit`, el Ubiquitous Language, la arquitectura hexagonal en 4 capas concéntricas con diagramas Mermaid (C4 Component y Data Flow Sequence), la especificación interactiva del Blueprint Animado fotograma por fotograma (para frontend SVG/Canvas/React) y el contrato DX desacoplado en `bin/` y `Makefile`.
 
 ---
 
@@ -77,7 +77,7 @@ reconciliation/docs/
 | **Adaptador Webhooks FinOps** | [`../src/reconciliation/infrastructure/notifications/webhook_notifier_adapter.py`](../src/reconciliation/infrastructure/notifications/webhook_notifier_adapter.py) | Despachador multi-canal (Slack Block Kit, Teams Adaptive Cards y WhatsApp). |
 | **Umbrales FinOps (SLAs)** | [`../config/finops_thresholds.json`](../config/finops_thresholds.json) | Configuración declarativa de umbrales de STP, varianza, huérfanos y fees. |
 | **Guía de Incidentes FinOps** | [`005-finops-incident-response-and-guardrails.md`](005-finops-incident-response-and-guardrails.md) | Runbook operativo y protocolo de respuesta ante violaciones de SLA. |
-| **Guía de Arquitectura y DX** | [`006-hexagonal-architecture-cli-and-dx-guide.md`](006-hexagonal-architecture-cli-and-dx-guide.md) | Especificación de capas hexagonales, `bin/` y `Makefile` agnóstico. |
+| **Blueprint de Arquitectura** | [`006-architecture-and-solution-design.md`](006-architecture-and-solution-design.md) | Bounded Contexts, Diagramas C4/Data Flow, Blueprint Animado y DX. |
 | **Suite de Pruebas Piramidal** | [`../tests/`](../tests/) | Pruebas organizadas por capas (`unit`, `integration`, `bdd`) con reportero visual Rich. |
 | **Artículo Técnico Madre** | [`../deliverables/article.md`](../deliverables/article.md) | Publicación técnica en profundidad (~9 min) para CMS y blog. |
 

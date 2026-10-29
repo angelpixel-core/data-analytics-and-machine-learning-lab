@@ -51,7 +51,7 @@ Para comprender e interactuar a fondo con este proyecto, se recomienda familiari
   - [x] `docs/003-cfo-business-questions-and-insights.md`: Preguntas estratégicas del CFO, cuantificación de capital en riesgo y matriz de SLAs.
   - [x] `docs/004-rca-dashboard-usage-guide.md`: Guía operativa bloque a bloque del dashboard interactivo de Análisis de Causa Raíz en Marimo.
   - [x] `docs/005-finops-incident-response-and-guardrails.md`: Protocolo de escalamiento y monitoreo continuo de umbrales FinOps.
-  - [x] `docs/006-hexagonal-architecture-cli-and-dx-guide.md`: Especificación de las 4 capas Clean/Hexagonal, CLI (`Typer` + `bin/`) y `Makefile` agnóstico.
+  - [x] `docs/006-architecture-and-solution-design.md`: Especificación de Arquitectura de Sistemas, Bounded Contexts, Diagramas C4/Data Flow y Blueprint de Solución Animado.
 
 ---
 
@@ -200,7 +200,7 @@ proj-01-reconciliation/
 │   ├── 003-cfo-business-questions-and-insights.md # Preguntas estratégicas e insights para el CFO
 │   ├── 004-rca-dashboard-usage-guide.md           # Guía bloque a bloque del dashboard RCA (http://localhost:2718)
 │   ├── 005-finops-incident-response-and-guardrails.md # Runbook de monitoreo FinOps y alertas SLA
-│   ├── 006-hexagonal-architecture-cli-and-dx-guide.md # Especificación Clean/Hexagonal, CLI y Makefile
+│   ├── 006-architecture-and-solution-design.md   # Arquitectura de Sistemas, Bounded Contexts y Blueprint de Solución
 │   └── assets/
 │       └── walkthrough/                           # Capturas reales de evidencia CLI, Excel, Marimo (:2718) y HTML
 ├── src/
