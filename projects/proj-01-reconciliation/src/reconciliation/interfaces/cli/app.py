@@ -215,7 +215,7 @@ def cmd_export_excel(
     """Genera el modelo interactivo de auditoría en Excel (.xlsx) con fórmulas vivas."""
     container = build_container()
     target_xlsx = output_file or (
-        base_dir / "deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx"
+        base_dir / "docs/showcase/Fintech_Reconciliation_Audit_Model.xlsx"
     )
     container.export_excel_handler.handle(
         ExportExcelAuditCommand(
@@ -240,8 +240,8 @@ def cmd_export_html(
     ),
 ) -> None:
     """Exporta el Dashboard RCA de Marimo como reporte HTML estático autocontenido."""
-    notebook_path = base_dir / "notebooks/reconciliation_rca.py"
-    target_html = output_file or (base_dir / "deliverables/showcase/rca_dashboard.html")
+    notebook_path = base_dir / "src/reconciliation/interfaces/web/marimo/reconciliation_rca.py"
+    target_html = output_file or (base_dir / "docs/showcase/rca_dashboard.html")
     target_html.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
         sys.executable,
@@ -273,7 +273,7 @@ def cmd_serve_rca(
     ),
 ) -> None:
     """Inicia el servidor interactivo de Marimo para el Dashboard RCA (http://localhost:2718)."""
-    notebook_path = base_dir / "notebooks/reconciliation_rca.py"
+    notebook_path = base_dir / "src/reconciliation/interfaces/web/marimo/reconciliation_rca.py"
     cmd = [
         sys.executable,
         "-m",

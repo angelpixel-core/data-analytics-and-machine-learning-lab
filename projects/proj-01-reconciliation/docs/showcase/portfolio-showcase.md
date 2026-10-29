@@ -45,8 +45,8 @@ flowchart TD
 
     subgraph S3["3. Entregables & Visualización"]
         PQT["data/processed/<br/>reconciled_movements.parquet"]
-        XLS["deliverables/showcase/<br/>Fintech_Reconciliation_Audit_Model.xlsx"]
-        CMS["deliverables/<br/>article.md & social-drafts/"]
+        XLS["docs/showcase/<br/>Fintech_Reconciliation_Audit_Model.xlsx"]
+        CMS["docs/publications/<br/>article.md & social-drafts/"]
     end
 
     CL --> CTE1
@@ -72,16 +72,16 @@ flowchart TD
 
 ## 📂 Enlaces a Entregables y Código
 
-- 📖 **Artículo Técnico Completo:** [`deliverables/article.md`](../article.md)  
-- 🚀 **Walkthrough / Golden Path (10 Pasos):** [`docs/001-walkthrough.md`](../../docs/001-walkthrough.md)  
-- 📘 **Guía de Interfaz Excel:** [`docs/002-excel-audit-guide.md`](../../docs/002-excel-audit-guide.md)  
-- 📗 **Modelo de Auditoría en Excel:** [`deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](./Fintech_Reconciliation_Audit_Model.xlsx)  
-- ⚡ **Consultas SQL Analíticas:** [`sql/reconcile_movements.sql`](../../sql/reconcile_movements.sql)  
+- 📖 **Artículo Técnico Completo:** [`docs/publications/article.md`](../publications/article.md)  
+- 🚀 **Walkthrough / Golden Path (14 Pasos):** [`docs/001-walkthrough.md`](../001-walkthrough.md)  
+- 📘 **Guía de Interfaz Excel:** [`docs/002-excel-audit-guide.md`](../002-excel-audit-guide.md)  
+- 📗 **Modelo de Auditoría en Excel:** [`docs/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](./Fintech_Reconciliation_Audit_Model.xlsx)  
+- ⚡ **Consultas SQL Analíticas:** [`src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql`](../../src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql)  
 - 🧪 **Generador Sintético Determinista:** [`shared/generators/reconciliation_generator.py`](../../../../shared/generators/reconciliation_generator.py)  
 - 📱 **Social Drafts & Content Engine:**
-  - [LinkedIn Post & Visual Asset](../social-drafts/01-linkedin/)
-  - [X / Instagram Thread, Carousel & Visual Asset](../social-drafts/02-x-carousel/)
-  - [TikTok / Reels Video Script & Visual Asset](../social-drafts/03-short-video/)
+  - [LinkedIn Post & Visual Asset](../publications/social-drafts/01-linkedin/)
+  - [X / Instagram Thread, Carousel & Visual Asset](../publications/social-drafts/02-x-carousel/)
+  - [TikTok / Reels Video Script & Visual Asset](../publications/social-drafts/03-short-video/)
 
 ---
 

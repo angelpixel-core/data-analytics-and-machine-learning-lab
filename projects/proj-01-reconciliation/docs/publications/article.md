@@ -66,7 +66,7 @@ flowchart TD
 
 ## 3. Del Excel Operativo al Motor OLAP Columnar
 
-En las operaciones diarias de back-office contable, el primer punto de contacto suele ser una hoja de cálculo. Diseñamos un modelo automatizado en Excel ([`deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](showcase/Fintech_Reconciliation_Audit_Model.xlsx)) empleando fórmulas vivas de cruce (`COUNTA`, `COUNTIF`, `SUMIF`), tarjetas KPI ejecutivas y una fórmula anidada multicondicional para dar visibilidad inmediata al equipo de operaciones:
+En las operaciones diarias de back-office contable, el primer punto de contacto suele ser una hoja de cálculo. Diseñamos un modelo automatizado en Excel ([`docs/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](../showcase/Fintech_Reconciliation_Audit_Model.xlsx)) empleando fórmulas vivas de cruce (`COUNTA`, `COUNTIF`, `SUMIF`), tarjetas KPI ejecutivas y una fórmula anidada multicondicional para dar visibilidad inmediata al equipo de operaciones:
 
 ```excel
 =IF(G4="NOT_FOUND", "ORPHAN_LEDGER",
@@ -85,7 +85,7 @@ Aquí es donde entra el paradigma **OLAP (Online Analytical Processing)** utiliz
 
 ## 4. Arquitectura de Consultas con CTEs y Window Functions
 
-El motor SQL ([`projects/proj-01-reconciliation/sql/reconcile_movements.sql`](../sql/reconcile_movements.sql)) estructura el pipeline de transformación en etapas modulares:
+El motor SQL ([`reconcile_movements.sql`](../src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql)) estructura el pipeline de transformación en etapas modulares:
 
 ### Decisión de Ingeniería: Céntimos Enteros (*Minor Currency Units*)
 

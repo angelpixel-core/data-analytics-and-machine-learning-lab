@@ -22,8 +22,14 @@ def test_reconciliation_hexagonal_structure():
     assert (pkg_root / "interfaces" / "cli").is_dir()
     assert (proj_root / "bin" / "reconcile-cli").is_file()
     assert (proj_root / "Makefile").is_file()
-    assert (proj_root / "sql").is_dir()
-    assert (proj_root / "deliverables").is_dir()
+    sql_file = pkg_root / "infrastructure" / "persistence" / "sql" / "reconcile_movements.sql"
+    assert sql_file.is_file()
+    assert (pkg_root / "interfaces" / "web" / "marimo" / "reconciliation_rca.py").is_file()
+    assert (proj_root / "docs" / "showcase").is_dir()
+    assert (proj_root / "docs" / "publications").is_dir()
+    assert not (proj_root / "sql").exists()
+    assert not (proj_root / "notebooks").exists()
+    assert not (proj_root / "deliverables").exists()
 
     # Verificar que el dominio operé con Minor Currency Units sin errores IEEE 754
     m1 = Money(amount_cents=1050, currency=Currency.USD)

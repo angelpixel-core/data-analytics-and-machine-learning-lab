@@ -52,8 +52,8 @@ stack/clean/processed:
 	rm -f "$(PROJ_DIR)/data/processed/"*.parquet "$(PROJ_DIR)/data/processed/"*.json
 
 stack/clean/deliverables:
-	rm -f "$(PROJ_DIR)/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx" \
-	      "$(PROJ_DIR)/deliverables/showcase/rca_dashboard.html"
+	rm -f "$(PROJ_DIR)/docs/showcase/Fintech_Reconciliation_Audit_Model.xlsx" \
+	      "$(PROJ_DIR)/docs/showcase/rca_dashboard.html"
 
 stack/clean/help:
 	@echo "🧹 [proj-01 stack/clean] Cleans (clean) raw, processed, and showcase artifacts."

@@ -48,10 +48,10 @@ flowchart LR
     D --> E["5. Productos Digitales<br/>(Templates & Guides)"]
 ```
 
-Cada carpeta de proyecto cuenta con una subcarpeta `deliverables/` que garantiza la generación de:
-- `showcase/`: Capturas en alta fidelidad y demos interactivas.
-- `article.md`: Publicación técnica profunda detallando trade-offs de arquitectura y lecciones de negocio.
-- `social-drafts/`: Snippets comentados, carruseles y comparativas (*Pandas vs Polars*, *Excel vs SQL*).
+Cada carpeta de proyecto cuenta con subcarpetas en `docs/` (`docs/showcase/` y `docs/publications/`) que garantizan la generación de:
+- `docs/showcase/`: Modelos interactivos (Excel, dashboards HTML) y fichas técnicas de portfolio.
+- `docs/publications/article.md`: Publicación técnica profunda detallando trade-offs de arquitectura y lecciones de negocio.
+- `docs/publications/social-drafts/`: Snippets comentados, carruseles y guiones de video (*LinkedIn*, *X*).
 
 ---
 

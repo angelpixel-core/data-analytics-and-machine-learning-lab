@@ -11,7 +11,7 @@ En un entorno financiero o de pagos digitales, la ingeniería de datos (DuckDB, 
 * *¿Nuestros proveedores de pago nos están cobrando de más?*
 * *¿Estamos perdiendo transacciones por fallas técnicas invisibles?*
 
-Este documento analiza los hallazgos del modelo de auditoría interactivo [`Fintech_Reconciliation_Audit_Model.xlsx`](../deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx) generado sobre la muestra representativa de 100 movimientos cruzados entre el **Core Ledger** y los extractos de **PayPal** y **Wise**.
+Este documento analiza los hallazgos del modelo de auditoría interactivo [`Fintech_Reconciliation_Audit_Model.xlsx`](showcase/Fintech_Reconciliation_Audit_Model.xlsx) generado sobre la muestra representativa de 100 movimientos cruzados entre el **Core Ledger** y los extractos de **PayPal** y **Wise**.
 
 ---
 

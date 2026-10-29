@@ -32,7 +32,10 @@ class RunReconciliationHandler:
 
     def handle(self, command: RunReconciliationCommand) -> Any:
         """Ejecuta el pipeline SQL, guarda el Parquet y valida contra Ground Truth si existe."""
-        sql_path = command.base_dir / "sql/reconcile_movements.sql"
+        sql_path = (
+            command.base_dir
+            / "src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql"
+        )
         processed_parquet_path = command.base_dir / "data/processed/reconciled_movements.parquet"
         ground_truth_path = command.base_dir / "data/raw/reconciliation_ground_truth.parquet"
 

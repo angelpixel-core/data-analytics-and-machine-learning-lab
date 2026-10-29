@@ -25,7 +25,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 10. [Paso 10: Exportación Reproducible y Showcase del Dashboard Estático (`rca_dashboard.html`)](#paso-10-exportación-reproducible-y-showcase-del-dashboard-estático-rca_dashboardhtml)
 11. [Paso 11: Validación de Reglas de Negocio con Especificaciones Ejecutables BDD (Gherkin)](#paso-11-validación-de-reglas-de-negocio-con-especificaciones-ejecutables-bdd-gherkin)
 12. [Paso 12: Ejecución Integral de la Pirámide de Pruebas Automatizadas (18 Tests + Rich)](#paso-12-ejecución-integral-de-la-pirámide-de-pruebas-automatizadas-18-tests--rich)
-13. [Paso 13: Auditoría de Entregables del Content Engine y Showcase (`deliverables/`)](#paso-13-auditoría-de-entregables-del-content-engine-y-showcase-deliverables)
+13. [Paso 13: Auditoría de Entregables del Content Engine y Showcase (`docs/showcase/` y `docs/publications/`)](#paso-13-auditoría-de-entregables-del-content-engine-y-showcase-docsshowcase-y-docspublications)
 14. [Paso 14: Monitoreo Proactivo FinOps, SLA Guardrails y Despacho de Alertas (`bin/monitor`)](#paso-14-monitoreo-proactivo-finops-sla-guardrails-y-despacho-de-alertas-binmonitor)
 
 ---
@@ -142,7 +142,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Bajo el capó:**
   1. DuckDB inicializa un contexto OLAP en memoria (`:memory:`) sin necesidad de levantar un servidor externo.
-  2. Ejecuta la consulta declarativa `projects/proj-01-reconciliation/sql/reconcile_movements.sql`:
+  2. Ejecuta la consulta declarativa `projects/proj-01-reconciliation/src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql`:
      * **CTEs de Normalización:** Estandariza esquemas dispares de PayPal y Wise bajo una interfaz unificada.
      * **`FULL OUTER JOIN`:** Realiza un pareo bidireccional sobre `transaction_reference`, aislando transacciones huérfanas en ambos extremos.
      * **Clasificador Multicondicional:** Aplica las reglas de negocio para catalogar cada movimiento en una de las 6 categorías.
@@ -194,7 +194,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Bajo el capó:**
   1. Carga una muestra representativa de 100 transacciones con Polars.
-  2. Utiliza `openpyxl` para construir y sobrescribir dos pestañas en `deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`:
+  2. Utiliza `openpyxl` para construir y sobrescribir dos pestañas en `docs/showcase/Fintech_Reconciliation_Audit_Model.xlsx`:
      * `Executive Summary`: 5 tarjetas KPI superiores con fórmulas dinámicas (`COUNTA`, `COUNTIF`, `SUM`) y la tabla de resumen `Audit Status Breakdown` con `SUMIF`.
      * `Ledger Reconciliation`: Matriz detallada con fórmulas vivas de cruce (`H + I` para neto de proveedor, `E - H` para varianza) y fórmula anidada `IF` para cálculo reactivo del estado de auditoría.
   3. Aplica estilos tipográficos institucionales (Navy `#1F4E79`, formato contable `$#,##0.00;($#,##0.00);"-"`) y reglas de formato condicional semafórico.
@@ -210,7 +210,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 * **Comando:**
 
   ```bash
-  open projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx
+  open projects/proj-01-reconciliation/docs/showcase/Fintech_Reconciliation_Audit_Model.xlsx
   ```
 
 * **Bajo el capó:** El motor de cálculo de Microsoft Excel evalúa dinámicamente las fórmulas vivas:
@@ -240,11 +240,11 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
   # O invocando directamente el entrypoint CLI de bin/ o Marimo:
   uv run python projects/proj-01-reconciliation/bin/serve --port 2718
-  uv run marimo edit projects/proj-01-reconciliation/notebooks/reconciliation_rca.py
+  uv run marimo edit projects/proj-01-reconciliation/src/reconciliation/interfaces/web/marimo/reconciliation_rca.py
   ```
 
 * **Bajo el capó:**
-  1. Marimo construye un grafo acíclico dirigido (DAG) de **8 bloques funcionales (20 celdas reactivas)** en Python puro (`notebooks/reconciliation_rca.py`).
+  1. Marimo construye un grafo acíclico dirigido (DAG) de **8 bloques funcionales (20 celdas reactivas)** en Python puro (`src/reconciliation/interfaces/web/marimo/reconciliation_rca.py`).
   2. Al cambiar cualquiera de los 4 controles interactivos (`provider_filter`, `status_filter`, `currency_filter`, `min_variance_slider`), DuckDB re-ejecuta en milisegundos las consultas SQL parametrizadas sobre `reconciled_movements.parquet`.
   3. Recalcula en tiempo real las **6 tarjetas KPI ejecutivas** y todos los gráficos de causa raíz.
   > 📘 **¿Quieres ver la captura y explicación de cada uno de los 8 bloques que se abren en `http://localhost:2718/`?** Consulta la [**Guía Completa y Anatomía Bloque a Bloque del Dashboard RCA (`004-rca-dashboard-usage-guide.md`)**](004-rca-dashboard-usage-guide.md).
@@ -259,7 +259,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 ### Paso 10: Exportación Reproducible y Showcase del Dashboard Estático (`rca_dashboard.html`)
 
-* **Objetivo Técnico:** Exportar el notebook de Marimo como un artefacto web estático autocontenido (`deliverables/showcase/rca_dashboard.html`) para el portafolio y auditar sus 4 módulos gráficos de causa raíz junto con la tabla de anomalías y exportador CSV.
+* **Objetivo Técnico:** Exportar el notebook de Marimo como un artefacto web estático autocontenido (`docs/showcase/rca_dashboard.html`) para el portafolio y auditar sus 4 módulos gráficos de causa raíz junto con la tabla de anomalías y exportador CSV.
 * **Comandos:**
 
   ```bash
@@ -268,11 +268,11 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
   # (O vía entrypoint CLI de bin/: uv run python projects/proj-01-reconciliation/bin/export --format html)
 
   # 2. Abrir el reporte exportado directamente en el navegador (no requiere live server)
-  open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
+  open projects/proj-01-reconciliation/docs/showcase/rca_dashboard.html
   ```
 
 * **Bajo el capó:**
-  1. El comando `marimo export html ... --no-include-code -f` ejecuta de principio a fin las 20 celdas del notebook validando que no existan excepciones, oculta el código Python para presentar una interfaz ejecutiva limpia, empaqueta las especificaciones Vega-Lite de **Altair** y sobrescribe `deliverables/showcase/rca_dashboard.html` (~3 MB).
+  1. El comando `marimo export html ... --no-include-code -f` ejecuta de principio a fin las 20 celdas del notebook validando que no existan excepciones, oculta el código Python para presentar una interfaz ejecutiva limpia, empaqueta las especificaciones Vega-Lite de **Altair** y sobrescribe `docs/showcase/rca_dashboard.html` (~3 MB).
   2. **¿Por qué no requiere *live server* para abrirse?** A diferencia de `make stack/serve` (`http://localhost:2718`, donde un kernel Python + DuckDB vivo recalcula el SQL al cambiar los dropdowns), `rca_dashboard.html` empaqueta la instantánea completa de los resultados (`1,500` registros) y los gráficos interactivos Vega-Lite en el propio archivo HTML para que pueda abrirse con doble clic (`file://`) o alojarse en cualquier CDN estático.
   3. El reporte incluye los **4 Módulos Analíticos de Causa Raíz** y el **Exportador de Evidencias CSV**:
      * **Módulo 1 (`FX_SLIPPAGE`):** Dispersión de tasas implícitas y fuga cambiaria agregada (`$1,700.87 USD` sobre `98` transacciones).
@@ -310,7 +310,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 * **Bajo el capó:**
   1. El archivo `tests/features/anomaly_detection_rules.feature` documenta en sintaxis Gherkin (`Feature`, `Scenario Outline`, `Given`, `When`, `Then`) los 6 casos canónicos: `EXACT_MATCH` (crédito y débito), `FX_SLIPPAGE`, `FEE_DRIFT`, `SETTLEMENT_LAG` y `ORPHAN_LEDGER`.
-  2. `tests/test_bdd_anomalies.py` inyecta cada escenario aislado en un entorno temporal de DuckDB ejecutando la consulta real `sql/reconcile_movements.sql`, garantizando que la documentación de negocio nunca se desfase del código productivo.
+  2. `tests/test_bdd_anomalies.py` inyecta cada escenario aislado en un entorno temporal de DuckDB ejecutando la consulta real `src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql`, garantizando que la documentación de negocio nunca se desfase del código productivo.
 * **Evidencia Visual (Archivo `.feature` + Ejecución de los 6 Escenarios BDD):**
   ![Evidencia Paso 11A — Especificación Gherkin](assets/walkthrough/step-11a-gherkin-feature-spec.png)
   > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Estamos viendo reglas contables escritas en lenguaje humano estructurado (`Feature / Scenario Outline / Given / When / Then`). Cualquier auditor o gerente de negocio puede leer este archivo sin saber programar y entender qué condiciones exactas disparan cada alerta; y lo mejor es que ese mismo texto se ejecuta como una prueba automática sobre el motor SQL.
@@ -340,28 +340,28 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 ---
 
-### Paso 13: Auditoría de Entregables del Content Engine y Showcase (`deliverables/`)
+### Paso 13: Auditoría de Entregables del Content Engine y Showcase (`docs/showcase/` y `docs/publications/`)
 
-* **Objetivo Técnico:** Auditar la presencia e integridad de todos los artefactos finales del proyecto: tanto los entregables interactivos de ingeniería/finanzas (`Fintech_Reconciliation_Audit_Model.xlsx` y `rca_dashboard.html`) como los activos de divulgación del *Content Engine Pipeline*.
+* **Objetivo Técnico:** Auditar la presencia e integridad de todos los artefactos finales del proyecto: tanto los entregables interactivos de ingeniería/finanzas (`Fintech_Reconciliation_Audit_Model.xlsx` y `rca_dashboard.html` en `docs/showcase/`) como los activos de divulgación del *Content Engine Pipeline* en `docs/publications/`.
 * **Comando:**
 
   ```bash
-  ls -R projects/proj-01-reconciliation/deliverables/
+  ls -R projects/proj-01-reconciliation/docs/showcase/ projects/proj-01-reconciliation/docs/publications/
   ```
 
-* **Bajo el capó:** Verifica la estructura completa del directorio `deliverables/`:
-  * `deliverables/article.md`: Artículo técnico pilar de ~9 minutos para blog de ingeniería o CMS.
-  * `deliverables/showcase/`:
+* **Bajo el capó:** Verifica la estructura completa de los directorios de divulgación y producto:
+  * `docs/publications/article.md`: Artículo técnico pilar de ~9 minutos para blog de ingeniería o CMS.
+  * `docs/showcase/`:
     * `Fintech_Reconciliation_Audit_Model.xlsx`: Libro interactivo de auditoría financiera en Excel.
     * `portfolio-showcase.md`: Ficha técnica de presentación para el CMS con matriz de KPIs y arquitectura Mermaid.
     * `rca_dashboard.html`: Aplicación web estática autocontenida exportada desde Marimo con los 4 módulos interactivos de causa raíz en Altair.
-  * `deliverables/social-drafts/`:
+  * `docs/publications/social-drafts/`:
     * `01-linkedin/`: Publicación técnica (`post.md`) y carpeta `visual/` (`image.gif`, `image.jpg`, `prompt.md`).
     * `02-x-carousel/`: Hilo de 6 tweets (`thread-and-slides.md`) y carpeta `visual/` (`image.gif`, `image.jpg`, `prompt.md`).
     * `03-short-video/`: Guion de video vertical de 50s (`script.md`) y carpeta `visual/` (`prompt.md`).
 * **Evidencia Visual:**
-  ![Evidencia Paso 13 — Árbol Completo de Entregables en deliverables/](assets/walkthrough/step-13-deliverables-tree.png)
-  > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Aquí comprobamos que el proyecto no termina solo en código: la carpeta `deliverables/` reúne todos los productos listos para mostrar al mundo o entregar a dirección (el modelo de Excel descargable, la aplicación web interactiva `rca_dashboard.html`, el artículo técnico de arquitectura y las piezas gráficas para LinkedIn y X).
+  ![Evidencia Paso 13 — Árbol Completo de Entregables en showcase y publications](assets/walkthrough/step-13-deliverables-tree.png)
+  > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Aquí comprobamos que el proyecto no termina solo en código: las carpetas `docs/showcase/` y `docs/publications/` reúnen todos los productos listos para mostrar al mundo o entregar a dirección (el modelo de Excel descargable, la aplicación web interactiva `rca_dashboard.html`, el artículo técnico de arquitectura y las piezas gráficas para LinkedIn y X).
 
 ---
 

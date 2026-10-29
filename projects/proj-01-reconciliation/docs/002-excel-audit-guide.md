@@ -1,7 +1,7 @@
 # Guía del Modelo de Auditoría Financiera en Excel
 
 Esta guía documenta la arquitectura, convención contable, fórmulas vivas y diccionario de datos del libro interactivo de auditoría:
-[`deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](../deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx).
+[`docs/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](showcase/Fintech_Reconciliation_Audit_Model.xlsx).
 
 ---
 

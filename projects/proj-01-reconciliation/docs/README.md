@@ -66,20 +66,20 @@ reconciliation/docs/
 | **Paquete Clean/Hexagonal** | [`../src/reconciliation/`](../src/reconciliation/) | Capas `domain/`, `application/`, `infrastructure/` e `interfaces/cli/`. |
 | **Entrypoints CLI (`bin/`)** | [`../bin/`](../bin/) | Ejecutables `reconcile-cli`, `ingest`, `transform`, `export`, `serve` y `monitor`. |
 | **Makefile de Proyecto** | [`../Makefile`](../Makefile) | Implementación encapsulada del contrato agnóstico `make stack/{stage}`. |
-| **Pipeline SQL Analítico** | [`../sql/reconcile_movements.sql`](../sql/reconcile_movements.sql) | Motor de conciliación OLAP en DuckDB con CTEs y Window Functions. |
+| **Pipeline SQL Analítico** | [`../src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql`](../src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql) | Motor de conciliación OLAP en DuckDB con CTEs y Window Functions. |
 | **Adaptador DuckDB OLAP** | [`../src/reconciliation/infrastructure/persistence/duckdb_adapter.py`](../src/reconciliation/infrastructure/persistence/duckdb_adapter.py) | Ejecución in-memory de SQL, métricas SLA y consultas RCA sobre Parquet. |
 | **Adaptador Excel (OpenPyXL)** | [`../src/reconciliation/infrastructure/exporters/openpyxl_excel_adapter.py`](../src/reconciliation/infrastructure/exporters/openpyxl_excel_adapter.py) | Generador programático del archivo `.xlsx` con fórmulas dinámicas y Polars. |
-| **Modelo Excel Descargable** | [`../deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](../deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx) | Entregable para showcase del portafolio. |
+| **Modelo Excel Descargable** | [`showcase/Fintech_Reconciliation_Audit_Model.xlsx`](showcase/Fintech_Reconciliation_Audit_Model.xlsx) | Entregable interactivo de auditoría para showcase. |
 | **Preguntas de Negocio (CFO)** | [`003-cfo-business-questions-and-insights.md`](003-cfo-business-questions-and-insights.md) | Análisis de impacto de negocio, causa raíz y playbook con SLAs para el CFO. |
 | **Especificación BDD (Gherkin)** | [`../tests/features/anomaly_detection_rules.feature`](../tests/features/anomaly_detection_rules.feature) | Documentación viva de reglas de detección de anomalías y lenguaje ubicuo. |
-| **Dashboard RCA (Marimo)** | [`../notebooks/reconciliation_rca.py`](../notebooks/reconciliation_rca.py) | Notebook reactivo con DuckDB y Altair para análisis de causa raíz. |
-| **Reporte RCA Estático** | [`../deliverables/showcase/rca_dashboard.html`](../deliverables/showcase/rca_dashboard.html) | Exportación HTML del dashboard para showcase. |
+| **Dashboard RCA (Marimo)** | [`../src/reconciliation/interfaces/web/marimo/reconciliation_rca.py`](../src/reconciliation/interfaces/web/marimo/reconciliation_rca.py) | Notebook reactivo con DuckDB y Altair para análisis de causa raíz. |
+| **Reporte RCA Estático** | [`showcase/rca_dashboard.html`](showcase/rca_dashboard.html) | Exportación HTML del dashboard para showcase. |
 | **Adaptador Webhooks FinOps** | [`../src/reconciliation/infrastructure/notifications/webhook_notifier_adapter.py`](../src/reconciliation/infrastructure/notifications/webhook_notifier_adapter.py) | Despachador multi-canal (Slack Block Kit, Teams Adaptive Cards y WhatsApp). |
 | **Umbrales FinOps (SLAs)** | [`../config/finops_thresholds.json`](../config/finops_thresholds.json) | Configuración declarativa de umbrales de STP, varianza, huérfanos y fees. |
 | **Guía de Incidentes FinOps** | [`005-finops-incident-response-and-guardrails.md`](005-finops-incident-response-and-guardrails.md) | Runbook operativo y protocolo de respuesta ante violaciones de SLA. |
 | **Blueprint de Arquitectura** | [`006-architecture-and-solution-design.md`](006-architecture-and-solution-design.md) | Bounded Contexts, Diagramas C4/Data Flow, Blueprint Animado y DX. |
 | **Suite de Pruebas Piramidal** | [`../tests/`](../tests/) | Pruebas organizadas por capas (`unit`, `integration`, `bdd`) con reportero visual Rich. |
-| **Artículo Técnico Madre** | [`../deliverables/article.md`](../deliverables/article.md) | Publicación técnica en profundidad (~9 min) para CMS y blog. |
+| **Artículo Técnico Madre** | [`publications/article.md`](publications/article.md) | Publicación técnica en profundidad (~9 min) para CMS y blog. |
 
 ---
 

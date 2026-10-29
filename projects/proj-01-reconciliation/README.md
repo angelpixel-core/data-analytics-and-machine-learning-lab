@@ -35,15 +35,15 @@ Para comprender e interactuar a fondo con este proyecto, se recomienda familiari
 
 - [x] **Arquitectura Clean / Hexagonal (`src/reconciliation/`) + CLI Unificada (`Typer` + `bin/`) + `Makefile` DX Agnóstico:** Separación estricta en 4 capas (`domain`, `application`, `infrastructure`, `interfaces/cli`), inyección de dependencias (`ReconciliationContainer`), entrypoints ejecutables en `bin/` y contrato `make stack/{stage}`.
 - [x] **Generador de Datos Sintéticos Idempotente:** Generador determinista reproducible con Minor Currency Units (céntimos enteros), auto-limpieza de ciclos previos y tabla de auditoría Ground Truth (`GenerateSyntheticDataCommand` / `SyntheticDataGeneratorAdapter` / `shared/generators/reconciliation_generator.py`).
-- [x] **SQL Reconciliation Engine:** Modelos analíticos (CTEs y Window Functions) implementados sobre DuckDB con 100% de coincidencia exacta vs Ground Truth (`sql/reconcile_movements.sql`, `RunReconciliationCommand`, `DuckDBAdapter`).
-- [x] **Excel Audit Model:** Modelo interactivo con `COUNTA`, `COUNTIF`, `SUMIF`, `IF` anidado, tarjetas KPI y reglas de formato condicional de auditoría (`ExportExcelAuditCommand`, `OpenPyXLAuditExporterAdapter`, `deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx`).
-- [x] **Interactive RCA Dashboard (Marimo + DuckDB + Altair):** Aplicación reactiva para Análisis de Causa Raíz con filtros "What-If", 6 tarjetas KPI, 4 módulos gráficos y exportación estática autocontenida (`notebooks/reconciliation_rca.py`, `deliverables/showcase/rca_dashboard.html`).
+- [x] **SQL Reconciliation Engine:** Modelos analíticos (CTEs y Window Functions) implementados sobre DuckDB con 100% de coincidencia exacta vs Ground Truth (`src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql`, `RunReconciliationCommand`, `DuckDBAdapter`).
+- [x] **Excel Audit Model:** Modelo interactivo con `COUNTA`, `COUNTIF`, `SUMIF`, `IF` anidado, tarjetas KPI y reglas de formato condicional de auditoría (`ExportExcelAuditCommand`, `OpenPyXLAuditExporterAdapter`, `docs/showcase/Fintech_Reconciliation_Audit_Model.xlsx`).
+- [x] **Interactive RCA Dashboard (Marimo + DuckDB + Altair):** Aplicación reactiva para Análisis de Causa Raíz con filtros "What-If", 6 tarjetas KPI, 4 módulos gráficos y exportación estática autocontenida (`src/reconciliation/interfaces/web/marimo/reconciliation_rca.py`, `docs/showcase/rca_dashboard.html`).
 - [x] **FinOps Threshold Monitoring & Alerting Guardrails:** Motor de evaluación de SLAs financieros (`EvaluateFinOpsGuardrailsCommand`, `config/finops_thresholds.json`) con reporte semafórico `RichConsoleAdapter` y despacho de payloads JSON vía `MultiChannelWebhookAdapter` para **Slack Block Kit**, **Microsoft Teams Adaptive Cards** y **WhatsApp Cloud API** (`data/processed/latest_alert_payload.json`).
 - [x] **Pirámide de Testing Automatizado & Especificación Viva BDD:** 18 pruebas automatizadas (`unit`, `integration`, `bdd`) con escenarios Gherkin en español y reportero visual Rich (`tests/features/anomaly_detection_rules.feature`, `tests/test_bdd_anomalies.py`, `tests/test_finops_guardrails.py`, `tests/conftest.py`).
-- [x] **Deliverables & Content Engine:**
-  - [x] `deliverables/article.md`: Post técnico pilar de arquitectura de conciliación financiera (CMS-ready).
-  - [x] `deliverables/showcase/`: Libro interactivo de auditoría en Excel (`Fintech_Reconciliation_Audit_Model.xlsx`), aplicación estática de causa raíz (`rca_dashboard.html`) y resumen técnico para CMS (`portfolio-showcase.md`).
-  - [x] `deliverables/social-drafts/`: Lecciones aprendidas, carruseles, video scripts y prompts visuales (LinkedIn, X, TikTok).
+- [x] **Showcase & Publicaciones Técnicas (`docs/`):**
+  - [x] `docs/showcase/`: Libro interactivo de auditoría en Excel (`Fintech_Reconciliation_Audit_Model.xlsx`), aplicación estática de causa raíz (`rca_dashboard.html`) y resumen técnico para CMS (`portfolio-showcase.md`).
+  - [x] `docs/publications/article.md`: Post técnico pilar de arquitectura de conciliación financiera (CMS-ready).
+  - [x] `docs/publications/social-drafts/`: Lecciones aprendidas, carruseles, video scripts y prompts visuales (LinkedIn, X, TikTok).
 - [x] **Documentación Técnica & Auditoría:**
   - [x] `docs/README.md`: Índice centralizado y orden de lectura de la documentación.
   - [x] `docs/001-walkthrough.md`: Guía de ejecución paso a paso (Golden Path en 14 Pasos) con comandos y 22 capturas de evidencia reales.
@@ -105,7 +105,7 @@ uv run python projects/proj-01-reconciliation/bin/reconcile-cli ranking --top-n 
 ```bash
 # Exporta el libro interactivo Excel (excel)
 make stack/export/excel SAMPLE_SIZE=100
-open projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx
+open projects/proj-01-reconciliation/docs/showcase/Fintech_Reconciliation_Audit_Model.xlsx
 ```
 > 📘 Consulta la [Guía del Modelo de Auditoría en Excel](docs/002-excel-audit-guide.md) y [Preguntas de Negocio del CFO](docs/003-cfo-business-questions-and-insights.md) para conocer en detalle las convenciones contables, fórmulas vivas y diccionario de columnas A–M.
 
@@ -118,7 +118,7 @@ make stack/serve PORT=2718
 make stack/export/html
 
 # 3. Abrir el reporte exportado directamente en el navegador (no requiere servidor activo)
-open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
+open projects/proj-01-reconciliation/docs/showcase/rca_dashboard.html
 ```
 
 > ℹ️ **Servidor Reactivo (`http://localhost:2718`) vs. Reporte HTML Estático (`rca_dashboard.html`):**
@@ -153,7 +153,7 @@ open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
 
 > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** En el cierre del reporte `rca_dashboard.html` vemos la **Tabla de Anomalías Filtradas (`443` registros, mostrando `200` ordenados de mayor a menor varianza, encabezados por `TX-101285` con `$3,473.55 USD` y `TX-100171` con `$3,451.75 USD`)** junto con el bloque **📥 Exportador de Evidencias para Compliance**, cuyo botón **`⬇️ Descargar 443 anomalías filtradas (.csv)`** permite al auditor descargar al instante la planilla de respaldo para reclamos bancarios o ajustes contables.
 
-> 📘 Consulta la [**Guía de Uso del Dashboard RCA Interactivo (Desglose Bloque a Bloque en `http://localhost:2718/` y `rca_dashboard.html`)**](docs/004-rca-dashboard-usage-guide.md) para revisar la especificación técnica, la captura individual y la interpretación de negocio de cada uno de los **8 bloques** que componen `notebooks/reconciliation_rca.py`.
+> 📘 Consulta la [**Guía de Uso del Dashboard RCA Interactivo (Desglose Bloque a Bloque en `http://localhost:2718/` y `rca_dashboard.html`)**](docs/004-rca-dashboard-usage-guide.md) para revisar la especificación técnica, la captura individual y la interpretación de negocio de cada uno de los **8 bloques** que componen `src/reconciliation/interfaces/web/marimo/reconciliation_rca.py`.
 
 ### 6. Monitoreo FinOps de Umbrales y Despacho de Alertas (SLA Guardrails)
 ```bash
@@ -184,6 +184,8 @@ make stack/all
 ```text
 proj-01-reconciliation/
 ├── Makefile                                       # Implementación encapsulada de targets make stack/...
+├── README.md                                      # Visión general y bienvenida del proyecto
+├── TREE.txt                                       # Mapa exhaustivo de archivos y directorios del proyecto
 ├── bin/                                           # Entrypoints ejecutables de línea de comandos
 │   ├── reconcile-cli                              # CLI unificada Typer (ingest, reconcile, summary, export-*, serve-rca, guardrails)
 │   ├── ingest                                     # Wrapper ejecutable para ingesta sintética
@@ -193,6 +195,9 @@ proj-01-reconciliation/
 │   └── monitor                                    # Wrapper ejecutable para evaluación FinOps SLA Guardrails
 ├── config/
 │   └── finops_thresholds.json                     # Umbrales contractuales de los 4 SLA Gates FinOps
+├── data/
+│   ├── raw/                                       # Extractos sintéticos CSV/Parquet y Ground Truth
+│   └── processed/                                 # Dataset conciliado (reconciled_movements.parquet)
 ├── docs/
 │   ├── README.md                                  # Índice central y orden de lectura de documentación
 │   ├── 001-walkthrough.md                         # Guía de ejecución paso a paso (Golden Path en 14 Pasos)
@@ -201,38 +206,32 @@ proj-01-reconciliation/
 │   ├── 004-rca-dashboard-usage-guide.md           # Guía bloque a bloque del dashboard RCA (http://localhost:2718)
 │   ├── 005-finops-incident-response-and-guardrails.md # Runbook de monitoreo FinOps y alertas SLA
 │   ├── 006-architecture-and-solution-design.md   # Arquitectura de Sistemas, Bounded Contexts y Blueprint de Solución
-│   └── assets/
-│       └── walkthrough/                           # Capturas reales de evidencia CLI, Excel, Marimo (:2718) y HTML
+│   ├── assets/
+│   │   └── walkthrough/                           # Capturas reales de evidencia CLI, Excel, Marimo (:2718) y HTML
+│   ├── publications/                              # Material editorial y difusión
+│   │   ├── article.md                             # Artículo técnico pilar (~9 min) para CMS
+│   │   └── social-drafts/                         # Borradores para LinkedIn, X y video
+│   └── showcase/                                  # Entregables interactivos de demostración
+│       ├── Fintech_Reconciliation_Audit_Model.xlsx# Modelo de auditoría en Excel descargable
+│       ├── portfolio-showcase.md                  # Ficha técnica y métricas para CMS
+│       └── rca_dashboard.html                     # Reporte interactivo estático del Dashboard RCA
 ├── src/
 │   └── reconciliation/                            # Paquete Clean / Hexagonal Architecture
 │       ├── domain/                                # Anillo 1: Value Objects (Money), Entidades, Eventos y Servicios puros
 │       ├── application/                           # Anillo 2: Commands, Queries y Ports (Interfaces/Protocols)
 │       ├── infrastructure/                        # Anillo 3: Adaptadores (DuckDB, Parquet, OpenPyXL, Webhooks, Rich)
-│       └── interfaces/cli/                        # Anillo 4: CLI Typer (app.py) e Inyección de Dependencias (container.py)
-├── sql/
-│   └── reconcile_movements.sql                    # Pipeline analítico OLAP (CTEs + Window Functions)
-├── notebooks/
-│   └── reconciliation_rca.py                      # Dashboard reactivo RCA (Marimo + DuckDB + Altair)
-├── tests/
-│   ├── conftest.py                                # Fixtures compartidos y reportero visual Rich
-│   ├── features/
-│   │   └── anomaly_detection_rules.feature        # Especificación ejecutable Gherkin en español
-│   ├── test_bdd_anomalies.py                      # Step definitions BDD contra servicios de dominio
-│   ├── test_excel_audit.py                        # Validación de fórmulas vivas y celdas KPI
-│   ├── test_finops_guardrails.py                  # Pruebas unitarias e integración de SLA Guardrails
-│   ├── test_reconciliation_smoke.py               # Validación de estructura hexagonal y Value Objects
-│   └── test_sql_reconciliation.py                 # Test de precisión (100% vs Ground Truth) y Queries
-├── data/
-│   ├── raw/                                       # Extractos sintéticos CSV/Parquet y Ground Truth
-│   └── processed/                                 # Dataset conciliado (reconciled_movements.parquet)
-└── deliverables/
-    ├── article.md                                 # Artículo técnico pilar (~9 min) para CMS
-    ├── showcase/
-    │   ├── Fintech_Reconciliation_Audit_Model.xlsx # Modelo de auditoría en Excel descargable
-    │   ├── portfolio-showcase.md                  # Ficha técnica y métricas para CMS
-    │   └── rca_dashboard.html                     # Reporte interactivo estático del Dashboard RCA
-    └── social-drafts/                             # Micro-contenido listo para publicar
-        ├── 01-linkedin/                           # Post + Visual Assets (GIF/JPG/prompt.md)
-        ├── 02-x-carousel/                         # Hilo de X + Slides + Visual Assets (GIF/JPG/prompt.md)
-        └── 03-short-video/                        # Script de video 50s + Visual Assets (prompt.md)
+│       │   └── persistence/sql/                   # Pipeline analítico OLAP (reconcile_movements.sql)
+│       └── interfaces/                            # Anillo 4: Adaptadores Primarios (Driving)
+│           ├── cli/                               # Typer CLI (app.py) e Inyección de Dependencias (container.py)
+│           └── web/marimo/                        # Dashboard reactivo RCA (reconciliation_rca.py y layouts)
+└── tests/
+    ├── conftest.py                                # Fixtures compartidos y reportero visual Rich
+    ├── features/
+    │   └── anomaly_detection_rules.feature        # Especificación ejecutable Gherkin en español
+    ├── test_bdd_anomalies.py                      # Step definitions BDD contra servicios de dominio
+    ├── test_excel_audit.py                        # Validación de fórmulas vivas y celdas KPI
+    ├── test_finops_guardrails.py                  # Pruebas unitarias e integración de SLA Guardrails
+    ├── test_reconciliation_smoke.py               # Validación de estructura hexagonal y Value Objects
+    └── test_sql_reconciliation.py                 # Test de precisión (100% vs Ground Truth) y Queries
+```
 ```

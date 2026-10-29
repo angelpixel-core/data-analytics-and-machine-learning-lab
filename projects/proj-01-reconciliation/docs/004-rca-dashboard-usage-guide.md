@@ -1,8 +1,8 @@
 # 004 — Guía de Uso y Anatomía Bloque a Bloque: Dashboard Interactivo RCA (`http://localhost:2718`) 🔍
 
-> **Archivo fuente (Notebook Reactivo):** [`../notebooks/reconciliation_rca.py`](../notebooks/reconciliation_rca.py)  
+> **Archivo fuente (Notebook Reactivo):** [`../src/reconciliation/interfaces/web/marimo/reconciliation_rca.py`](../src/reconciliation/interfaces/web/marimo/reconciliation_rca.py)  
 > **Servidor interactivo local:** `http://localhost:2718/`  
-> **Exportación HTML autocontenida:** [`../deliverables/showcase/rca_dashboard.html`](../deliverables/showcase/rca_dashboard.html)  
+> **Exportación HTML autocontenida:** [`showcase/rca_dashboard.html`](showcase/rca_dashboard.html)  
 > **Roadmap de referencia:** [`docs/roadmap/006-interactive-root-cause-analysis-dashboard.md`](../../../docs/roadmap/006-interactive-root-cause-analysis-dashboard.md)
 
 ---
@@ -25,8 +25,8 @@
 make stack/serve PORT=2718
 
 # O invocando directamente Marimo en modo Edición (para trabajar bloque a bloque) o Aplicación:
-uv run marimo edit projects/proj-01-reconciliation/notebooks/reconciliation_rca.py --port 2718
-uv run marimo run projects/proj-01-reconciliation/notebooks/reconciliation_rca.py --port 2718
+uv run marimo edit projects/proj-01-reconciliation/src/reconciliation/interfaces/web/marimo/reconciliation_rca.py --port 2718
+uv run marimo run projects/proj-01-reconciliation/src/reconciliation/interfaces/web/marimo/reconciliation_rca.py --port 2718
 ```
 
 ### 1.2 Exportar como Aplicación Web Estática (`rca_dashboard.html`)
@@ -37,20 +37,20 @@ make stack/export/html
 
 # O invocando directamente Marimo export:
 uv run python -m marimo export html \
-  projects/proj-01-reconciliation/notebooks/reconciliation_rca.py \
-  -o projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html \
+  projects/proj-01-reconciliation/src/reconciliation/interfaces/web/marimo/reconciliation_rca.py \
+  -o projects/proj-01-reconciliation/docs/showcase/rca_dashboard.html \
   --no-include-code -f
 ```
 
 > ℹ️ **Diferencia entre el Servidor Reactivo (`http://localhost:2718`) y el Reporte HTML Estático (`rca_dashboard.html`):**
 > - **En `http://localhost:2718/` (`make stack/serve`):** Hay un proceso Python + DuckDB activo en segundo plano; al cambiar un filtro desplegable o mover el slider, DuckDB vuelve a ejecutar el SQL parametrizado en vivo.
-> - **En `rca_dashboard.html` (`open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html`):** Es un archivo HTML estático autocontenido que **no requiere ningún *live server* para visualizarse**. Oculta las celdas de código (`--no-include-code`), mantiene la interactividad Vega-Lite de los gráficos Altair (tooltips, zoom/pan) y muestra la instantánea global de las **1,500 transacciones** (los recortes individuales de esta vista limpia exportada también están disponibles en `docs/assets/walkthrough/rca-html-01..06.png`).
+> - **En `rca_dashboard.html` (`open projects/proj-01-reconciliation/docs/showcase/rca_dashboard.html`):** Es un archivo HTML estático autocontenido que **no requiere ningún *live server* para visualizarse**. Oculta las celdas de código (`--no-include-code`), mantiene la interactividad Vega-Lite de los gráficos Altair (tooltips, zoom/pan) y muestra la instantánea global de las **1,500 transacciones** (los recortes individuales de esta vista limpia exportada también están disponibles en `docs/assets/walkthrough/rca-html-01..06.png`).
 
 ---
 
 ## 2. Recorrido Bloque a Bloque (`http://localhost:2718/` y `rca_dashboard.html`)
 
-A diferencia de Jupyter (donde ejecutar celdas en desorden produce estado oculto e inconsistente), **Marimo** organiza [`reconciliation_rca.py`](../notebooks/reconciliation_rca.py) como un **grafo acíclico dirigido (DAG) de 8 bloques funcionales**. A continuación se detalla para cada bloque:
+A diferencia de Jupyter (donde ejecutar celdas en desorden produce estado oculto e inconsistente), **Marimo** organiza [`reconciliation_rca.py`](../src/reconciliation/interfaces/web/marimo/reconciliation_rca.py) como un **grafo acíclico dirigido (DAG) de 8 bloques funcionales**. A continuación se detalla para cada bloque:
 1. **Especificación Técnica:** Qué hacen las celdas bajo el capó.
 2. **Evidencia Visual Real:** Captura real del entorno de edición en `http://localhost:2718/` y de las salidas renderizadas en la vista de aplicación / `rca_dashboard.html`.
 3. **Lectura Canónica y de Negocio (Traducido a Humano):** Qué estamos viendo en pantalla y qué logramos operativamente.
@@ -183,7 +183,7 @@ A diferencia de Jupyter (donde ejecutar celdas en desorden produce estado oculto
 
 ## 3. Flujo Operativo Recomendado en 5 Pasos
 
-1. **Abrir el entorno interactivo (`http://localhost:2718/`):** Ejecutar `uv run marimo edit projects/proj-01-reconciliation/notebooks/reconciliation_rca.py`.
+1. **Abrir el entorno interactivo (`http://localhost:2718/`):** Ejecutar `uv run marimo edit projects/proj-01-reconciliation/src/reconciliation/interfaces/web/marimo/reconciliation_rca.py`.
 2. **Acotar el universo en el Bloque 2:** Seleccionar el proveedor (`PAYPAL` o `WISE`) y mover el slider de varianza mínima para aislar los casos de mayor exposición monetaria.
 3. **Diagnosticar el impacto en el Bloque 3:** Verificar en las 6 tarjetas KPI cuánto dinero representa el subconjunto filtrado.
 4. **Inspeccionar la causa raíz en los Bloques 4 a 7:** Confirmar si el desvío proviene de tipo de cambio (`FX_SLIPPAGE`), sobrecargo de tarifa (`FEE_DRIFT`), demora de fin de semana (`SETTLEMENT_LAG`) o caída de webhooks (`ORPHAN`).

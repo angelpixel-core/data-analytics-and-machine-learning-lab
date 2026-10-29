@@ -14,7 +14,7 @@ class ExportExcelAuditCommand:
 
     raw_data_dir: Path = Path("projects/proj-01-reconciliation/data/raw")
     output_file: Path = Path(
-        "projects/proj-01-reconciliation/deliverables/showcase/Fintech_Reconciliation_Audit_Model.xlsx"
+        "projects/proj-01-reconciliation/docs/showcase/Fintech_Reconciliation_Audit_Model.xlsx"
     )
     sample_size: int = 100
 

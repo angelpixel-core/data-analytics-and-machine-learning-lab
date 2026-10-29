@@ -30,5 +30,5 @@ Vertical 9:16 YouTube Shorts / TikTok thumbnail graphic. A modern tech workspace
    uv run python projects/proj-01-reconciliation/src/run_sql_reconciliation.py
    ```
    Enfocar la línea: `Validación contra Ground Truth: 1500/1500 (100.00% coincidencia)`.
-3. **Clip 3 (0:28 - 0:38):** Scroll suave sobre `projects/proj-01-reconciliation/sql/reconcile_movements.sql` resaltando las líneas del `FULL OUTER JOIN` y `SUM(gross_variance_cents) OVER (...)`.
+3. **Clip 3 (0:28 - 0:38):** Scroll suave sobre `projects/proj-01-reconciliation/src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql` resaltando las líneas del `FULL OUTER JOIN` y `SUM(gross_variance_cents) OVER (...)`.
 4. **Clip 4 (0:40 - 0:45):** Vista previa del archivo `Fintech_Reconciliation_Audit_Model.xlsx` abierto en Excel con las tarjetas de métricas en azul y celdas en verde.

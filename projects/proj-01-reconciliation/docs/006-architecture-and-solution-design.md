@@ -89,7 +89,7 @@ flowchart TB
         CLI["CLI Application<br/><code>interfaces/cli/app.py</code><br/>(Typer Multi-Command Engine)"]
         CONTAINER["Dependency Container<br/><code>interfaces/cli/container.py</code><br/>(IoC & Dependency Assembly)"]
         ENTRYPOINTS["POSIX Binaries<br/><code>bin/{reconcile-cli, ingest, transform, export, serve, monitor}</code>"]
-        MARIMO_APP["Interactive Dashboard UI<br/><code>notebooks/reconciliation_rca.py</code><br/>(Marimo Reactive DAG)"]
+        MARIMO_APP["Interactive Dashboard UI<br/><code>src/reconciliation/interfaces/web/marimo/reconciliation_rca.py</code><br/>(Marimo Reactive DAG)"]
         
         ENTRYPOINTS --> CLI
         CLI --> CONTAINER
@@ -218,7 +218,7 @@ sequenceDiagram
    - Conversión de valores monetarios a **céntimos enteros** (`amount_cents`).
    - Normalización de marcas temporales a `UTC ISO-8601`.
 3. **Step 3: Cruce Bi-Direccional (FULL OUTER JOIN) y Clasificación:**
-   - Ejecución del script analítico [`reconcile_movements.sql`](../sql/reconcile_movements.sql) en DuckDB.
+   - Ejecución del script analítico [`reconcile_movements.sql`](../src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql) en DuckDB.
    - Preservación de registros sin match en ambos extremos para auditoría forense de huérfanos.
    - Cálculo de desvíos y clasificación determinista en 6 estados de auditoría.
 4. **Step 4: Evaluación de Guardrails y Despacho:**
@@ -320,6 +320,6 @@ Para maximizar la reusabilidad en los futuros proyectos del laboratorio (`proj-0
 - [003 — Preguntas de Negocio e Insights para el CFO](003-cfo-business-questions-and-insights.md)
 - [004 — Guía de Uso del Dashboard RCA Interactivo (Marimo)](004-rca-dashboard-usage-guide.md)
 - [005 — Guía de Monitoreo FinOps y Respuesta a Incidentes](005-finops-incident-response-and-guardrails.md)
-- [Pipeline SQL de Conciliación](../sql/reconcile_movements.sql)
+- [Pipeline SQL de Conciliación](../src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql)
 - [Configuración Declarativa de Umbrales FinOps](../config/finops_thresholds.json)
 
