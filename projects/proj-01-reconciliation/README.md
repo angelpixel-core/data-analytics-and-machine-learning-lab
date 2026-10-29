@@ -125,11 +125,11 @@ open projects/proj-01-reconciliation/deliverables/showcase/rca_dashboard.html
 > - **Con `make stack/serve` (`http://localhost:2718/`):** Marimo levanta un servidor con un kernel Python + DuckDB en vivo; al cambiar cualquier filtro desplegable o el deslizador de varianza, DuckDB recalcula las consultas SQL y redibuja las tarjetas y gráficos en milisegundos.
 > - **Al abrir `rca_dashboard.html` directamente (`open ...` sin live server):** El archivo es un **reporte web estático autocontenido** (`--no-include-code`) listo para compartir o alojar en un portafolio estático. No necesita servidor para visualizarse: conserva los gráficos interactivos Vega-Lite/Altair (con tooltips al pasar el cursor) y la instantánea global de las **1,500 transacciones** (mostrando las primeras 15 de 200 filas en la vista previa de la tabla).
 
-**Evidencia Visual 5.1 (`http://localhost:2718/` — Modo Edición Reactiva de Bloques y Celda SQL + KPIs):**
+**Evidencia Visual 5.1 (`http://localhost:2718/` — Modo Edición del Notebook Reactivo Marimo con `make stack/serve`):**
 
-![Edición interactiva en Marimo http://localhost:2718 y tarjetas KPI del RCA Dashboard](docs/assets/rca-blocks/block-03-sql-and-kpi-cards.png)
+![Entorno de edición interactiva del notebook Marimo en http://localhost:2718](docs/assets/walkthrough/rca-marimo-edit-localhost-2718.png)
 
-> 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** En la mitad superior observamos la celda viva de código en `http://localhost:2718/` donde el motor **DuckDB** aplica en milisegundos los filtros del usuario sobre el archivo Parquet conciliado; inmediatamente debajo se renderizan las **6 tarjetas de signos vitales de Tesorería** sobre las **1,500 transacciones** auditadas.
+> 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Al ejecutar `make stack/serve PORT=2718` (`marimo edit`), `http://localhost:2718/` abre el **IDE del notebook reactivo (`reconciliation_rca.py`)**. Aquí se visualizan las celdas Python del grafo acíclico dirigido (DAG): la importación de `altair`, `duckdb`, `marimo` y `polars`, la verificación de existencia de `reconciled_movements.parquet` (con auto-reconstrucción vía `RunReconciliationCommand` si el archivo no existiera), la conexión `duckdb.connect(database=":memory:")` y la definición del banner institucional. Desde la barra flotante inferior derecha se pueden ejecutar las celdas (`▷`) o alternar en un clic a la **Vista de Aplicación (`⌘.` / icono de grilla)** para ocultar el código y ver únicamente el dashboard interactivo (cuya salida comienza exactamente como en la **Evidencia Visual 5.2**).
 
 **Evidencia Visual 5.2 (`rca_dashboard.html` — Cabecera Institucional, Filtros Reactivos y 6 KPI Cards de Impacto Financiero):**
 
@@ -202,8 +202,7 @@ proj-01-reconciliation/
 │   ├── 005-finops-incident-response-and-guardrails.md # Runbook de monitoreo FinOps y alertas SLA
 │   ├── 006-hexagonal-architecture-cli-and-dx-guide.md # Especificación Clean/Hexagonal, CLI y Makefile
 │   └── assets/
-│       ├── rca-blocks/                            # 8 capturas bloque a bloque del editor Marimo (localhost:2718)
-│       └── walkthrough/                           # 22 capturas reales de evidencia (step-01 a step-14)
+│       └── walkthrough/                           # Capturas reales de evidencia CLI, Excel, Marimo (:2718) y HTML
 ├── src/
 │   └── reconciliation/                            # Paquete Clean / Hexagonal Architecture
 │       ├── domain/                                # Anillo 1: Value Objects (Money), Entidades, Eventos y Servicios puros

@@ -44,7 +44,7 @@ reconciliation/docs/
 ### 4. [004 - Guía de Uso y Arquitectura Bloque a Bloque del Dashboard RCA Interactivo (`http://localhost:2718/`)](004-rca-dashboard-usage-guide.md)
 
 * **Audiencia:** Analistas de auditoría, FinOps, tesorería y evaluadores técnicos.
-* **Propósito:** Documentar bloque a bloque la aplicación reactiva `notebooks/reconciliation_rca.py` expuesta en `http://localhost:2718/` y exportada a `deliverables/showcase/rca_dashboard.html`, combinando para cada uno de sus **8 bloques funcionales**: (1) **Especificación Técnica** del grafo reactivo DAG (Marimo + DuckDB + Polars + Altair), (2) **Captura Visual Real** (`docs/assets/rca-blocks/block-01..08`), y (3) **Lectura Canónica y Operativa de Negocio** traducida a lenguaje humano/financiero.
+* **Propósito:** Documentar bloque a bloque la aplicación reactiva `notebooks/reconciliation_rca.py` expuesta en `http://localhost:2718/` y exportada a `deliverables/showcase/rca_dashboard.html`, combinando para cada uno de sus **8 bloques funcionales**: (1) **Especificación Técnica** del grafo reactivo DAG (Marimo + DuckDB + Polars + Altair), (2) **Captura Visual Real** (`docs/assets/walkthrough/rca-marimo-edit-localhost-2718.png` y `docs/assets/walkthrough/rca-html-01..06.png`), y (3) **Lectura Canónica y Operativa de Negocio** traducida a lenguaje humano/financiero.
 * **Elementos Clave:** Desglose de los 8 bloques interactivos, comandos `uv run marimo`, playbooks de investigación "What-If" y exportación de sub-tablas de evidencia a CSV.
 
 ### 5. [005 - Guía de Monitoreo FinOps, Guardrails y Respuesta a Incidentes](005-finops-incident-response-and-guardrails.md)
