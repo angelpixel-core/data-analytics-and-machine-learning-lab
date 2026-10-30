@@ -23,7 +23,7 @@ En este artículo detallo la arquitectura de un **laboratorio de conciliación m
 
 ## 2. Topología de Datos y Tipos de Discrepancias
 
-Para replicar escenarios de producción sin exponer información confidencial, construimos un generador determinista (`shared/generators/reconciliation_generator.py`) que inyecta anomalías controladas sobre una distribución estadística realista:
+Para replicar escenarios de producción sin exponer información confidencial, construimos un generador determinista (`src/reconciliation/reconciliation_engine/infrastructure/generators/synthetic_data_generator.py`) que inyecta anomalías controladas sobre una distribución estadística realista:
 
 ```mermaid
 flowchart TD

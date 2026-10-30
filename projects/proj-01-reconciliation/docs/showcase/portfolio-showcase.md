@@ -77,7 +77,7 @@ flowchart TD
 - 📘 **Guía de Interfaz Excel:** [`docs/002-excel-audit-guide.md`](../002-excel-audit-guide.md)  
 - 📗 **Modelo de Auditoría en Excel:** [`docs/showcase/Fintech_Reconciliation_Audit_Model.xlsx`](./Fintech_Reconciliation_Audit_Model.xlsx)  
 - ⚡ **Consultas SQL Analíticas:** [`src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql`](../../src/reconciliation/infrastructure/persistence/sql/reconcile_movements.sql)  
-- 🧪 **Generador Sintético Determinista:** [`shared/generators/reconciliation_generator.py`](../../../../shared/generators/reconciliation_generator.py)  
+- 🧪 **Generador Sintético Determinista:** [`src/reconciliation/reconciliation_engine/infrastructure/generators/synthetic_data_generator.py`](../../src/reconciliation/reconciliation_engine/infrastructure/generators/synthetic_data_generator.py)  
 - 📱 **Social Drafts & Content Engine:**
   - [LinkedIn Post & Visual Asset](../publications/social-drafts/01-linkedin/)
   - [X / Instagram Thread, Carousel & Visual Asset](../publications/social-drafts/02-x-carousel/)

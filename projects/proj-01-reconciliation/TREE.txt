@@ -1,4 +1,4 @@
-projects/proj-01-reconciliation
+.
 |-- Dockerfile
 |-- Makefile
 |-- README.md
@@ -197,6 +197,7 @@ projects/proj-01-reconciliation
 |       |       |-- __init__.py
 |       |       |-- generators
 |       |       |   |-- __init__.py
+|       |       |   |-- synthetic_data_generator.py
 |       |       |   `-- synthetic_generator_adapter.py
 |       |       `-- persistence
 |       |           |-- __init__.py
@@ -258,9 +259,10 @@ projects/proj-01-reconciliation
         |   `-- test_guardrail_rules.py
         |-- reconciliation_engine
         |   |-- __init__.py
-        |   `-- test_reconciliation_domain.py
+        |   |-- test_reconciliation_domain.py
+        |   `-- test_synthetic_generator.py
         `-- shared_kernel
             |-- __init__.py
             `-- test_money_value_objects.py
 
-75 directories, 189 files
+75 directories, 191 files

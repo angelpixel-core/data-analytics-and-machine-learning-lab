@@ -1,9 +1,10 @@
-"""Pruebas unitarias para el generador sintético de conciliación financiera."""
+"""Pruebas unitarias para el generador sintético determinista de conciliación financiera."""
 
 import polars as pl
 import pytest
-
-from shared.generators.reconciliation_generator import ReconciliationDataGenerator
+from reconciliation.reconciliation_engine.infrastructure.generators import (
+    ReconciliationDataGenerator,
+)
 
 
 @pytest.mark.unit

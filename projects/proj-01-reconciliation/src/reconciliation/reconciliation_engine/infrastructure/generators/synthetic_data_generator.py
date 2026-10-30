@@ -4,19 +4,16 @@ Genera transacciones financieras simulando patrones operativos reales y
 discrepancias controladas para auditoría y conciliación.
 """
 
+from __future__ import annotations
+
 import random
-import sys
+from dataclasses import asdict
 from datetime import datetime, timedelta
 from pathlib import Path
 
-# Garantizar que la raíz del repositorio esté en sys.path para ejecuciones directas
-_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
+import polars as pl
 
-import polars as pl  # noqa: E402
-
-from shared.generators.models import (  # noqa: E402
+from reconciliation.reconciliation_engine.domain.entities import (
     LedgerEntry,
     PayPalStatementRow,
     ReconciliationGroundTruth,
@@ -262,10 +259,10 @@ class ReconciliationDataGenerator:
             "fx_slippage_bps": pl.Int64,
         }
 
-        df_ledger = pl.DataFrame([vars(e) for e in ledger_entries], schema=schema_ledger)
-        df_paypal = pl.DataFrame([vars(p) for p in paypal_rows], schema=schema_paypal)
-        df_wise = pl.DataFrame([vars(w) for w in wise_rows], schema=schema_wise)
-        df_ground_truth = pl.DataFrame([vars(g) for g in ground_truths], schema=schema_gt)
+        df_ledger = pl.DataFrame([asdict(e) for e in ledger_entries], schema=schema_ledger)
+        df_paypal = pl.DataFrame([asdict(p) for p in paypal_rows], schema=schema_paypal)
+        df_wise = pl.DataFrame([asdict(w) for w in wise_rows], schema=schema_wise)
+        df_ground_truth = pl.DataFrame([asdict(g) for g in ground_truths], schema=schema_gt)
 
         return df_ledger, df_paypal, df_wise, df_ground_truth
 
@@ -314,10 +311,3 @@ def export_reconciliation_datasets(
     df_ground_truth.write_parquet(paths["ground_truth_parquet"])
 
     return paths
-
-
-if __name__ == "__main__":
-    saved_files = export_reconciliation_datasets()
-    print("Archivos de conciliación generados exitosamente:")
-    for key, path in saved_files.items():
-        print(f"  - {key}: {path}")

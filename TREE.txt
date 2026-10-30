@@ -23,7 +23,8 @@
 |       |-- 012-src-vertical-slices-modularization.md
 |       |-- 013-tests-vertical-slices-modularization.md
 |       |-- 014-product-grade-evolution-fastapi-floci.md
-|       `-- 015-docker-compose-refactor-agnostic-profiles.md
+|       |-- 015-docker-compose-refactor-agnostic-profiles.md
+|       `-- 016-shared-directory-audit-and-proj01-autonomy.md
 |-- projects
 |   |-- proj-01-reconciliation
 |   |   |-- Dockerfile
@@ -224,6 +225,7 @@
 |   |   |       |       |-- __init__.py
 |   |   |       |       |-- generators
 |   |   |       |       |   |-- __init__.py
+|   |   |       |       |   |-- synthetic_data_generator.py
 |   |   |       |       |   `-- synthetic_generator_adapter.py
 |   |   |       |       `-- persistence
 |   |   |       |           |-- __init__.py
@@ -285,7 +287,8 @@
 |   |           |   `-- test_guardrail_rules.py
 |   |           |-- reconciliation_engine
 |   |           |   |-- __init__.py
-|   |           |   `-- test_reconciliation_domain.py
+|   |           |   |-- test_reconciliation_domain.py
+|   |           |   `-- test_synthetic_generator.py
 |   |           `-- shared_kernel
 |   |               |-- __init__.py
 |   |               `-- test_money_value_objects.py
@@ -297,27 +300,8 @@
 |       `-- README.md
 |-- pyproject.toml
 |-- shared
-|   |-- __init__.py
-|   |-- db
-|   |   `-- __init__.py
-|   |-- docker
-|   |   `-- init-scripts
-|   |-- generators
-|   |   |-- __init__.py
-|   |   |-- models
-|   |   |   |-- __init__.py
-|   |   |   |-- ground_truth.py
-|   |   |   |-- ledger.py
-|   |   |   `-- statements
-|   |   |       |-- __init__.py
-|   |   |       |-- paypal.py
-|   |   |       `-- wise.py
-|   |   `-- reconciliation_generator.py
-|   |-- tests
-|   |   |-- test_reconciliation_generator.py
-|   |   `-- test_shared_smoke.py
-|   `-- utils
-|       `-- __init__.py
+|   |-- README.md
+|   `-- __init__.py
 `-- uv.lock
 
-93 directories, 228 files
+85 directories, 220 files

@@ -50,7 +50,7 @@ ignore = ["B008"]
 
 [tool.pytest.ini_options]
 pythonpath = [".", "projects/proj-01-reconciliation/src"]
-testpaths = ["shared/tests", "projects"]
+testpaths = ["projects"]
 python_files = "test_*.py"
 markers = [
     "unit: Isolated unit tests for generators, models, and pure functions",

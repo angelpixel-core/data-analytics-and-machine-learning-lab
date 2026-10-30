@@ -5,8 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
-from shared.generators.reconciliation_generator import export_reconciliation_datasets
+from reconciliation.reconciliation_engine.infrastructure.generators import (
+    export_reconciliation_datasets,
+)
 
 
 @pytest.fixture(scope="session", autouse=True)

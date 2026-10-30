@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from shared.generators.reconciliation_generator import (
+from .synthetic_data_generator import (
     ReconciliationDataGenerator,
     export_reconciliation_datasets,
 )

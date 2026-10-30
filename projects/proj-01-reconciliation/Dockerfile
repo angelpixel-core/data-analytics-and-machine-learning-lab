@@ -60,7 +60,6 @@ ENV PYTHONUNBUFFERED=1
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
 # Copiar código fuente y artefactos requeridos
-COPY shared/ /app/shared/
 COPY projects/proj-01-reconciliation/ /app/projects/proj-01-reconciliation/
 
 # Asegurar permisos correctos sobre el directorio de trabajo

@@ -316,8 +316,8 @@ Para maximizar la reusabilidad en los futuros proyectos del laboratorio (`proj-0
 
 1. **`domain/value_objects.py` (`Money`, `Currency`, `SeverityLevel`):** Tipos inmutables de dinero entero y severidades de alerta transferibles a `shared/domain/`.
 2. **`infrastructure/persistence/duckdb_adapter.py` (`DuckDBAdapter`):** Conexión en memoria y abstracciones de queries vectorizadas sobre Parquet transferibles a `shared/infrastructure/persistence/`.
-3. **`infrastructure/notifications/webhook_notifier_adapter.py` (`MultiChannelWebhookAdapter`):** Serializador agnóstico para Slack Block Kit, Teams y WhatsApp transferible a `shared/infrastructure/notifications/`.
-4. **`infrastructure/notifications/rich_console_adapter.py` (`RichConsoleAdapter`):** Motor de tablas semafóricas en terminal transferible a `shared/infrastructure/notifications/`.
+3. **`infrastructure/notifications/webhook_notifier_adapter.py` (`MultiChannelWebhookAdapter`):** Serializador agnóstico para Slack Block Kit, Teams y WhatsApp transferible a `shared/infrastructure/channels/`.
+4. **`infrastructure/notifications/rich_console_adapter.py` (`RichConsoleAdapter`):** Motor de tablas semafóricas en terminal transferible a `shared/infrastructure/telemetry/`.
 
 ---
 

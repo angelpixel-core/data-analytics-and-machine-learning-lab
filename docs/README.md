@@ -65,6 +65,10 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
     *   Namespace de proyecto con `name: fintech-recon`.
     *   Servicios y contenedores agnósticos (`db`, `floci`, `api`).
     *   Soporte de perfiles operativos `profiles: ["infra", "full"]` y targets DX de Makefile (`make stack/docker/infra`).
+*   [**`016 - Auditoría del Directorio Shared, Blueprint Canónico y Autonomía de Proyectos`**](roadmap/016-shared-directory-audit-and-proj01-autonomy.md):
+    *   Erradicación de carpetas fantasma y código muerto en `shared/` (`db/`, `utils/`, `docker/`, `generators/`, `tests/`).
+    *   Consolidación del generador sintético y de tests dentro de `proj-01-reconciliation`, garantizando 100% de autonomía.
+    *   Establecimiento del blueprint arquitectónico canónico y principios de gobernanza en `shared/README.md` (Rule of Three, YAGNI, Zero Domain Leakage) con catálogo para `proj-02`.
 
 ---
 

@@ -49,7 +49,7 @@ El testing en la industria de analítica de datos difiere estructuralmente del t
 En entornos de testing analítico, los mocks tradicionales basados en funciones vacías o retornos estáticos suelen ser insuficientes porque enmascaran errores de joins relacionales y agregaciones SQL complejas.
 
 Este proyecto utiliza el patrón **Golden Dataset Sintético y Determinista**:
-- El generador [`shared/data/reconciliation_generator.py`](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/shared/data/reconciliation_generator.py) crea conjuntos de datos reproducibles bit a bit controlados por una semilla (`SEED=42`).
+- El generador [`src/reconciliation/reconciliation_engine/infrastructure/generators/synthetic_data_generator.py`](file:///Users/angel.szymczak/Vaults/Harvis/300-MEMORIA_DIGITAL/475-Sites/AngelSolutions/Company/apps/sites/portfolio/data-analytics-and-machine-learning-lab/projects/proj-01-reconciliation/src/reconciliation/reconciliation_engine/infrastructure/generators/synthetic_data_generator.py) crea conjuntos de datos reproducibles bit a bit controlados por una semilla (`SEED=42`).
 - El generador produce intencionalmente el archivo `ground_truth.parquet`, el cual contiene la verdad de referencia precomputada de cada transacción y su anomalía inyectada.
 - Los tests de integración y aceptación cruzan los resultados producidos por el motor de conciliación DuckDB contra el *Ground Truth*, exigiendo un **100.0% de precisión y exhaustividad contable**.
 

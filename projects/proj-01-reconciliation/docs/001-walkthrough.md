@@ -64,11 +64,11 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **16 pasos secuenc
   uv run ruff check .
   uv run ruff format --check .
 
-  # 2. Ejecutar smoke test de la capa shared
-  uv run pytest shared/tests/test_shared_smoke.py -v
+  # 2. Ejecutar smoke test de integridad del dominio
+  uv run pytest projects/proj-01-reconciliation/tests/unit/reconciliation_engine/test_reconciliation_domain.py -v
   ```
 
-* **Bajo el capó:** Ruff analiza el AST completo de los módulos de Python en milisegundos comprobando imports no utilizados, convenciones de tipado estricto y formato canónico (idéntico al job `lint` en `.github/workflows/ci.yml`). Además, los hooks `.githooks/pre-commit` y `.githooks/pre-push` ejecutan automáticamente `uv run ruff check --fix` y `uv run ruff format` si detectan desvíos. Pytest comprueba que la estructura base de `shared/` (`generators`, `models`, `db`, `utils`) está inicializada correctamente.
+* **Bajo el capó:** Ruff analiza el AST completo de los módulos de Python en milisegundos comprobando imports no utilizados, convenciones de tipado estricto y formato canónico (idéntico al job `lint` en `.github/workflows/ci.yml`). Además, los hooks `.githooks/pre-commit` y `.githooks/pre-push` ejecutan automáticamente `uv run ruff check --fix` y `uv run ruff format` si detectan desvíos. Pytest comprueba que la estructura base del dominio y los slices verticales están inicializados correctamente.
 * **Evidencia Visual (Linter + Smoke Test):**
   ![Evidencia Paso 2A — Ruff Check & Format](assets/walkthrough/step-02a-ruff-check.png)
   > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** La confirmación `All checks passed!` y `48 files already formatted` nos garantiza que no hay errores de sintaxis, variables sueltas ni código desordenado en todo el repositorio antes de empezar a procesar dinero.
@@ -116,7 +116,7 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **16 pasos secuenc
 * **Comando:**
 
   ```bash
-  uv run pytest shared/tests/test_reconciliation_generator.py -v
+  uv run pytest projects/proj-01-reconciliation/tests/unit/reconciliation_engine/test_synthetic_generator.py -v
   ```
 
 * **Bajo el capó:** Pytest ejecuta 3 pruebas unitarias aisladas (`@pytest.mark.unit`):
