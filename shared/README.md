@@ -98,3 +98,4 @@ Cuando surja la necesidad de extraer un componente hacia `shared/`:
 3. **Mover a la Taxonomía Canónica:** Ubicar el código bajo el submódulo correspondiente (`domain/`, `infrastructure/channels/`, `infrastructure/persistence/`, `infrastructure/telemetry/`).
 4. **Implementar Suite de Tests Dedicada:** Crear pruebas unitarias específicas dentro de una suite dedicada (e.g. `tests/shared/` o submódulo testeable).
 5. **Actualizar este README:** Registrar la extracción y documentar el uso en el catálogo oficial.
+

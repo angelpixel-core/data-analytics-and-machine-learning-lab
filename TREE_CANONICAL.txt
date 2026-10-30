@@ -1,0 +1,78 @@
+
+├── Dockerfile                                     # Imagen multi-stage optimizada para Alpine Linux (python:3.11-alpine)
+├── Makefile                                       # Implementación encapsulada de targets make stack/...
+├── README.md                                      # Visión general y bienvenida del proyecto
+├── TREE.txt                                       # Mapa exhaustivo de archivos y directorios del proyecto
+├── bin/                                           # Entrypoints ejecutables de línea de comandos y API
+│   ├── api                                        # Entrypoint ejecutable de servidor FastAPI Control Plane (:8000)
+│   ├── reconcile-cli                              # CLI unificada Typer (ingest, reconcile, summary, export-*, serve-rca, guardrails)
+│   ├── ingest                                     # Wrapper ejecutable para ingesta sintética
+│   ├── transform                                  # Wrapper ejecutable para conciliación SQL DuckDB
+│   ├── export                                     # Wrapper ejecutable para exportación Excel y HTML
+│   ├── serve                                      # Wrapper ejecutable para servidor interactivo Marimo (:2718)
+│   └── monitor                                    # Wrapper ejecutable para evaluación FinOps SLA Guardrails
+├── compose.yml                                    # Orquestación declarativa Docker Compose (PostgreSQL, Floci, FastAPI)
+├── config/
+│   └── finops_thresholds.json                     # Umbrales contractuales de los 4 SLA Gates FinOps
+├── data/
+│   ├── raw/                                       # Extractos sintéticos CSV/Parquet y Ground Truth
+│   └── processed/                                 # Datasets conciliados y audit_runs_history.parquet
+├── docs/
+│   ├── README.md                                  # Índice central y orden de lectura de documentación
+│   ├── 001-walkthrough.md                         # Guía de ejecución paso a paso (Golden Path en 14 Pasos)
+│   ├── 002-excel-audit-guide.md                   # Manual de interfaz contable, signos y columnas Excel
+│   ├── 003-cfo-business-questions-and-insights.md # Preguntas estratégicas e insights para el CFO
+│   ├── 004-rca-dashboard-usage-guide.md           # Guía bloque a bloque del dashboard RCA (http://localhost:2718)
+│   ├── 005-finops-incident-response-and-guardrails.md # Runbook de monitoreo FinOps y alertas SLA
+│   ├── 006-architecture-and-solution-design.md   # Arquitectura de Sistemas, Bounded Contexts y Blueprint de Solución
+│   ├── 007-testing-strategy-and-quality-pyramid.md# Estrategia de Testing y Pirámide de Calidad de 4 Niveles
+│   ├── assets/
+│   │   └── walkthrough/                           # Capturas reales de evidencia CLI, Excel, Marimo (:2718) y HTML
+│   ├── publications/                              # Material editorial y difusión
+│   │   ├── article.md                             # Artículo técnico pilar (~9 min) para CMS
+│   │   └── social-drafts/                         # Borradores para LinkedIn, X y video
+│   └── showcase/                                  # Entregables interactivos de demostración
+│       ├── Fintech_Reconciliation_Audit_Model.xlsx# Modelo de auditoría en Excel descargable
+│       ├── portfolio-showcase.md                  # Ficha técnica y métricas para CMS
+│       └── rca_dashboard.html                     # Reporte interactivo estático del Dashboard RCA
+├── src/                                           # Código fuente organizado en Vertical Slices y Bounded Contexts
+│   └── reconciliation/                            # Paquete Vertical Slice Architecture
+│       ├── shared_kernel/                         # Value Objects transversales (Money, Currency, AuditStatus, DomainEvent)
+│       ├── reconciliation_engine/                 # Slice 1: Motor OLAP DuckDB, Ingesta, Summary y Rankings
+│       │   ├── domain/                            # Entidades (LedgerEntry, Statements, GroundTruth), eventos y servicios
+│       │   ├── application/                       # Commands (generate, reconcile), Queries (summary, ranking) y Puertos
+│       │   └── infrastructure/                    # Adaptadores DuckDB, Parquet, PostgresAuditAdapter y SQL analítico
+│       ├── finops_monitoring/                     # Slice 2: Guardrails SLA, severidades y alertas multicanal
+│       │   ├── domain/                            # FinOpsThresholds, RuleEvaluation, GuardrailReport y reglas SLA
+│       │   ├── application/                       # EvaluateFinOpsGuardrailsCommand & Handler
+│       │   └── infrastructure/                    # Adaptadores Rich Console y Webhooks (Slack/Teams/WhatsApp)
+│       ├── audit_reporting/                       # Slice 3: Modelo y Reportes de Auditoría Excel
+│       │   ├── application/                       # ExportExcelAuditCommand & Handler
+│       │   └── infrastructure/                    # OpenPyXLAuditExporterAdapter
+│       ├── rca_analytics/                         # Slice 4: Investigación de Causa Raíz (RCA) & Marimo
+│       │   ├── application/                       # GetRCAAnalyticsQuery & Handler
+│       │   └── interfaces/web/marimo/             # Aplicación reactiva Marimo (reconciliation_rca.py)
+│       └── interfaces/                            # Ensamblaje y Driving Adapters
+│           ├── api/                               # FastAPI Control Plane (routers: recon, finops, reports, webhooks)
+│           │   ├── app.py                         # Instancia FastAPI con OpenAPI docs
+│           │   ├── dependencies.py                # Inyección de dependencias
+│           │   ├── dtos/                          # Contratos de datos validados con Pydantic v2
+│           │   └── routers/                       # Endpoints HTTP modulares
+│           └── cli/                               # Typer CLI unificada (app.py) e Inyección (container.py)
+└── tests/
+    ├── conftest.py                                # Reportero visual Rich y fixtures compartidas
+    ├── unit/                                      # Nivel 1: Modelos de dominio puros, Money y DTOs Pydantic v2
+    │   ├── api/                                   # Validación de esquemas y rechazo 422 de payloads
+    │   ├── shared_kernel/                         # Value Objects (Money, Currency, AuditStatus)
+    │   ├── reconciliation_engine/                 # Entidades y arquitectura hexagonal
+    │   └── finops_monitoring/                     # Reglas de SLA, severidades y thresholds
+    ├── integration/                               # Nivel 2: Adaptadores I/O (DuckDB, Parquet, OpenPyXL, RCA, Postgres & API)
+    │   ├── api/                                   # Pruebas de integración HTTP de endpoints FastAPI
+    │   ├── reconciliation_engine/                 # DuckDB OLAP, PostgresAuditAdapter (checksum SHA256) y Parquet
+    │   ├── finops_monitoring/                     # Alertas webhook y monitor de guardrails
+    │   ├── audit_reporting/                       # Generador Excel OpenPyXL con fórmulas vivas
+    │   └── rca_analytics/                         # Consultas analíticas forenses de RCA
+    ├── acceptance/                                # Nivel 3: Living Documentation BDD (4 Features Gherkin)
+    │   ├── features/                              # 01 Ingestión, 02 Anomalías, 03 FinOps SLA, 04 Excel
+    │   └── step_defs/                             # Step definitions modulares (test_01..04_steps.py)
+    └── e2e/                                       # Nivel 4: Subprocesos de caja negra sobre ejecutables CLI en bin/

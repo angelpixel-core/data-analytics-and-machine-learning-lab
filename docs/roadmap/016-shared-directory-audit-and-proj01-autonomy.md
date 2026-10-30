@@ -44,3 +44,4 @@
   - [x] Actualizar [`docs/README.md`](../README.md) registrando el Roadmap 016.
   - [x] Ejecutar Quality Gate con `ruff check`, `ruff format` y la suite completa de 62 tests automatizados pasando al 100%.
   - [x] Regenerar los mapas de árbol `TREE.txt`.
+

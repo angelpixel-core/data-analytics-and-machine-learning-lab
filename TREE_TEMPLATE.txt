@@ -1,0 +1,77 @@
+├── Dockerfile                                     # Imagen multi-stage optimizada para Alpine Linux (python:3.11-alpine)
+├── Makefile                                       # Implementación encapsulada de targets canónicos 'make stack/...'
+├── README.md                                      # Visión general, contexto de negocio y arquitectura del proyecto
+├── TREE.txt                                       # Mapa exhaustivo de archivos y directorios del proyecto
+├── bin/                                           # Entrypoints ejecutables de línea de comandos y servidor web
+│   ├── api                                        # Entrypoint ejecutable de servidor FastAPI Control Plane (:8000)
+│   ├── <project_cli>                              # CLI unificada Typer (ej. reconcile-cli, trading-cli, credit-cli)
+│   ├── ingest                                     # [Wrapper opcional] Entrypoint de ingesta o simulación sintética de datos
+│   ├── transform                                  # [Wrapper opcional] Entrypoint de transformación o motor OLAP / ML
+│   ├── export                                     # [Wrapper opcional] Entrypoint de compilación y exportación de reportes
+│   ├── serve                                      # [Wrapper opcional] Entrypoint de dashboard reactivo (ej. Marimo :2718)
+│   └── monitor                                    # [Wrapper opcional] Entrypoint de evaluación de SLAs, guardrails o drift
+├── compose.yml                                    # Orquestación declarativa Docker Compose (DB, Cloud Emulators, API)
+├── config/
+│   └── <operational_thresholds>.json              # Umbrales contractuales, guardrails de SLAs o hiperparámetros
+├── data/
+│   ├── raw/                                       # Fuentes de datos crudas, extractos externos o ground truth
+│   └── processed/                                 # Datasets procesados, tablas normalizadas y registros de auditoría
+├── docs/
+│   ├── README.md                                  # Índice central y orden de lectura recomendado de la documentación
+│   ├── 001-walkthrough.md                         # Guía de ejecución paso a paso de inicio a fin (Golden Path)
+│   ├── 002-<domain_deliverable_guide>.md          # Manual de uso del entregable principal (ej. 002-excel-audit-guide.md)
+│   ├── 003-<stakeholder_insights>.md              # Preguntas estratégicas de negocio e insights para directores / CFO
+│   ├── 004-<dashboard_usage_guide>.md             # Guía interactiva del dashboard analítico (ej. Marimo o Streamlit)
+│   ├── 005-<ops_runbook>.md                       # Runbook de monitoreo, guardrails y respuesta a incidentes operativos
+│   ├── 006-architecture-and-solution-design.md   # Arquitectura de Sistemas, Bounded Contexts y Blueprint de Solución
+│   ├── 007-testing-strategy-and-quality-pyramid.md# Estrategia de Testing y Pirámide de Calidad de 4 Niveles
+│   ├── assets/
+│   │   └── walkthrough/                           # Capturas visuales de evidencia CLI, entregables y dashboards
+│   ├── publications/                              # Material editorial y difusión técnica
+│   │   ├── article.md                             # Artículo técnico pilar (~9-10 min) para blog o CMS
+│   │   └── social-drafts/                         # Borradores para redes profesionales (LinkedIn, X, video)
+│   └── showcase/                                  # Entregables interactivos de demostración
+│       ├── <audit_or_analytical_model>.<xlsx|ext> # Modelo analítico descargable (ej. Fintech_Reconciliation_Audit_Model.xlsx)
+│       ├── portfolio-showcase.md                  # Ficha técnica estandarizada y métricas para portfolio / CMS
+│       └── <dashboard_report>.<html|ext>          # Reporte interactivo estático exportado (ej. rca_dashboard.html)
+├── src/
+│   └── <project_package>/                         # Paquete raíz de Vertical Slice Architecture (ej. reconciliation)
+│       ├── shared_kernel/                         # Value Objects transversales (Money, Currency, Status, DomainEvent)
+│       ├── <core_engine_slice>/                   # Slice 1: Motor principal de procesamiento / OLAP / ML
+│       │   ├── domain/                            # Entidades, eventos de dominio y servicios puros
+│       │   ├── application/                       # Commands, Queries, DTOs internos y Puertos (interfaces)
+│       │   └── infrastructure/                    # Adaptadores de base de datos, SQL analítico, almacenamiento y gateways
+│       ├── <monitoring_slice>/                    # Slice 2: Guardrails, monitoreo operacional, SLAs y alertas
+│       │   ├── domain/                            # Thresholds, evaluación de reglas, incidentes y severidades
+│       │   ├── application/                       # Commands y Handlers de evaluación de guardrails
+│       │   └── infrastructure/                    # Adaptadores de consola (Rich) y notificaciones multicanal (Slack/Teams)
+│       ├── <reporting_slice>/                     # Slice 3: Generación de reportes institucionales y modelos exportables
+│       │   ├── application/                       # Commands y Handlers de exportación y formateo
+│       │   └── infrastructure/                    # Adaptadores de exportación (ej. OpenPyXL, ReportLab, WeasyPrint)
+│       ├── <analytics_slice>/                     # Slice 4: Analítica forense, causa raíz (RCA) y dashboards interactivos
+│       │   ├── application/                       # Queries y Handlers de agregaciones analíticas
+│       │   └── interfaces/web/<framework>/        # Aplicación web o reactiva (ej. Marimo, Streamlit, Shiny)
+│       └── interfaces/                            # Capa de presentación y driving adapters
+│           ├── api/                               # FastAPI Control Plane
+│           │   ├── app.py                         # Instancia FastAPI con OpenAPI interactivo
+│           │   ├── dependencies.py                # Inyección de dependencias de infraestructura
+│           │   ├── dtos/                          # Contratos y esquemas de validación estricta con Pydantic v2
+│           │   └── routers/                       # Routers HTTP modulares
+│           └── cli/                               # Typer CLI unificada (app.py) y contenedor de inyección (container.py)
+└── tests/
+    ├── conftest.py                                # Reportero visual Rich y fixtures de sesión compartidas
+    ├── unit/                                      # Nivel 1: Modelos de dominio puros, Value Objects y DTOs Pydantic v2
+    │   ├── api/                                   # Validación de esquemas, serialización y rechazo 422 de payloads
+    │   ├── shared_kernel/                         # Value Objects transversales e invariantes de negocio
+    │   ├── <core_engine_slice>/                   # Entidades, lógica pura y servicios de cálculo
+    │   └── <monitoring_slice>/                    # Reglas de SLAs, severidades y thresholds
+    ├── integration/                               # Nivel 2: Adaptadores I/O (Bases de datos, motores OLAP, APIs y exports)
+    │   ├── api/                                   # Pruebas de integración HTTP sobre endpoints FastAPI
+    │   ├── <core_engine_slice>/                   # Consultas de bases de datos relacionales/OLAP y adaptadores de auditoría
+    │   ├── <monitoring_slice>/                    # Despachadores de webhooks y monitores de guardrails
+    │   ├── <reporting_slice>/                     # Generadores de archivos con fórmulas vivas y formatos válidos
+    │   └── <analytics_slice>/                     # Consultas analíticas forenses y agregaciones del dashboard
+    ├── acceptance/                                # Nivel 3: Living Documentation BDD (Especificaciones Gherkin ejecutables)
+    │   ├── features/                              # Archivos .feature en lenguaje ubicuo de negocio
+    │   └── step_defs/                             # Step definitions modulares (Given, When, Then)
+    └── e2e/                                       # Nivel 4: Pruebas de subprocesos de caja negra sobre ejecutables CLI en bin/
