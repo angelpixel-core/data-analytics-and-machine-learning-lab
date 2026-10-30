@@ -15,6 +15,7 @@ SAMPLE_SIZE  ?= 100
 TOP_N        ?= 2
 LIMIT        ?= 8
 PORT         ?= 2718
+API_PORT     ?= 8000
 FORMAT       ?= all
 SCOPE        ?= all
 STRICT       ?= false
@@ -27,7 +28,8 @@ STRICT       ?= false
 	stack/ingest stack/ingest/help \
 	stack/transform stack/transform/summary stack/transform/ranking stack/transform/help \
 	stack/export stack/export/excel stack/export/html stack/export/help \
-	stack/serve stack/serve/help \
+	stack/serve stack/serve/api stack/serve/api/help stack/serve/help \
+	stack/docker stack/docker/up stack/docker/build stack/docker/down stack/docker/logs stack/docker/ps stack/docker/help \
 	stack/monitor stack/monitor/help \
 	stack/test stack/test/unit stack/test/integration stack/test/acceptance stack/test/e2e stack/test/help \
 	stack/check stack/check/lint stack/check/format stack/check/test stack/check/unit stack/check/integration stack/check/bdd stack/check/acceptance stack/check/e2e stack/check/help \
@@ -130,12 +132,46 @@ stack/export/help:
 stack/serve:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/serve PORT=$(PORT)
 
+stack/serve/api:
+	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/serve/api API_PORT=$(API_PORT)
+
+stack/serve/api/help:
+	@echo "🌐 [stack/serve/api] — FastAPI Control Plane & Webhook Ingestion API Server"
+	@echo "  Descripción: Serves the FastAPI REST API Control Plane and real-time webhook endpoints on port $(API_PORT)."
+	@echo "  Uso:         make stack/serve/api API_PORT=$(API_PORT)"
+
 stack/serve/help:
 	@echo "🔍 [stack/serve] — Interactive Root Cause Analysis Application Server (rca)"
 	@echo "  Descripción: Serves (rca) the reactive Marimo Root Cause Analysis dashboard for interactive forensic"
 	@echo "               investigation of FX Slippage, Fee Drift, Settlement Lag, and Orphan transactions."
 	@echo "  Parámetros:  PORT=$(PORT) (http://localhost:$(PORT))"
 	@echo "  Uso:         make stack/serve PORT=2718"
+
+# ------------------------------------------------------------------------------
+# DOCKER COMPOSE & CONTAINER MANAGEMENT
+# ------------------------------------------------------------------------------
+
+stack/docker: stack/docker/up
+
+stack/docker/up:
+	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/up
+
+stack/docker/build:
+	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/build
+
+stack/docker/down:
+	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/down
+
+stack/docker/logs:
+	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/logs
+
+stack/docker/ps:
+	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/ps
+
+stack/docker/help:
+	@echo "🐳 [stack/docker] — Containerized Stack Management (Docker Compose)"
+	@echo "  Descripción: Manages multi-container stack with PostgreSQL, Floci Azure Emulator & FastAPI."
+	@echo "  Sub-targets: make stack/docker/up | make stack/docker/down | make stack/docker/logs | make stack/docker/ps"
 
 stack/monitor:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/monitor STRICT=$(STRICT)

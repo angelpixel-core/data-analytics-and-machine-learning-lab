@@ -1,14 +1,17 @@
 projects/proj-01-reconciliation
+├── Dockerfile
 ├── Makefile
 ├── README.md
 ├── TREE.txt
 ├── bin
+│   ├── api
 │   ├── export
 │   ├── ingest
 │   ├── monitor
 │   ├── reconcile-cli
 │   ├── serve
 │   └── transform
+├── compose.yml
 ├── config
 │   └── finops_thresholds.json
 ├── data
@@ -130,6 +133,20 @@ projects/proj-01-reconciliation
 │       │           └── webhook_notifier_adapter.py
 │       ├── interfaces
 │       │   ├── __init__.py
+│       │   ├── api
+│       │   │   ├── __init__.py
+│       │   │   ├── app.py
+│       │   │   ├── dependencies.py
+│       │   │   ├── dtos
+│       │   │   │   ├── __init__.py
+│       │   │   │   ├── responses.py
+│       │   │   │   └── webhooks.py
+│       │   │   └── routers
+│       │   │       ├── __init__.py
+│       │   │       ├── finops.py
+│       │   │       ├── reconciliation.py
+│       │   │       ├── reports.py
+│       │   │       └── webhooks.py
 │       │   └── cli
 │       │       ├── __init__.py
 │       │       ├── app.py
@@ -185,6 +202,7 @@ projects/proj-01-reconciliation
 │       │           ├── __init__.py
 │       │           ├── duckdb_adapter.py
 │       │           ├── parquet_storage_adapter.py
+│       │           ├── postgres_audit_adapter.py
 │       │           └── sql
 │       │               └── reconcile_movements.sql
 │       └── shared_kernel
@@ -214,6 +232,9 @@ projects/proj-01-reconciliation
     │   └── test_cli_pipeline_e2e.py
     ├── integration
     │   ├── __init__.py
+    │   ├── api
+    │   │   ├── __init__.py
+    │   │   └── test_fastapi_endpoints.py
     │   ├── audit_reporting
     │   │   ├── __init__.py
     │   │   └── test_excel_audit.py
@@ -225,9 +246,13 @@ projects/proj-01-reconciliation
     │   │   └── test_rca_queries_integration.py
     │   └── reconciliation_engine
     │       ├── __init__.py
-    │       └── test_duckdb_sql_reconciliation.py
+    │       ├── test_duckdb_sql_reconciliation.py
+    │       └── test_postgres_audit.py
     └── unit
         ├── __init__.py
+        ├── api
+        │   ├── __init__.py
+        │   └── test_pydantic_dtos.py
         ├── finops_monitoring
         │   ├── __init__.py
         │   └── test_guardrail_rules.py
@@ -238,4 +263,4 @@ projects/proj-01-reconciliation
             ├── __init__.py
             └── test_money_value_objects.py
 
-70 directories, 169 files
+75 directories, 189 files

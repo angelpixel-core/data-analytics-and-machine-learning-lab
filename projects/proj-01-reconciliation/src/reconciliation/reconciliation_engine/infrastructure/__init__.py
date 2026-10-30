@@ -6,10 +6,12 @@ from reconciliation.reconciliation_engine.infrastructure.generators import (
 from reconciliation.reconciliation_engine.infrastructure.persistence import (
     DuckDBAdapter,
     ParquetStorageAdapter,
+    PostgresAuditAdapter,
 )
 
 __all__ = [
     "DuckDBAdapter",
     "ParquetStorageAdapter",
+    "PostgresAuditAdapter",
     "SyntheticDataGeneratorAdapter",
 ]

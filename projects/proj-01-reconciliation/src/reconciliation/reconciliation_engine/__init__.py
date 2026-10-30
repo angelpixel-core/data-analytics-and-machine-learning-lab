@@ -23,6 +23,7 @@ from reconciliation.reconciliation_engine.domain import (
 from reconciliation.reconciliation_engine.infrastructure import (
     DuckDBAdapter,
     ParquetStorageAdapter,
+    PostgresAuditAdapter,
     SyntheticDataGeneratorAdapter,
 )
 
@@ -38,6 +39,7 @@ __all__ = [
     "LedgerEntry",
     "PayPalStatementRow",
     "ParquetStorageAdapter",
+    "PostgresAuditAdapter",
     "ReconciliationCompletedEvent",
     "ReconciliationGroundTruth",
     "ReconciliationMatch",

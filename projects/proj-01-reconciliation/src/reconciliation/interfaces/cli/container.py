@@ -22,6 +22,7 @@ from reconciliation.reconciliation_engine import (
     GetReconciliationSummaryHandler,
     GetTopVariancesByCurrencyHandler,
     ParquetStorageAdapter,
+    PostgresAuditAdapter,
     RunReconciliationHandler,
     SyntheticDataGeneratorAdapter,
 )
@@ -37,6 +38,7 @@ class ReconciliationContainer:
     excel_adapter: OpenPyXLAuditExporterAdapter
     webhook_adapter: MultiChannelWebhookAdapter
     console_adapter: RichConsoleAdapter
+    audit_adapter: PostgresAuditAdapter
     generate_data_handler: GenerateSyntheticDataHandler
     run_reconciliation_handler: RunReconciliationHandler
     export_excel_handler: ExportExcelAuditHandler
@@ -54,6 +56,7 @@ def build_container() -> ReconciliationContainer:
     excel_adapter = OpenPyXLAuditExporterAdapter()
     webhook_adapter = MultiChannelWebhookAdapter()
     console_adapter = RichConsoleAdapter()
+    audit_adapter = PostgresAuditAdapter()
 
     generate_data_handler = GenerateSyntheticDataHandler(generator_port=generator_adapter)
     run_reconciliation_handler = RunReconciliationHandler(
@@ -79,6 +82,7 @@ def build_container() -> ReconciliationContainer:
         excel_adapter=excel_adapter,
         webhook_adapter=webhook_adapter,
         console_adapter=console_adapter,
+        audit_adapter=audit_adapter,
         generate_data_handler=generate_data_handler,
         run_reconciliation_handler=run_reconciliation_handler,
         export_excel_handler=export_excel_handler,

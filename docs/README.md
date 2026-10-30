@@ -55,6 +55,12 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
 *   [**`013 - Modularización de Tests por Vertical Slices en la Pirámide de Calidad`**](roadmap/013-tests-vertical-slices-modularization.md):
     *   Reorganización bajo el patrón "Pyramid Outer, Vertical Slice Inner" (`unit/`, `integration/`, `acceptance/step_defs/`, `e2e/`).
     *   Desacoplamiento de BDD en 4 step definitions independientes y test de integración para RCA DuckDB (41 tests).
+*   [**`014 - Elevación a Grado de Producción (Product-Grade: FastAPI, Pydantic v2, PostgreSQL, Floci y Docker Compose)`**](roadmap/014-product-grade-evolution-fastapi-floci.md):
+    *   Contratos de datos con Pydantic v2 en bordes externos (Hexagonal puro).
+    *   Web Control Plane & API RESTful de ingesta en tiempo real con FastAPI (`/run`, `/summary`, `/rankings`, `/guardrails`, `/reports/*`, `/webhooks/*`).
+    *   Persistencia transaccional de auditoría inmutable en PostgreSQL (`audit_runs`) con firma digital SHA-256 y fallback automático a Parquet.
+    *   Emulación cloud local de Azure Blob Storage y Key Vault con Floci (`floci/floci-az:latest` en :4577).
+    *   Contenerización declarativa moderna con `compose.yml`, imágenes `python:3.11-alpine` y prefijo `fintech-recon-*` (63 tests automatizados).
 
 ---
 

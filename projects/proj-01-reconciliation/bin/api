@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Entrypoint ejecutable para levantar el servidor HTTP FastAPI y Control Plane (`stack/serve/api`)."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+_PROJ_ROOT = Path(__file__).resolve().parent.parent
+_REPO_ROOT = _PROJ_ROOT.parent.parent
+_SRC_DIR = _PROJ_ROOT / "src"
+_VENV_SITE = _REPO_ROOT / ".venv" / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "site-packages"
+
+for _p in (str(_SRC_DIR), str(_REPO_ROOT), str(_VENV_SITE)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import uvicorn  # noqa: E402
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Levanta el servidor FastAPI de Reconciliación.")
+    parser.add_argument("--host", default="0.0.0.0", help="Dirección IP de bind")
+    parser.add_argument("--port", type=int, default=8000, help="Puerto TCP")
+    parser.add_argument("--reload", action="store_true", help="Recarga en caliente")
+
+    args = parser.parse_args()
+    print(f"🚀 Iniciando Fintech Reconciliation Control Plane en http://{args.host}:{args.port}")
+    uvicorn.run("reconciliation.interfaces.api.app:app", host=args.host, port=args.port, reload=args.reload)
