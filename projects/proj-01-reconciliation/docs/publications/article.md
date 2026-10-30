@@ -219,5 +219,17 @@ Validación contra Ground Truth: 1500/1500 (100.00% coincidencia)
 
 ---
 
-*El código fuente reproducible, los generadores sintéticos y el modelo de auditoría en Excel están disponibles en el repositorio:*  
+## 6. De PoC a Data Product Product-Grade: FastAPI, Floci y PostgreSQL
+
+El paso definitivo para convertir este motor en un activo empresarial listo para operar 24/7 consistió en su elevación arquitectónica:
+
+* **Validación en Rust con Pydantic v2:** Los contratos de ingesta para webhooks de PayPal y Wise se validan estrictamente en el perímetro de la aplicación mediante DTOs tipados, garantizando que ninguna anomalía sintáctica ingrese al núcleo de dominio.
+* **Web Control Plane Unificado (FastAPI):** Exposición de una API RESTful de alto rendimiento (`/api/v1/reconciliation/run`, `/summary`, `/rankings`, `/audit-runs`, `/webhooks/*`) con documentación Swagger/OpenAPI viva en `/docs`.
+* **Persistencia Transaccional con Firma Digital SHA-256:** Cada corrida de conciliación se sella criptográficamente mediante hash SHA-256 y se registra en la tabla `audit_runs` de PostgreSQL, contando con fallback transparente a Parquet.
+* **Emulación Cloud con Floci & Docker Compose:** Todo el stack está orquestado mediante `compose.yml` e imágenes optimizadas en Alpine Linux (`python:3.11-alpine`, `postgres:16-alpine`), emulando Azure Blob Storage y Key Vault localmente con **Floci** (`floci/floci-az:latest`).
+* **Pirámide de Testing Automatizado de 4 Niveles:** Suite de 63 pruebas automáticas (Unitarias, Integración, BDD Gherkin y E2E Subprocess) que certifican la integridad del sistema ante cualquier cambio.
+
+---
+
+*El código fuente reproducible, los generadores sintéticos, el modelo de auditoría en Excel y la configuración de Docker Compose están disponibles en el repositorio:*  
 [**`projects/proj-01-reconciliation/`**](../)

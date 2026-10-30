@@ -4,7 +4,7 @@
 **Stack Principal:** DuckDB, SQL (OLAP Window Functions), Python 3.11+, Polars, Parquet, Marimo, Altair, Pytest-BDD, Excel Avanzado  
 **Audiencia:** Senior Backend Engineers, Analytics Engineers, Data Analysts & Auditors  
 
-Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenciales e idempotentes** para clonar, configurar, limpiar ciclos previos, ejecutar, auditar visualmente y verificar de punta a punta el motor de conciliación bajo **Clean / Hexagonal Architecture (`src/reconciliation/`)**, su capa CLI (`Typer` + `bin/`), el contrato de automatización DX con `Makefile` (`make stack/{stage}`), su modelo contable en Excel, el dashboard interactivo de Análisis de Causa Raíz (RCA), la pirámide de pruebas automatizadas y el sistema de monitoreo FinOps y alertas de umbrales. Cada paso incluye su especificación técnica bajo el capó, las capturas reales del resultado y una **lectura traducida a lenguaje humano y de negocio** debajo de cada imagen.
+Esta guía documenta el **recorrido dorado (Golden Path)** en **16 pasos secuenciales e idempotentes** para clonar, configurar, limpiar ciclos previos, ejecutar, auditar visualmente y verificar de punta a punta el motor de conciliación bajo **Clean / Hexagonal Architecture (`src/reconciliation/`)**, su capa CLI (`Typer` + `bin/`), el contrato de automatización DX con `Makefile` (`make stack/{stage}`), su modelo contable en Excel, el dashboard interactivo de Análisis de Causa Raíz (RCA), la pirámide de 4 niveles de pruebas automatizadas (63 tests), el sistema de monitoreo FinOps, el **Web Control Plane con FastAPI & Pydantic v2**, y la **contenerización declarativa con Docker Compose (`compose.yml`), PostgreSQL y Floci Azure Emulator**. Cada paso incluye su especificación técnica bajo el capó, las capturas reales del resultado y una **lectura traducida a lenguaje humano y de negocio** debajo de cada imagen.
 
 > ⚡ **Atajo Developer Experience (`Makefile` Agnóstico):**  
 > Puedes ejecutar **todos los pasos automatizables de una sola vez** corriendo `make stack/all` en la raíz del repositorio, o invocar cada etapa mediante su comando canónico agnóstico (`make stack/setup`, `make stack/clean`, `make stack/ingest`, `make stack/transform`, `make stack/export`, `make stack/serve`, `make stack/monitor`, `make stack/check`), consultando la ayuda detallada de cada etapa con `make stack/<stage>/help`. Consulta la [Guía de Arquitectura de Sistemas, Bounded Contexts y Blueprint de Solución](006-architecture-and-solution-design.md) para el detalle completo.
@@ -24,9 +24,11 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 9. [Paso 9: Exploración Interactiva de Causa Raíz (RCA) en Marimo y DuckDB (`http://localhost:2718`)](#paso-9-exploración-interactiva-de-causa-raíz-rca-en-marimo-y-duckdb-httplocalhost2718)
 10. [Paso 10: Exportación Reproducible y Showcase del Dashboard Estático (`rca_dashboard.html`)](#paso-10-exportación-reproducible-y-showcase-del-dashboard-estático-rca_dashboardhtml)
 11. [Paso 11: Validación de Reglas de Negocio con Especificaciones Ejecutables BDD (Gherkin)](#paso-11-validación-de-reglas-de-negocio-con-especificaciones-ejecutables-bdd-gherkin)
-12. [Paso 12: Ejecución Integral de la Pirámide de Pruebas Automatizadas (18 Tests + Rich)](#paso-12-ejecución-integral-de-la-pirámide-de-pruebas-automatizadas-18-tests--rich)
+12. [Paso 12: Ejecución Integral de la Pirámide de Pruebas Automatizadas (63 Tests en 4 Niveles + Rich)](#paso-12-ejecución-integral-de-la-pirámide-de-pruebas-automatizadas-63-tests-en-4-niveles--rich)
 13. [Paso 13: Auditoría de Entregables del Content Engine y Showcase (`docs/showcase/` y `docs/publications/`)](#paso-13-auditoría-de-entregables-del-content-engine-y-showcase-docsshowcase-y-docspublications)
 14. [Paso 14: Monitoreo Proactivo FinOps, SLA Guardrails y Despacho de Alertas (`bin/monitor`)](#paso-14-monitoreo-proactivo-finops-sla-guardrails-y-despacho-de-alertas-binmonitor)
+15. [Paso 15: Web Control Plane en FastAPI, Validación Pydantic v2 e Ingesta de Webhooks (`make stack/serve/api`)](#paso-15-web-control-plane-en-fastapi-validación-pydantic-v2-e-ingesta-de-webhooks-make-stackserveapi)
+16. [Paso 16: Despliegue Contenerizado Declarativo con Docker Compose, PostgreSQL y Floci (`make stack/docker/up`)](#paso-16-despliegue-contenerizado-declarativo-con-docker-compose-postgresql-y-floci-make-stackdockerup)
 
 ---
 
@@ -320,23 +322,26 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 ---
 
-### Paso 12: Ejecución Integral de la Pirámide de Pruebas Automatizadas (18 Tests + Rich)
+### Paso 12: Ejecución Integral de la Pirámide de Pruebas Automatizadas (63 Tests en 4 Niveles + Rich)
 
-* **Objetivo Técnico:** Validar la pirámide completa de pruebas automatizadas del repositorio (Unit + Integration + BDD) y revisar el panel ejecutivo renderizado por el plugin personalizado de `Rich` en `conftest.py`.
+* **Objetivo Técnico:** Validar la pirámide completa de pruebas automatizadas del repositorio (Unit + Integration + BDD + E2E) y revisar el panel ejecutivo renderizado por el plugin personalizado de `Rich` en `conftest.py`.
 * **Comando:**
 
   ```bash
-  uv run pytest -v
+  # Ejecutar la suite completa de 63 tests:
+  make stack/test
+  # (O vía subniveles: make stack/test/unit, make stack/test/integration, make stack/test/acceptance, make stack/test/e2e)
   ```
 
-* **Bajo el capó:** Pytest descubre y ejecuta los **18 casos de prueba** estructurados en 3 niveles:
-  * **Capa Unitaria (`unit` — 8 tests):** `test_reconciliation_generator.py` (3 tests), `test_finops_guardrails.py` (3 tests unitarios de SLA Gates), `test_shared_smoke.py` (1 test) y `test_reconciliation_smoke.py` (1 test).
-  * **Capa de Integración (`integration` — 4 tests):** `test_sql_reconciliation.py` (2 tests), `test_excel_audit.py` (1 test de fórmulas vivas y estilos contables) y `test_finops_guardrails.py` (1 test de exportación de payloads webhook).
-  * **Capa de Aceptación BDD (`bdd` — 6 tests):** `test_bdd_anomalies.py` validando las 6 variaciones del `Scenario Outline` en Gherkin.
-  * Al finalizar la sesión, el hook `pytest_terminal_summary` en `projects/proj-01-reconciliation/tests/conftest.py` imprime una tabla de salud ejecutiva con tiempos de ejecución y estado por nivel de la pirámide.
+* **Bajo el capó:** Pytest descubre y ejecuta los **63 casos de prueba** estructurados en 4 niveles según el patrón *Vertical Slice Testing*:
+  * **Capa Unitaria (`unit` — 19 tests):** Invariantes monetarias `Money`, modelos de dominio puro, generadores sintéticos, reglas FinOps y validadores de DTOs en Rust con Pydantic v2 (`test_pydantic_dtos.py`).
+  * **Capa de Integración (`integration` — 21 tests):** Consultas analíticas DuckDB, persistencia Parquet, adaptador transaccional `PostgresAuditAdapter` con fallback y firma SHA-256 (`test_postgres_audit.py`), modelo OpenPyXL, consultas forenses RCA y endpoints HTTP de FastAPI (`test_fastapi_endpoints.py`).
+  * **Capa de Aceptación BDD (`bdd` — 18 tests):** 4 Features Gherkin exhaustivos desacoplados en step definitions modulares (`01_ingestion`, `02_anomalies`, `03_guardrails`, `04_excel`).
+  * **Capa End-to-End (`e2e` — 5 tests):** Ejecución real de binarios en `bin/` (`reconcile-cli`, `ingest`, `transform`, `export`, `monitor`) mediante subprocesos de caja negra.
+  * Al finalizar la sesión, el hook `pytest_terminal_summary` en `projects/proj-01-reconciliation/tests/conftest.py` imprime la tabla de salud ejecutiva con tiempos de ejecución y estado por nivel de la pirámide.
 * **Evidencia Visual:**
-  ![Evidencia Paso 12 — Pirámide Completa de 18 Tests con Resumen Rich](assets/walkthrough/step-12-full-test-pyramid-rich.png)
-  > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Este es el certificado de calidad integral del software: las **18 pruebas automatizadas** divididas en sus 3 capas (8 Unitarias, 4 de Integración con DuckDB/Excel/FinOps y 6 de Reglas de Negocio BDD) pasan con **0 fallos en 1.07 segundos**, otorgando la calificación final **`EXCELLENT`** en el tablero de salud.
+  ![Evidencia Paso 12 — Pirámide Completa de Tests con Resumen Rich](assets/walkthrough/step-12-full-test-pyramid-rich.png)
+  > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Este es el certificado de calidad integral del software: las **63 pruebas automatizadas** divididas en sus 4 capas (19 Unitarias, 21 de Integración, 18 de Reglas de Negocio BDD y 5 de E2E de subproceso) pasan con **0 fallos**, otorgando la calificación final **`EXCELLENT`** en el tablero de salud corporativo.
 
 ---
 
@@ -398,6 +403,73 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **14 pasos secuenc
 
 ---
 
+### Paso 15: Web Control Plane en FastAPI, Validación Pydantic v2 e Ingesta de Webhooks (`make stack/serve/api`)
+
+* **Objetivo Técnico:** Iniciar el servidor web institucional en **FastAPI** (`bin/api`), explorar la documentación OpenAPI/Swagger interactiva y probar la ingesta en tiempo real de webhooks externos validados en Rust mediante contratos DTOs de **Pydantic v2**.
+* **Comandos:**
+
+  ```bash
+  # 1. Iniciar el servidor API de FastAPI en el puerto 8000:
+  make stack/serve/api API_PORT=8000
+  # (O invocar directamente el entrypoint: ./bin/api --port 8000)
+
+  # 2. En otra terminal, consultar el healthcheck del sistema:
+  curl -s http://localhost:8000/api/v1/health | jq .
+
+  # 3. Disparar una corrida analítica completa vía API REST:
+  curl -s -X POST http://localhost:8000/api/v1/reconciliation/run | jq .
+
+  # 4. Enviar un webhook de evento de liquidación de PayPal:
+  curl -s -X POST http://localhost:8000/api/v1/webhooks/paypal \
+    -H "Content-Type: application/json" \
+    -d '{
+      "event_id": "EVT-PP-PROD-001",
+      "event_type": "PAYMENT.CAPTURE.COMPLETED",
+      "transaction_id": "PP-TX-9901",
+      "reference": "TX-100001",
+      "amount_cents": 15000,
+      "fee_cents": -450,
+      "currency": "USD",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-15T12:00:00Z"
+    }' | jq .
+  ```
+
+* **Bajo el capó:**
+  * **Swagger UI interactivo en `http://localhost:8000/docs`:** Expone documentación de esquema viva para todos los endpoints (`/reconciliation/run`, `/summary`, `/rankings`, `/audit-runs`, `/finops/guardrails`, `/reports/excel`, `/reports/rca-html` y `/webhooks/*`).
+  * **Validación Rust en los Bordes:** Los payloads de PayPal y Wise se validan estrictamente mediante `PayPalWebhookPayloadDTO` y `WiseWebhookPayloadDTO`, rechazando con código HTTP 422 cualquier payload malformado o con discrepancias de comisiones.
+  * **Persistencia Transaccional con Hash SHA-256:** Cada corrida ejecutada vía API se registra en la tabla `audit_runs` de PostgreSQL mediante `PostgresAuditAdapter`, o se almacena en el fallback inmutable `data/processed/audit_runs_history.parquet` si la base de datos relacional no está activa.
+  > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Elevamos el motor de una herramienta puramente de consola a un servicio backend financiero interoperable. Los analistas y sistemas externos pueden ahora interactuar mediante APIs seguras para disparar conciliaciones, consultar estados de auditoría y enviar eventos en tiempo real sin requerir acceso SSH a los servidores.
+
+---
+
+### Paso 16: Despliegue Contenerizado Declarativo con Docker Compose, PostgreSQL y Floci (`make stack/docker/up`)
+
+* **Objetivo Técnico:** Desplegar el ecosistema financiero productivo completo de manera declarativa con **Docker Compose (`compose.yml`)**, levantando PostgreSQL 16 Alpine, el emulador de nube local **Floci** (`floci/floci-az:latest`) y la API en contenedores ultra-livianos no-root basados en **Alpine Linux**.
+* **Comandos:**
+
+  ```bash
+  # 1. Levantar la infraestructura completa en segundo plano:
+  make stack/docker/up
+
+  # 2. Verificar el estado de salud y puertos del cluster:
+  make stack/docker/ps
+
+  # 3. Inspeccionar los logs en streaming del cluster:
+  make stack/docker/logs
+
+  # 4. Detener y limpiar los contenedores al finalizar:
+  make stack/docker/down
+  ```
+
+* **Bajo el capó:**
+  * **`fintech-recon-db` (`postgres:16-alpine`):** Almacena de forma transaccional el libro contable y la tabla inmutable `audit_runs`, con comprobación de estado de salud (`pg_isready`).
+  * **`fintech-recon-floci` (`floci/floci-az:latest`):** Emula localmente los servicios de nube de Microsoft Azure (Azure Blob Storage para archivos Parquet y Key Vault para secretos) en el puerto `4577` (https://floci.io/az/).
+  * **`fintech-recon-api` (`python:3.11-alpine`):** Imagen multi-stage minimalista construida mediante `Dockerfile` optimizado, con usuario de sistema sin privilegios (`appuser`), montajes de volúmenes compartidos y conexión resiliente a PostgreSQL.
+  > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Hemos empaquetado toda la arquitectura en una infraestructura lista para producción. Cualquier ingeniero o auditor puede clonar el repositorio y levantar el entorno completo con base de datos real y emulación de nube Azure en segundos mediante un solo comando, garantizando la paridad absoluta entre desarrollo local y despliegue empresarial.
+
+---
+
 ## 🧹 Anexo Operativo: Limpieza y Reinicio del Ciclo (`Clean Slate`)
 
 Aunque todos los casos de uso y adaptadores del proyecto son **idempotentes y sobrescriben automáticamente** los archivos de ciclos anteriores (`GenerateSyntheticDataCommand(clean_previous=True)`, `RunReconciliationCommand(clean_previous=True)`, `ExportExcelAuditCommand()`, `marimo export html -f` y `EvaluateFinOpsGuardrailsCommand()`), puedes ejecutar `make stack/clean` en cualquier momento para purgar todos los artefactos derivados antes de iniciar una demostración desde cero:
@@ -410,14 +482,17 @@ make stack/clean
 
 ## 🎯 Conclusión del Recorrido
 
-Al completar los **14 pasos**, has validado la cadena de valor completa de un **Data Product de Grado de Ingeniería**:
+Al completar los **16 pasos**, has validado la cadena de valor completa de un **Data Product de Grado de Producción (Production-Grade)**:
 
 1. **Generación determinista e idempotente** con tipado estricto en *Minor Currency Units* (`BIGINT`).
 2. **Ingesta y transformación analítica OLAP** en memoria con DuckDB (CTEs, `FULL OUTER JOIN` y Window Functions).
 3. **Exposición dual para negocio y analítica:** Modelo financiero interactivo en Excel (`Fintech_Reconciliation_Audit_Model.xlsx`) y Dashboard Reactivo de Análisis de Causa Raíz en Marimo + Altair (`rca_dashboard.html`).
-4. **Calidad de software verificable:** Pirámide de 18 pruebas automatizadas combinando tests unitarios, pruebas de integración y especificaciones ejecutables BDD en Gherkin con 100% de precisión frente al Ground Truth.
+4. **Calidad de software verificable:** Pirámide de **63 pruebas automatizadas en 4 niveles** (Unitarias, Integración, BDD Gherkin y E2E Subprocess) con 100% de precisión frente al Ground Truth.
 5. **Observabilidad FinOps y Alertas Proactivas:** Guardrails automatizados de umbrales SLA con despacho de payloads para Slack/Teams/WhatsApp y compuerta en CI/CD.
-6. **Empaquetado de contenido técnico** listo para exhibición en portafolio web y redes profesionales.
+6. **Web Control Plane & API de Webhooks:** Servidor RESTful de alto rendimiento en FastAPI con validación estricta en Rust (Pydantic v2) y documentación OpenAPI viva en `/docs`.
+7. **Persistencia Transaccional con Hash SHA-256:** Auditoría inmutable en PostgreSQL (`audit_runs`) con contingencia automática a Parquet.
+8. **Contenerización Declarativa & Emulación Cloud:** Despliegue con Docker Compose (`compose.yml`), imágenes Alpine Linux y emulador Azure **Floci** (`floci/floci-az:latest`).
+9. **Empaquetado de contenido técnico** listo para exhibición en portafolio web y redes profesionales.
 
 ---
 

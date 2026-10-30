@@ -1,15 +1,17 @@
 # Roadmap 014: Elevación a Grado de Producción (Product-Grade) 🚀
+
 **Proyecto 01: Multi-Source Financial Reconciliation Engine**
 
 ---
 
 ## 1. Contexto y Objetivos
+
 - **Meta:** Elevar la solución local hacia un **Data Product de grado de producción (Production-Grade)** listo para operar 24/7.
 - **Pila Tecnológica Acordada en `/grill-me`:**
   - **Pydantic v2:** Validación estricta en Rust de contratos de datos y payloads externos de pasarelas (PayPal/Wise) en los bordes de la arquitectura (Opción A: Hexagonal / DDD pura).
   - **FastAPI:** Control plane HTTP/REST unificado para ejecución de lotes, consultas analíticas y recepción de webhooks de eventos en tiempo real con documentación OpenAPI/Swagger interactiva.
   - **PostgreSQL:** Persistencia transaccional de auditoría inmutable (`audit_runs`, `webhook_events`) para cumplimiento y compliance financiero.
-  - **Floci Azure Emulator (https://floci.io/az/):** Emulación cloud local de Azure Blob Storage y Key Vault con `floci/floci-az:latest`.
+  - **Floci Azure Emulator (<https://floci.io/az/>):** Emulación cloud local de Azure Blob Storage y Key Vault con `floci/floci-az:latest`.
   - **Docker Compose (`compose.yml`):** Contenerización declarativa con imágenes Alpine Linux (`postgres:16-alpine`, `floci/floci-az:latest`, `Dockerfile` multi-stage `python:3.11-alpine`) y prefijo de producto `fintech-recon-*`.
 
 ---
@@ -62,5 +64,5 @@
 - [x] **Fase 5: Verificación Integral, Quality Gate, Documentación y Commit**
   - [x] Ejecutar suite completa con `make stack/check` (Ruff linter + formatter + pytest: 63 tests).
   - [x] Actualizar `TREE.txt` local y del monorepo.
-  - [x] Actualizar documentación en `docs/README.md` y `projects/proj-01-reconciliation/README.md`.
+  - [x] Actualizar documentación en `docs/README.md`, `projects/proj-01-reconciliation/README.md`, `001-walkthrough.md`, `006-architecture-and-solution-design.md` y `article.md`.
   - [x] Commit y push sincronizado a git.

@@ -87,11 +87,16 @@ La arquitectura se articula en 4 anillos concéntricos desacoplados siguiendo el
 flowchart TB
     subgraph INTERFACES["🔌 Layer 4: Primary / Driving Adapters (Interfaces)"]
         CLI["CLI Application<br/><code>interfaces/cli/app.py</code><br/>(Typer Multi-Command Engine)"]
+        FASTAPI["FastAPI Web Control Plane<br/><code>interfaces/api/app.py</code><br/>(OpenAPI / Swagger / Real-Time Webhooks)"]
+        DTOS["Pydantic v2 Edge DTOs<br/><code>interfaces/api/dtos/</code><br/>(Runtime Validation in Rust)"]
         CONTAINER["Dependency Container<br/><code>interfaces/cli/container.py</code><br/>(IoC & Dependency Assembly)"]
-        ENTRYPOINTS["POSIX Binaries<br/><code>bin/{reconcile-cli, ingest, transform, export, serve, monitor}</code>"]
+        ENTRYPOINTS["POSIX Binaries<br/><code>bin/{api, reconcile-cli, ingest, transform, export, serve, monitor}</code>"]
         MARIMO_APP["Interactive Dashboard UI<br/><code>src/reconciliation/interfaces/web/marimo/reconciliation_rca.py</code><br/>(Marimo Reactive DAG)"]
         
         ENTRYPOINTS --> CLI
+        ENTRYPOINTS --> FASTAPI
+        FASTAPI --> DTOS
+        FASTAPI --> CONTAINER
         CLI --> CONTAINER
         MARIMO_APP -.->|Queries| PORTS_IN
     end
@@ -140,6 +145,7 @@ flowchart TB
     subgraph INFRASTRUCTURE["🏗️ Layer 3: Secondary / Driven Adapters (Infrastructure)"]
         AD_DUCK["DuckDB OLAP Adapter<br/><code>infrastructure/persistence/duckdb_adapter.py</code><br/>(In-Memory CTEs, Vectorized Joins & Window Ranking)"]
         AD_PARQ["Parquet Storage Adapter<br/><code>infrastructure/persistence/parquet_storage_adapter.py</code><br/>(Atomic Dataset Read/Write)"]
+        AD_PG["Postgres Audit Adapter<br/><code>infrastructure/persistence/postgres_audit_adapter.py</code><br/>(Transactional Audit Runs + SHA256 Signature + Parquet Fallback)"]
         AD_GEN["Synthetic Generator Adapter<br/><code>infrastructure/generators/synthetic_generator_adapter.py</code><br/>(Deterministic Seed Multi-Provider Generator)"]
         AD_XLSX["OpenPyXL Exporter Adapter<br/><code>infrastructure/exporters/openpyxl_excel_adapter.py</code><br/>(Dynamic Accounting Formulas & Formatting)"]
         AD_NOTIF["Multi-Channel Webhook Adapter<br/><code>infrastructure/notifications/webhook_notifier_adapter.py</code><br/>(Slack Block Kit / Teams Cards / WhatsApp Cloud API)"]
@@ -147,6 +153,7 @@ flowchart TB
 
         AD_DUCK -.->|Implements| PORT_ENG
         AD_PARQ -.->|Implements| PORT_STORAGE
+        AD_PG -.->|Implements| PORT_STORAGE
         AD_GEN -.->|Implements| PORT_GEN
         AD_GEN -.->|Implements| PORT_STMT
         AD_XLSX -.->|Implements| PORT_EXCEL
@@ -295,6 +302,7 @@ Cada caso de uso de la arquitectura hexagonal está encapsulado en un ejecutable
 
 | Binario | Subcomando `Typer` Equivalente | Caso de Uso de Aplicación / Puerto Invocado |
 | :--- | :--- | :--- |
+| `bin/api` | `uvicorn app:app` | Control Plane HTTP/REST FastAPI y recepción de Webhooks en tiempo real (`:8000`). |
 | `bin/reconcile-cli` | `reconcile-cli [COMMAND]` | Entrypoint raíz multivariable de la CLI unificada. |
 | `bin/ingest` | `reconcile-cli ingest` | Ingesta y generación determinista de extractos sintéticos. |
 | `bin/transform` | `reconcile-cli reconcile` | Motor de conciliación OLAP y validación vs Ground Truth. |
@@ -313,7 +321,55 @@ Para maximizar la reusabilidad en los futuros proyectos del laboratorio (`proj-0
 
 ---
 
-## 7. Documentos Relacionados
+## 7. Elevación a Grado de Producción (Product-Grade Architecture) 🚀
+
+Para operar 24/7 en un entorno empresarial financiero, el proyecto se eleva más allá de una PoC local mediante 4 pilares:
+
+```mermaid
+flowchart TD
+    subgraph EDGE["🌐 Edge & Ingestion Boundary"]
+        WH["Payment Webhooks<br/>(PayPal / Wise / Ledger)"]
+        CLI_REQ["Auditor / Ops Client"]
+        
+        WH -->|JSON Payloads| PYDANTIC["Pydantic v2 DTOs<br/>(Rust-powered strict validation)"]
+        CLI_REQ -->|REST API Requests| FASTAPI["FastAPI Web Control Plane<br/>(:8000 / OpenAPI / Swagger)"]
+        PYDANTIC --> FASTAPI
+    end
+
+    subgraph CORE["⚙️ Application Core & OLAP"]
+        FASTAPI --> ENGINE["DuckDB OLAP Engine<br/>Vectorized SQL Analytics"]
+    end
+
+    subgraph PERSISTENCE["💾 Production Persistence & Storage"]
+        FASTAPI --> PG["PostgreSQL (fintech-recon-db:5432)<br/>Table: audit_runs (UUID, SHA-256 Checksum)"]
+        PG -.->|Fallback if DB Down| PARQUET["Parquet Storage<br/>(audit_runs_history.parquet)"]
+    end
+
+    subgraph CLOUD["☁️ Local Cloud Emulation & Containers"]
+        FLOCI["Floci Azure Emulator (fintech-recon-floci:4577)<br/>Azure Blob Storage & Key Vault"]
+        COMPOSE["Docker Compose (compose.yml)<br/>Base Images: python:3.11-alpine & postgres:16-alpine"]
+        COMPOSE --> FASTAPI
+        COMPOSE --> PG
+        COMPOSE --> FLOCI
+    end
+```
+
+1. **Contratos en Rust con Pydantic v2 (Bordes Externos):**
+   - Validación estricta en el borde sin contaminar el dominio puro (`dataclasses` agnósticas).
+   - Inyección y conversión controlada con métodos explícitos `.to_domain()`.
+2. **Web Control Plane Unificado (FastAPI):**
+   - Endpoints `/api/v1/reconciliation/run`, `/summary`, `/rankings`, `/audit-runs`, `/finops/guardrails`, `/reports/*`, `/webhooks/*`.
+   - Documentación OpenAPI/Swagger interactiva en `http://localhost:8000/docs`.
+3. **Persistencia Transaccional e Inmutable (PostgreSQL + SHA-256):**
+   - Registro forense con firma digital SHA-256 en tabla relacional `audit_runs`.
+   - Fallback transparente a almacenamiento columnar Parquet ante contingencias.
+4. **Emulación Cloud con Floci & Contenerización Alpine:**
+   - Emulación de Azure Blob Storage y Key Vault con Floci (`floci/floci-az:latest` en `:4577`).
+   - Contenedores multi-stage ultra-livianos (`Dockerfile` con `python:3.11-alpine`, `compose.yml`).
+
+---
+
+## 8. Documentos Relacionados
 
 - [001 — Walkthrough / Golden Path en 14 Pasos](001-walkthrough.md)
 - [002 — Guía del Modelo de Auditoría en Excel](002-excel-audit-guide.md)
