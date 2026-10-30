@@ -22,7 +22,8 @@
 |       |-- 011-testing-architecture-and-quality-pyramid.md
 |       |-- 012-src-vertical-slices-modularization.md
 |       |-- 013-tests-vertical-slices-modularization.md
-|       `-- 014-product-grade-evolution-fastapi-floci.md
+|       |-- 014-product-grade-evolution-fastapi-floci.md
+|       `-- 015-docker-compose-refactor-agnostic-profiles.md
 |-- projects
 |   |-- proj-01-reconciliation
 |   |   |-- Dockerfile
@@ -319,4 +320,4 @@
 |       `-- __init__.py
 `-- uv.lock
 
-93 directories, 227 files
+93 directories, 228 files

@@ -201,21 +201,30 @@ make stack/serve/api API_PORT=8000
 - **Descarga de Entregables:** `GET /api/v1/reports/excel`, `GET /api/v1/reports/rca-html`
 - **Ingesta Webhooks en Tiempo Real:** `POST /api/v1/webhooks/paypal`, `POST /api/v1/webhooks/wise`, `POST /api/v1/webhooks/ledger`
 
-### 8. Despliegue Contenerizado Declarativo con Floci y PostgreSQL (Docker Compose)
+### 8. Despliegue Contenerizado Declarativo con Docker Compose y Profiles (SDLC Personas)
 
-El stack productivo se encuentra contenerizado de extremo a extremo utilizando imágenes ultra-livianas de **Alpine Linux** (`python:3.11-alpine`, `postgres:16-alpine`), el emulador de nube local **Floci** (`floci/floci-az:latest`) y el estándar moderno `compose.yml` con el prefijo canónico de producto `fintech-recon-*`:
+El stack productivo se encuentra orquestado mediante el estándar moderno `compose.yml` bajo el namespace de proyecto `fintech-recon`, con servicios y contenedores agnósticos (`db`, `floci`, `api`), imágenes ultra-livianas de **Alpine Linux** (`python:3.11-alpine`, `postgres:16-alpine`), y el emulador cloud **Floci** (`floci/floci-az:latest`).
+
+El archivo implementa **Profiles** orientados al ciclo de vida del software (SDLC personas):
+- **`dev`**: Levanta solo dependencias de backend (`db`, `floci`) para que el desarrollador programe en su máquina con `uv run` o Marimo sin bloquear puertos locales.
+- **`test`**: Levanta las dependencias (`db`, `floci`) necesarias para suites de integración y testing en CI/CD.
+- **`infra`**: Modo operador de plataforma para gestionar la persistencia y la nube emulada.
+- **`full`** *(default)*: Levanta el cluster integral de principio a fin (`db`, `floci` y `api` contenerizada).
 
 ```bash
-# 1. Levantar el stack completo en segundo plano (PostgreSQL + Floci + FastAPI)
+# 1. Flujo de Desarrollo Local (Developer / Backing Services only: db + floci):
+make stack/docker/dev
+
+# 2. Levantar el stack completo en segundo plano (Full Stack: db + floci + api):
 make stack/docker/up
 
-# 2. Verificar el estado y healthchecks de los contenedores
+# 3. Verificar el estado y healthchecks de los contenedores:
 make stack/docker/ps
 
-# 3. Seguir los logs consolidados del cluster
+# 4. Seguir los logs consolidados del cluster:
 make stack/docker/logs
 
-# 4. Detener y remover los contenedores
+# 5. Detener y remover los contenedores:
 make stack/docker/down
 ```
 

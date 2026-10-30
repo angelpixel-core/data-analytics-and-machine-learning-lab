@@ -1,8 +1,11 @@
+name: fintech-recon
+
 services:
-  fintech-recon-db:
-    container_name: fintech-recon-db
+  db:
+    container_name: db
     image: postgres:16-alpine
     restart: unless-stopped
+    profiles: ["dev", "test", "infra", "full"]
     environment:
       POSTGRES_DB: recon_audit
       POSTGRES_USER: recon_user
@@ -10,7 +13,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - fintech-recon-pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U recon_user -d recon_audit"]
       interval: 5s
@@ -18,30 +21,32 @@ services:
       retries: 5
       start_period: 5s
     networks:
-      - fintech-recon-net
+      - net
 
-  fintech-recon-floci:
-    container_name: fintech-recon-floci
+  floci:
+    container_name: floci
     image: floci/floci-az:latest
     restart: unless-stopped
+    profiles: ["dev", "test", "infra", "full"]
     environment:
       FLOCI_AZ_SERVICES_FUNCTIONS_ENABLED: "false"
     ports:
       - "4577:4577"
     volumes:
-      - fintech-recon-flocidata:/data
+      - flocidata:/data
     networks:
-      - fintech-recon-net
+      - net
 
-  fintech-recon-api:
-    container_name: fintech-recon-api
+  api:
+    container_name: api
     build:
       context: ../..
       dockerfile: projects/proj-01-reconciliation/Dockerfile
     restart: unless-stopped
+    profiles: ["full"]
     environment:
-      DATABASE_URL: postgresql://recon_user:recon_pass@fintech-recon-db:5432/recon_audit
-      AZURE_STORAGE_EMULATOR_URL: http://fintech-recon-floci:4577
+      DATABASE_URL: postgresql://recon_user:recon_pass@db:5432/recon_audit
+      AZURE_STORAGE_EMULATOR_URL: http://floci:4577
       PORT: "8000"
       HOST: "0.0.0.0"
     ports:
@@ -50,21 +55,19 @@ services:
       - ./data:/app/projects/proj-01-reconciliation/data
       - ./docs/showcase:/app/projects/proj-01-reconciliation/docs/showcase
     depends_on:
-      fintech-recon-db:
+      db:
         condition: service_healthy
-      fintech-recon-floci:
+      floci:
         condition: service_started
     networks:
-      - fintech-recon-net
+      - net
 
 networks:
-  fintech-recon-net:
-    driver: bridge
+  net:
     name: fintech-recon-net
 
 volumes:
-  fintech-recon-pgdata:
+  pgdata:
     name: fintech-recon-pgdata
-  fintech-recon-flocidata:
+  flocidata:
     name: fintech-recon-flocidata
-

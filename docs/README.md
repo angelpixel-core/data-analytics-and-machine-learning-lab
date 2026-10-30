@@ -61,6 +61,10 @@ Documentos técnicos de planificación numerados (*RFC / Execution Plans*):
     *   Persistencia transaccional de auditoría inmutable en PostgreSQL (`audit_runs`) con firma digital SHA-256 y fallback automático a Parquet.
     *   Emulación cloud local de Azure Blob Storage y Key Vault con Floci (`floci/floci-az:latest` en :4577).
     *   Contenerización declarativa moderna con `compose.yml`, imágenes `python:3.11-alpine` y prefijo `fintech-recon-*` (63 tests automatizados).
+*   [**`015 - Refactorización Agnóstica de Docker Compose & Profiles`**](roadmap/015-docker-compose-refactor-agnostic-profiles.md):
+    *   Namespace de proyecto con `name: fintech-recon`.
+    *   Servicios y contenedores agnósticos (`db`, `floci`, `api`).
+    *   Soporte de perfiles operativos `profiles: ["infra", "full"]` y targets DX de Makefile (`make stack/docker/infra`).
 
 ---
 

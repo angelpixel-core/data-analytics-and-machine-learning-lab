@@ -19,6 +19,7 @@ API_PORT     ?= 8000
 FORMAT       ?= all
 SCOPE        ?= all
 STRICT       ?= false
+PROFILE      ?= full
 
 .DEFAULT_GOAL := help
 
@@ -29,7 +30,7 @@ STRICT       ?= false
 	stack/transform stack/transform/summary stack/transform/ranking stack/transform/help \
 	stack/export stack/export/excel stack/export/html stack/export/help \
 	stack/serve stack/serve/api stack/serve/api/help stack/serve/help \
-	stack/docker stack/docker/up stack/docker/build stack/docker/down stack/docker/logs stack/docker/ps stack/docker/help \
+	stack/docker stack/docker/up stack/docker/dev stack/docker/test stack/docker/infra stack/docker/build stack/docker/down stack/docker/logs stack/docker/ps stack/docker/help \
 	stack/monitor stack/monitor/help \
 	stack/test stack/test/unit stack/test/integration stack/test/acceptance stack/test/e2e stack/test/help \
 	stack/check stack/check/lint stack/check/format stack/check/test stack/check/unit stack/check/integration stack/check/bdd stack/check/acceptance stack/check/e2e stack/check/help \
@@ -154,24 +155,39 @@ stack/serve/help:
 stack/docker: stack/docker/up
 
 stack/docker/up:
-	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/up
+	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/up PROFILE=$(PROFILE)
+
+stack/docker/dev:
+	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/dev
+
+stack/docker/test:
+	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/test
+
+stack/docker/infra:
+	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/infra
 
 stack/docker/build:
-	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/build
+	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/build PROFILE=$(PROFILE)
 
 stack/docker/down:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/down
 
 stack/docker/logs:
-	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/logs
+	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/logs PROFILE=$(PROFILE)
 
 stack/docker/ps:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/docker/ps
 
 stack/docker/help:
-	@echo "🐳 [stack/docker] — Containerized Stack Management (Docker Compose)"
-	@echo "  Descripción: Manages multi-container stack with PostgreSQL, Floci Azure Emulator & FastAPI."
-	@echo "  Sub-targets: make stack/docker/up | make stack/docker/down | make stack/docker/logs | make stack/docker/ps"
+	@echo "🐳 [stack/docker] — Containerized Stack Management (Docker Compose Profiles)"
+	@echo "  Descripción: Manages multi-container stack with SDLC persona profiles (dev, test, infra, full)."
+	@echo "  Sub-targets: make stack/docker/up     [full]   Starts all services (PROFILE=$(PROFILE): dev|test|infra|full)"
+	@echo "               make stack/docker/dev    [dev]    Starts backing dependencies (db, floci) for local host programming"
+	@echo "               make stack/docker/test   [test]   Starts test backing services (db, floci) for CI/pytest"
+	@echo "               make stack/docker/infra  [infra]  Starts platform infra services (db, floci)"
+	@echo "               make stack/docker/down   [down]   Stops and removes all containers"
+	@echo "               make stack/docker/logs   [logs]   Follows logs for active profile (PROFILE=$(PROFILE))"
+	@echo "               make stack/docker/ps     [ps]     Displays status of project containers"
 
 stack/monitor:
 	@$(MAKE) --no-print-directory -C "$(PROJ_PATH)" stack/monitor STRICT=$(STRICT)

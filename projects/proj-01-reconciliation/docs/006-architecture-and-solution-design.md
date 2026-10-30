@@ -341,13 +341,13 @@ flowchart TD
     end
 
     subgraph PERSISTENCE["💾 Production Persistence & Storage"]
-        FASTAPI --> PG["PostgreSQL (fintech-recon-db:5432)<br/>Table: audit_runs (UUID, SHA-256 Checksum)"]
+        FASTAPI --> PG["PostgreSQL (db:5432)<br/>Table: audit_runs (UUID, SHA-256 Checksum)"]
         PG -.->|Fallback if DB Down| PARQUET["Parquet Storage<br/>(audit_runs_history.parquet)"]
     end
 
-    subgraph CLOUD["☁️ Local Cloud Emulation & Containers"]
-        FLOCI["Floci Azure Emulator (fintech-recon-floci:4577)<br/>Azure Blob Storage & Key Vault"]
-        COMPOSE["Docker Compose (compose.yml)<br/>Base Images: python:3.11-alpine & postgres:16-alpine"]
+    subgraph CLOUD["☁️ Local Cloud Emulation & Containers (Project: fintech-recon)"]
+        FLOCI["Floci Azure Emulator (floci:4577)<br/>Azure Blob Storage & Key Vault"]
+        COMPOSE["Docker Compose (compose.yml)<br/>Profiles: dev, test, infra, full<br/>Base Images: python:3.11-alpine & postgres:16-alpine"]
         COMPOSE --> FASTAPI
         COMPOSE --> PG
         COMPOSE --> FLOCI
@@ -363,15 +363,16 @@ flowchart TD
 3. **Persistencia Transaccional e Inmutable (PostgreSQL + SHA-256):**
    - Registro forense con firma digital SHA-256 en tabla relacional `audit_runs`.
    - Fallback transparente a almacenamiento columnar Parquet ante contingencias.
-4. **Emulación Cloud con Floci & Contenerización Alpine:**
+4. **Emulación Cloud con Floci & Contenerización Alpine con Profiles:**
    - Emulación de Azure Blob Storage y Key Vault con Floci (`floci/floci-az:latest` en `:4577`).
    - Contenedores multi-stage ultra-livianos (`Dockerfile` con `python:3.11-alpine`, `compose.yml`).
+   - Soporte de perfiles por arquetipo SDLC (`dev`, `test`, `infra`, `full`) para alternar entre desarrollo local y despliegues completos.
 
 ---
 
 ## 8. Documentos Relacionados
 
-- [001 — Walkthrough / Golden Path en 14 Pasos](001-walkthrough.md)
+- [001 — Walkthrough / Golden Path en 16 Pasos](001-walkthrough.md)
 - [002 — Guía del Modelo de Auditoría en Excel](002-excel-audit-guide.md)
 - [003 — Preguntas de Negocio e Insights para el CFO](003-cfo-business-questions-and-insights.md)
 - [004 — Guía de Uso del Dashboard RCA Interactivo (Marimo)](004-rca-dashboard-usage-guide.md)

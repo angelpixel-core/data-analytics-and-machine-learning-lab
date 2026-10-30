@@ -443,29 +443,35 @@ Esta guía documenta el **recorrido dorado (Golden Path)** en **16 pasos secuenc
 
 ---
 
-### Paso 16: Despliegue Contenerizado Declarativo con Docker Compose, PostgreSQL y Floci (`make stack/docker/up`)
+### Paso 16: Despliegue Contenerizado Declarativo con Docker Compose y Profiles (`make stack/docker/up`)
 
-* **Objetivo Técnico:** Desplegar el ecosistema financiero productivo completo de manera declarativa con **Docker Compose (`compose.yml`)**, levantando PostgreSQL 16 Alpine, el emulador de nube local **Floci** (`floci/floci-az:latest`) y la API en contenedores ultra-livianos no-root basados en **Alpine Linux**.
+* **Objetivo Técnico:** Desplegar el ecosistema financiero productivo de manera declarativa con **Docker Compose (`compose.yml`)** bajo el namespace `fintech-recon`, aprovechando los **Profiles** del SDLC (`dev`, `test`, `infra`, `full`) para alternar entre flujos de desarrollo local en el host y despliegues integrales contenerizados.
 * **Comandos:**
 
   ```bash
-  # 1. Levantar la infraestructura completa en segundo plano:
+  # Opción A: Modo Desarrollador Local (levanta solo db y floci para programar en el host):
+  make stack/docker/dev
+
+  # Opción B: Modo Stack Completo (levanta db, floci y la api contenerizada):
   make stack/docker/up
 
-  # 2. Verificar el estado de salud y puertos del cluster:
+  # Verificar el estado de salud y puertos del cluster:
   make stack/docker/ps
 
-  # 3. Inspeccionar los logs en streaming del cluster:
+  # Inspeccionar los logs en streaming del cluster:
   make stack/docker/logs
 
-  # 4. Detener y limpiar los contenedores al finalizar:
+  # Detener y limpiar los contenedores al finalizar:
   make stack/docker/down
   ```
 
 * **Bajo el capó:**
-  * **`fintech-recon-db` (`postgres:16-alpine`):** Almacena de forma transaccional el libro contable y la tabla inmutable `audit_runs`, con comprobación de estado de salud (`pg_isready`).
-  * **`fintech-recon-floci` (`floci/floci-az:latest`):** Emula localmente los servicios de nube de Microsoft Azure (Azure Blob Storage para archivos Parquet y Key Vault para secretos) en el puerto `4577` (https://floci.io/az/).
-  * **`fintech-recon-api` (`python:3.11-alpine`):** Imagen multi-stage minimalista construida mediante `Dockerfile` optimizado, con usuario de sistema sin privilegios (`appuser`), montajes de volúmenes compartidos y conexión resiliente a PostgreSQL.
+  * **Namespace de Proyecto:** Declarado con `name: fintech-recon`, aislando redes y volúmenes (`fintech-recon-net`, `fintech-recon-pgdata`, `fintech-recon-flocidata`).
+  * **Servicios Agnósticos:**
+    * **`db` (`postgres:16-alpine`):** Almacena de forma transaccional el libro contable y la tabla inmutable `audit_runs`, con comprobación de estado de salud (`pg_isready`).
+    * **`floci` (`floci/floci-az:latest`):** Emula localmente los servicios de nube de Microsoft Azure (Azure Blob Storage para archivos Parquet y Key Vault para secretos) en el puerto `4577` (https://floci.io/az/).
+    * **`api` (`python:3.11-alpine`):** Imagen multi-stage minimalista construida mediante `Dockerfile` optimizado, con usuario de sistema sin privilegios (`appuser`), montajes de volúmenes compartidos y conexión resiliente a PostgreSQL mediante DNS interno agnóstico `db:5432`.
+  * **Perfiles SDLC:** La propiedad `profiles: ["dev", "test", "infra", "full"]` permite a ingenieros backend trabajar con bases de datos reales sin levantar la API en Docker cuando desean depurar código en local con `uv run python bin/api`.
   > 💡 **¿Qué estamos viendo aquí? (Lectura Operativa y de Negocio):** Hemos empaquetado toda la arquitectura en una infraestructura lista para producción. Cualquier ingeniero o auditor puede clonar el repositorio y levantar el entorno completo con base de datos real y emulación de nube Azure en segundos mediante un solo comando, garantizando la paridad absoluta entre desarrollo local y despliegue empresarial.
 
 ---

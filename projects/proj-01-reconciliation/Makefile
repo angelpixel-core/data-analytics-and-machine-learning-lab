@@ -17,6 +17,7 @@ PORT         ?= 2718
 API_PORT     ?= 8000
 FORMAT       ?= all
 STRICT       ?= false
+PROFILE      ?= full
 
 STRICT_FLAG  := $(if $(filter true 1 yes,$(STRICT)),--fail-on-warning,)
 
@@ -26,7 +27,7 @@ STRICT_FLAG  := $(if $(filter true 1 yes,$(STRICT)),--fail-on-warning,)
 	stack/transform stack/transform/summary stack/transform/ranking stack/transform/help \
 	stack/export stack/export/excel stack/export/html stack/export/help \
 	stack/serve stack/serve/api stack/serve/api/help stack/serve/help \
-	stack/docker stack/docker/up stack/docker/build stack/docker/down stack/docker/logs stack/docker/ps stack/docker/help \
+	stack/docker stack/docker/up stack/docker/dev stack/docker/test stack/docker/infra stack/docker/build stack/docker/down stack/docker/logs stack/docker/ps stack/docker/help \
 	stack/monitor stack/monitor/help \
 	stack/test stack/test/unit stack/test/integration stack/test/acceptance stack/test/e2e stack/test/help \
 	stack/check stack/check/lint stack/check/format stack/check/test stack/check/help \
@@ -135,22 +136,38 @@ stack/serve/help:
 stack/docker: stack/docker/up
 
 stack/docker/up:
-	docker compose -f "$(PROJ_DIR)/compose.yml" up -d
+	docker compose -f "$(PROJ_DIR)/compose.yml" --profile $(PROFILE) up -d
+
+stack/docker/dev:
+	docker compose -f "$(PROJ_DIR)/compose.yml" --profile dev up -d
+
+stack/docker/test:
+	docker compose -f "$(PROJ_DIR)/compose.yml" --profile test up -d
+
+stack/docker/infra:
+	docker compose -f "$(PROJ_DIR)/compose.yml" --profile infra up -d
 
 stack/docker/build:
-	docker compose -f "$(PROJ_DIR)/compose.yml" build
+	docker compose -f "$(PROJ_DIR)/compose.yml" --profile $(PROFILE) build
 
 stack/docker/down:
-	docker compose -f "$(PROJ_DIR)/compose.yml" down
+	docker compose -f "$(PROJ_DIR)/compose.yml" --profile full down
 
 stack/docker/logs:
-	docker compose -f "$(PROJ_DIR)/compose.yml" logs -f
+	docker compose -f "$(PROJ_DIR)/compose.yml" --profile $(PROFILE) logs -f
 
 stack/docker/ps:
-	docker compose -f "$(PROJ_DIR)/compose.yml" ps
+	docker compose -f "$(PROJ_DIR)/compose.yml" --profile full ps
 
 stack/docker/help:
-	@echo "🐳 [proj-01 stack/docker] Manages containerized stack with PostgreSQL, Floci Azure Emulator & FastAPI."
+	@echo "🐳 [proj-01 stack/docker] Manages containerized stack with SDLC personas (dev, test, infra, full)."
+	@echo "  make stack/docker/up     [full]   Starts services for profile (PROFILE=$(PROFILE): dev|test|infra|full)"
+	@echo "  make stack/docker/dev    [dev]    Starts backing dependencies (db, floci) for local host developer workflow"
+	@echo "  make stack/docker/test   [test]   Starts testing dependencies (db, floci) for CI/pytest runs"
+	@echo "  make stack/docker/infra  [infra]  Starts platform infra services (db, floci)"
+	@echo "  make stack/docker/down   [down]   Stops and removes all containers"
+	@echo "  make stack/docker/logs   [logs]   Follows logs for active profile (PROFILE=$(PROFILE))"
+	@echo "  make stack/docker/ps     [ps]     Displays status of project containers"
 
 stack/monitor:
 	cd "$(REPO_ROOT)" && $(UV) run python "$(PROJ_DIR)/bin/monitor" \
